@@ -1,0 +1,316 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta name="author" content="أ. بدر السعيدي"><meta name="copyright" content="© 2026 أ. بدر السعيدي — جميع الحقوق محفوظة"><meta name="author" content="أ. بدر السعيدي"><meta name="copyright" content="© 2026 أ. بدر السعيدي — جميع الحقوق محفوظة"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مختبر قانون نيوتن الثالث والحركة في الموائع — الصف الحادي عشر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#edf1f4;--surface:#fbfcfd;--raised:#ffffff;--ink:#14223a;--muted:#56677c;--line:#d2dbe4;--grid:#e1e8ef;--chip:#e9eef3;
+  --accent:#b9581a;--on-accent:#fff;--ok:#1b7a43;--ok-bg:#e1f2e7;--bad:#b8372d;--bad-bg:#f8e3e1;--warn-bg:#fff1dc;
+  --f-display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;--f-body:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e151f;--surface:#141e2b;--raised:#1a2636;--ink:#e4ebf3;--muted:#93a3b7;--line:#283a50;--grid:#1a2738;--chip:#1f2d3f;--accent:#f08b3f;--on-accent:#1b0e04;--ok:#52c784;--ok-bg:#16301f;--bad:#f06c61;--bad-bg:#3a1a18;--warn-bg:#3a2a12}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e151f;--surface:#141e2b;--raised:#1a2636;--ink:#e4ebf3;--muted:#93a3b7;--line:#283a50;--grid:#1a2738;--chip:#1f2d3f;--accent:#f08b3f;--on-accent:#1b0e04;--ok:#52c784;--ok-bg:#16301f;--bad:#f06c61;--bad-bg:#3a1a18;--warn-bg:#3a2a12}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65}
+.app{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+h1{font-family:var(--f-display);font-weight:700;font-size:1.75rem;line-height:1.2;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+.credit{font-size:.8rem;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tabs button{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.ctrl{display:flex;flex-direction:column;gap:16px}
+.gt{font-size:.78rem;font-weight:700;color:var(--muted);margin:0 0 6px}
+.seg{display:flex;flex-wrap:wrap;background:var(--chip);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;font:inherit;font-weight:600;border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--raised);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.14)}
+.field{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:4px 10px;align-items:center;margin-bottom:10px}
+.field label{grid-column:1/-1;font-weight:600;font-size:.92rem}
+.field input[type=range]{width:100%;accent-color:var(--accent);direction:ltr}
+.field output{font:700 13px var(--f-mono);direction:ltr;text-align:center;background:var(--chip);border-radius:7px;padding:4px 2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.small{padding:5px 10px;font-size:.85rem}
+.chk{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}
+.chk input{accent-color:var(--accent);width:18px;height:18px}
+select{font:inherit;padding:7px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);width:100%}
+.stage{display:flex;flex-direction:column;gap:14px;min-width:0}
+.board{background-color:var(--surface);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board svg{display:block;width:100%;height:auto;color:var(--ink)}
+svg text{font-family:var(--f-body)}
+.num{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.chip{background:var(--chip);border-radius:10px;padding:9px 12px}
+.chip .k{font-size:.78rem;color:var(--muted)}
+.chip .v{font:700 1.1rem var(--f-mono);direction:ltr;text-align:right}
+.say{margin:12px 0 0;padding:12px 14px;border-radius:10px;background:var(--warn-bg);font-weight:600}
+.say.ok{background:var(--ok-bg);color:var(--ok)}
+.rule{margin:12px 0 0;padding:10px 14px;border-radius:10px;border:1.5px dashed var(--accent);font-size:.92rem}
+.rule b{color:var(--accent)}
+.steps{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.steps li{background:var(--chip);border-radius:9px;padding:8px 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.card{border-radius:10px;padding:10px 12px;font-size:.92rem}
+.card.good{background:var(--ok-bg)} .card.bad{background:var(--bad-bg)}
+.card b{display:block;margin-bottom:2px}
+details.talk{padding:0}
+details.talk summary{cursor:pointer;font-weight:700;padding:12px 16px}
+details.talk ul{margin:0;padding:0 34px 14px 16px}
+details.talk li{margin:5px 0}
+.q-text{font-size:1.05rem;font-weight:600;margin:0 0 12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.opt{font:inherit;font-weight:600;text-align:center;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);padding:10px;border-radius:10px;cursor:pointer}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--chip)}
+@media (max-width:860px){.layout{display:flex;flex-direction:column;gap:14px}.stage{display:contents}.board{order:1}.ctrl{order:2}#info{order:3}#talkBox{order:4}h1{font-size:1.45rem}#info,#talkBox,.board,.ctrl{min-width:0;max-width:100%}}
+.btns{flex-wrap:wrap}.btn[aria-pressed=true]{outline:3px solid var(--accent,#e07b1a)}.tb{width:100%;border-collapse:collapse;margin-top:10px}.tb th,.tb td{border:1px solid var(--line);padding:6px 8px;text-align:center}.tb th{background:var(--chip);font-size:.85rem}
+</style></head><body>
+<div class="app">
+  <header>
+    <div><h1>مختبر قانون نيوتن الثالث والحركة في الموائع</h1><p class="sub">الوحدة الرابعة: القوى — السرعة الحدية، قوة الطفو، أزواج نيوتن الثالث، القوتان المتساويتان والتسارعان المختلفان</p></div>
+    <div class="credit">إعداد: أ. بدر السعيدي | 93669399 | mr.baderalsaidi</div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="أقسام المحاكي"></nav>
+  <div class="layout">
+    <aside class="panel ctrl" id="ctrl" aria-label="التحكم"></aside>
+    <section class="stage">
+      <div class="board"><svg id="svg" viewBox="0 0 700 360" role="img" aria-label="مشهد المحاكاة"></svg></div>
+      <div class="panel" id="info"></div>
+      <details class="panel talk" id="talkBox"><summary>نقاط الشرح للمعلم (اضغط للفتح)</summary><ul id="talk"></ul></details>
+    </section>
+  </div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const svg=$('svg'),ctrl=$('ctrl'),info=$('info'),talk=$('talk');
+const reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const GREEN='#2e9e5b',RED='#d9483b',ORANGE='#e07b1a',BLUE='#3b7ddd',GRAY='#8a97a8';
+const f1=x=>String(+x.toFixed(1)),f0=x=>String(Math.round(x));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const num=s=>`<span class="num">${s}</span>`;
+function arr(x1,y1,x2,y2,col,w=5){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<3)return'';const ux=dx/L,uy=dy/L,hl=Math.min(16,L*.55),bx=x2-ux*hl,by=y2-uy*hl;
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${x2},${y2} ${bx-uy*hl*.55},${by+ux*hl*.55} ${bx+uy*hl*.55},${by-ux*hl*.55}" fill="${col}"/>`}
+const LTR=t=>String(t).replace(/([0-9A-Za-zΔΣ½²³⁻₀-₉′][0-9A-Za-zΔΣ½ .,+-−×÷=/%²³⁻¹₀-₉()|′]*[0-9A-Za-z%²³¹₀-₉)′]|[0-9A-Za-zΔΣ½²³′])/g,'⁦$1⁩');
+const tx=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${(o.s||15)*1.28}" font-weight="${o.w||600}" fill="${o.f||'currentColor'}" text-anchor="${o.a==='start'?'end':o.a==='end'?'start':'middle'}">${LTR(t)}</text>`; // the page is RTL: SVG start/end are mirrored, so swap them (a:'start' = text extends to the right of x)
+const carSvg=(x,y,sc=1,col='#4e86d6')=>`<g transform="translate(${x} ${y}) scale(${-sc} ${sc})"><path d="M-62 0 L-62 -22 Q-60 -30 -48 -31 L-30 -31 L-18 -50 Q-14 -54 -6 -54 L28 -54 Q36 -54 40 -48 L52 -31 L60 -29 Q66 -26 66 -18 L66 0 Z" fill="${col}" stroke="#1a1a1a" stroke-width="2.4"/><path d="M-14 -31 L-4 -48 L24 -48 L36 -31 Z" fill="#e8f4fb" stroke="#1a1a1a" stroke-width="1.8"/><circle cx="-34" cy="2" r="14" fill="#333"/><circle cx="-34" cy="2" r="6" fill="#bbb"/><circle cx="38" cy="2" r="14" fill="#333"/><circle cx="38" cy="2" r="6" fill="#bbb"/></g>`;
+const groundMarks=(off,y,col)=>{let s='';for(let x=-((off%80)+80)%80-80;x<780;x+=80)s+=`<line x1="${x}" y1="${y}" x2="${x+38}" y2="${y}" stroke="${col}" stroke-width="4"/>`;return s};
+
+/* ---------- UI helpers ---------- */
+function slider(id,label,min,max,step,val,unit){return `<div class="field"><label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><output id="${id}_o">${val} ${unit}</output></div>`}
+function bindSlider(id,unit,fn){const el=$(id),o=$(id+'_o');const upd=()=>{o.textContent=el.value+' '+unit;fn(parseFloat(el.value))};el.addEventListener('input',upd);return {set(v){el.value=v;o.textContent=el.value+' '+unit}}}
+function seg(id,items,cur){return `<div class="seg" id="${id}" role="group">${items.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===cur}">${t}</button>`).join('')}</div>`}
+function bindSeg(id,fn){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.k)})}
+
+/* ---------- engine: one active tab at a time ---------- */
+let tick=null,raf=0,lastT=0,curTab='fall';
+function loop(t){const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;if(tick)tick(dt);raf=requestAnimationFrame(loop)}
+function startLoop(){cancelAnimationFrame(raf);lastT=performance.now();raf=requestAnimationFrame(loop)}
+function setTalk(list){talk.innerHTML=list.map(t=>`<li>${t}</li>`).join('')}
+
+const TABS=[['fall','السقوط والسرعة الحدية'],['stones','حجران يسقطان'],['up','قوة الطفو'],['pairs','أزواج نيوتن الثالث'],['coll','قوتان متساويتان'],['quiz','اختبر نفسك']];
+$('tabs').innerHTML=TABS.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===curTab}">${t}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;openTab(b.dataset.k)});
+function openTab(k){curTab=k;tick=null;$('tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));({fall:tabFall,stones:tabStones,up:tabUp,pairs:tabPairs,coll:tabColl,quiz:tabQuiz})[k]();startLoop()}
+
+const QB=[{"q":"أي العبارات الآتية تمثّل نص قانون نيوتن الثالث للحركة؟","opts":["القوة المحصلة المؤثرة على جسم تساوي حاصل ضرب كتلته في تسارعه","يبقى الجسم ساكنًا أو متحركًا بسرعة ثابتة ما لم تؤثر عليه قوة محصلة","عندما يتأثر جسمان أحدهما بالآخر فإن القوتين اللتين يؤثر بهما كلٌّ منهما على الآخر متساويتان في المقدار ومتعاكستان في الاتجاه","قوة الجاذبية بين جسمين تتناسب عكسيًا مع مربع المسافة بينهما"],"ans":2,"why":"الخيار ج هو نص قانون نيوتن الثالث. الخيار أ هو قانون نيوتن الثاني، والخيار ب هو قانون نيوتن الأول."},{"q":"أي المجموعات الآتية تضم موائع فقط؟","opts":["الماء والهواء","الماء والخشب","الحديد والهواء","الصخر والزيت"],"ans":0,"why":"المائع هو المادة القابلة للانسياب، ويشمل السوائل والغازات. الماء سائل والهواء غاز، أما الخشب والحديد والصخر فمواد صلبة."},{"q":"تتحرك سيارة في الهواء نحو الشرق. ما اتجاه قوة مقاومة الهواء المؤثرة عليها؟","opts":["نحو الشرق","نحو الغرب","إلى أعلى","إلى أسفل"],"ans":1,"why":"مقاومة المائع تعاكس دائمًا اتجاه حركة الجسم في المائع. السيارة تتحرك شرقًا، فمقاومة الهواء نحو الغرب."},{"q":"ما سبب نشوء قوة الطفو على جسم مغمور في سائل؟","opts":["الضغط على السطح العلوي أكبر من الضغط على السطح السفلي","الضغط على السطح السفلي أكبر من الضغط على السطح العلوي","الجسم أخف من السائل دائمًا","جاذبية الأرض تسحب السائل إلى أسفل"],"ans":1,"why":"الضغط في السائل يزداد بزيادة العمق. فالسطح السفلي للجسم أعمق من سطحه العلوي، وضغطه أكبر، فتنشأ قوة محصلة إلى أعلى هي قوة الطفو."},{"q":"تؤثر الأرض على القمر بقوة جذب مقدارها F. ما مقدار قوة الجذب التي يؤثر بها القمر على الأرض؟","opts":["أقل من F بكثير","أكبر من F بكثير","تساوي F تمامًا","تساوي صفرًا"],"ans":2,"why":"القوتان زوج من قوى نيوتن الثالث: متساويتان في المقدار ومتعاكستان في الاتجاه. فالقمر يجذب الأرض بقوة مقدارها F أيضًا."},{"q":"صندوق ينزلق على مستوى مائل أملس. ما اتجاه قوة التلامس العمودية المؤثرة عليه؟","opts":["عمودية على المستوى المائل وبعيدة عنه","موازية للمستوى المائل إلى أعلى","رأسية إلى أعلى","رأسية إلى أسفل"],"ans":0,"why":"قوة التلامس العمودية تكون دائمًا عمودية على سطح التلامس ومتجهة بعيدًا عنه. وهي ليست رأسية إلا إذا كان السطح أفقيًا."},{"q":"أي العبارات الآتية ليست من خصائص زوج قوتين في قانون نيوتن الثالث؟","opts":["القوتان متساويتان في المقدار","القوتان متعاكستان في الاتجاه","القوتان تؤثران في الجسم نفسه","القوتان من النوع نفسه"],"ans":2,"why":"قوتا زوج نيوتن الثالث تؤثران على جسمين مختلفين، وليس على الجسم نفسه. لذلك لا تلغي إحداهما الأخرى."},{"q":"أي التغييرات الآتية تزيد من مقاومة الهواء على سيارة متحركة؟","opts":["إنقاص سرعتها","جعل شكلها أكثر انسيابية","إنقاص مساحة مقطعها الأمامي","زيادة سرعتها"],"ans":3,"why":"تزداد مقاومة الهواء بزيادة السرعة وبزيادة مساحة المقطع المواجه لحركة الجسم. الانسيابية وتقليل المساحة وإنقاص السرعة كلها تقلل المقاومة."},{"q":"تتحرك دراجة هوائية بسرعة معينة. إذا زادت سرعتها فإن قوة مقاومة الهواء المؤثرة عليها:","opts":["تقل","لا تتغير","تزداد","تنعدم"],"ans":2,"why":"مقاومة الهواء تزداد بزيادة سرعة الجسم. ولذلك يصل الجسم الساقط إلى سرعة حدية عندما تساوي المقاومة وزنه."},{"q":"تصطدم سيارة كتلتها (1000 kg) بشاحنة كتلتها (4000 kg). كانت القوة المؤثرة على الشاحنة أثناء التصادم (8000 N). ما القوة المؤثرة على السيارة في الاتجاه المعاكس؟","opts":["2000 N","8000 N","32000 N","800 N"],"ans":1,"why":"القوتان زوج من قوى نيوتن الثالث، فهما متساويتان في المقدار. القوة على السيارة = 8000 N. اختلاف الكتلتين يؤثر في التسارع فقط، لا في القوة."},{"q":"كرتان لهما الحجم والشكل نفسه، إحداهما من الحديد والأخرى من الورق المجعّد، أُسقطتا معًا من ارتفاع كبير في الهواء. أيهما تصل إلى الأرض أولًا؟","opts":["كرة الحديد لأن وزنها أكبر فتتأثر أقل بمقاومة الهواء","كرة الورق لأن مقاومة الهواء تدفعها إلى أسفل","تصلان معًا دائمًا","كرة الورق لأن كتلتها أقل"],"ans":0,"why":"مقاومة الهواء متساوية تقريبًا للكرتين لأن لهما الشكل والمساحة نفسها. لكن وزن كرة الحديد أكبر كثيرًا، فتقل نسبة المقاومة إلى الوزن وتبقى حركتها أقرب إلى السقوط الحر."},{"q":"يربط طالبان ميزانًا زنبركيًا بين يديهما ويشدّه كلٌّ منهما في اتجاه معاكس بقوة (300 N). ما قراءة الميزان؟","opts":["600 N","300 N","150 N","0 N"],"ans":1,"why":"كل طالب يشد الميزان بقوة 300 N، والقوتان زوج من قوى نيوتن الثالث. الميزان يقرأ القوة التي تشدّ أحد طرفيه، أي 300 N وليس مجموع القوتين."},{"q":"عند المشي على أرض أفقية، أي القوى الآتية هي التي تدفع الشخص إلى الأمام؟","opts":["قوة دفع الأرض لقدمه إلى الأمام","قوة دفع قدمه للأرض إلى الخلف","قوة وزنه","مقاومة الهواء"],"ans":0,"why":"القدم تدفع الأرض إلى الخلف، فتدفع الأرض القدم إلى الأمام بقوة مساوية (قانون نيوتن الثالث). القوة المؤثرة على الشخص هي قوة الأرض على قدمه."},{"q":"ترتطم كرة بحائط ثابت ثم ترتد. ما العبارة الصحيحة عن القوتين المتبادلتين بين الكرة والحائط أثناء التلامس؟","opts":["قوة الحائط على الكرة أكبر من قوة الكرة على الحائط","قوة الكرة على الحائط أكبر لأن الحائط لا يتحرك","القوتان متساويتان في المقدار ومتعاكستان","لا توجد قوة على الحائط لأنه ساكن"],"ans":2,"why":"القوتان زوج من قوى نيوتن الثالث، فهما متساويتان في المقدار دائمًا. الحائط لا يتحرك لأن كتلته (مع الأرض) كبيرة جدًا والقوة الخارجية عليه متزنة."},{"q":"تتحرك سيارة إلى الأمام فتؤثر عليها مقاومة الهواء إلى الخلف. ما زوج نيوتن الثالث لهذه القوة؟","opts":["قوة دفع المحرك للسيارة","قوة تؤثر بها السيارة على الهواء إلى الأمام","وزن السيارة","قوة الاحتكاك بين العجلات والطريق"],"ans":1,"why":"الهواء يؤثر على السيارة بقوة مقاومة إلى الخلف. وزوجها (القوة المعاكسة لها على الجسم الآخر) هو القوة التي تؤثر بها السيارة على الهواء إلى الأمام."}];
+const f2=x=>String(+(+x).toFixed(2)).replace('-','−'),f1b=x=>String(+(+x).toFixed(1)).replace('-','−'),f0b=x=>String(Math.round(x)).replace('-','−');
+const chip=(k,v)=>`<div class="chip"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+const TEAL='#1c8f95',WOOD='#c99a5b',WOOD2='#8b5e2b',WATER='#cfe6f5',G=9.81;
+const fixN=t=>String(t).replace(/(−?\d+(?:\.\d+)?(?: ?(?:N|kg|m\/s|m s⁻¹|m s⁻²|m|s)(?![A-Za-z]))?|ΣF|v_T|a = 0|W|T|N|f|U|D|P)/g,'<span class="num">$1</span>');
+const lab=(x,y,t,col,a)=>tx(x,y,t,{s:13,f:col,a:a||'middle'});
+const rule=t=>`<p class="rule"><b>اربط بالدرس:</b> ${t}</p>`;
+
+/* =====================================================================
+   1) السقوط في مائع: السرعة الحدية ومظلّيان
+   ===================================================================== */
+function tabFall(){
+  const K={spread:0.24,stream:0.115},PN={spread:'مفرود الذراعين والساقين',stream:'وضع انسيابي'};
+  const S={mA:60,mB:80,dl:3,pA:'spread',pB:'spread',t:0,run:false,A:null,B:null,pts:{A:[],B:[]},met:false};
+  const mk=(m,p,t0)=>({m,p,t0,v:0,y:0});
+  ctrl.innerHTML=slider('mA','كتلة المظلي الأول A',50,100,5,S.mA,'kg')+seg('pA',[['spread','A مفرود'],['stream','A انسيابي']],S.pA)+slider('mB','كتلة المظلي الثاني B',50,100,5,S.mB,'kg')+seg('pB',[['spread','B مفرود'],['stream','B انسيابي']],S.pB)+slider('dl','تأخر قفز B بعد A',0,8,1,S.dl,'s')+`<div class="btns"><button class="btn primary" id="go">ابدأ القفز</button><button class="btn" id="rs">أعد</button></div>`;
+  setTalk(['ابدأ باختيار كتلتين مختلفتين، واجعل الأخف يقفز أولًا ثم الأثقل بعد ثلاث ثوانٍ: انظر كيف يلحق الأثقل بالأخف.','اسأل: ما الذي يحدد السرعة الحدية؟ عندما تساوي المقاومة الوزن، ووزن الأثقل أكبر فمقاومته الأكبر تحتاج إلى سرعة أكبر.','اجعل الكتلتين متساويتين، ثم اجعل B انسيابيًا وA مفرودًا: مساحة أصغر تعني مقاومة أقل وسرعة حدية أكبر فيلحق B بـ A.','لاحظ أن المقاومة لا تنعدم عند السرعة الحدية، بل تساوي الوزن فتنعدم المحصلة.']);
+  function reset(){S.t=0;S.run=false;S.A=mk(S.mA,S.pA,0);S.B=mk(S.mB,S.pB,S.dl);S.pts={A:[],B:[]};S.met=false;S.metT=undefined;$("go").textContent="ابدأ القفز";render()}
+  bindSlider('mA','kg',v=>{S.mA=v;reset()});bindSlider('mB','kg',v=>{S.mB=v;reset()});bindSlider('dl','s',v=>{S.dl=v;reset()});
+  bindSeg('pA',k=>{S.pA=k;reset()});bindSeg('pB',k=>{S.pB=k;reset()});
+  $('go').onclick=()=>{S.run=!S.run;$('go').textContent=S.run?'أوقف':'ابدأ القفز'};$('rs').onclick=reset;
+  const vT=(d)=>Math.sqrt(d.m*G/K[d.p]);
+  function step(h){for(const d of [S.A,S.B]){if(S.t>=d.t0){const a=G-K[d.p]*d.v*d.v/d.m;d.v+=a*h;d.y+=d.v*h}}S.t+=h;if(S.B.y>S.A.y&&S.t>S.B.t0+0.5&&!S.met){S.met=true}}
+  let acc=0;
+  tick=dt=>{if(S.run&&S.t<80&&!(S.met&&S.t>S.metT+2)){const h=0.01,n=Math.max(1,Math.round(dt*4/h));for(let i=0;i<n;i++){step(h);if(S.met&&S.metT===undefined)S.metT=S.t;acc+=h;if(acc>=0.25){acc=0;S.pts.A.push([S.t,S.A.v]);S.pts.B.push([S.t,S.B.v])}}}render()};
+  function render(){
+    const vA=S.A.v,vB=S.B.v,gap=S.A.y-S.B.y;
+    const gx=330,gy=40,gw=340,gh=240,tmax=Math.max(30,S.t*1.05),vmax=Math.max(vT(S.A),vT(S.B))*1.1,X=t=>gx+t/tmax*gw,Y=v=>gy+gh-v/vmax*gh;
+    let s=`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="none" stroke="${GRAY}" stroke-width="1.2"/>`;
+    for(let k=1;k<=4;k++)s+=`<line x1="${gx}" y1="${gy+gh*k/5}" x2="${gx+gw}" y2="${gy+gh*k/5}" stroke="${GRAY}" stroke-width=".8" opacity=".3"/>`;
+    s+=`<line x1="${gx}" y1="${Y(vT(S.A))}" x2="${gx+gw}" y2="${Y(vT(S.A))}" stroke="${BLUE}" stroke-width="1.4" stroke-dasharray="6 5"/><line x1="${gx}" y1="${Y(vT(S.B))}" x2="${gx+gw}" y2="${Y(vT(S.B))}" stroke="${RED}" stroke-width="1.4" stroke-dasharray="6 5"/>`;
+    for(const [k,c] of [['A',BLUE],['B',RED]])if(S.pts[k].length>1)s+=`<polyline points="${S.pts[k].map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="3.4"/>`;
+    s+=tx(gx+gw/2,gy+gh+26,'الزمن بوحدة s',{s:11,f:GRAY})+tx(gx+4,gy-8,'السرعة بوحدة m/s',{s:11,f:GRAY,a:'start'});
+    // two divers: vertical separation shows the gap (clamped)
+    const cx=150,base=160,off=clamp(gap*0.6,-110,110);
+    const diver=(x,y,c,t)=>`<circle cx="${x}" cy="${y-16}" r="11" fill="#f2c9a0" stroke="#1a1a1a" stroke-width="2"/><line x1="${x}" y1="${y-4}" x2="${x}" y2="${y+34}" stroke="${c}" stroke-width="11" stroke-linecap="round"/>`+tx(x+32,y+8,t,{s:14,f:c,a:'start'});
+    s+=diver(cx,base-off/2-30+ (S.t<S.B.t0?0:0),BLUE,'A')+diver(cx+70,base+off/2+0,RED,'B');
+    s+=tx(cx+30,255,'الفاصل بين المظليين: '+f0b(Math.abs(gap))+' m',{s:12,f:GRAY});
+    svg.innerHTML=s;
+    const msg=S.t===0?'اضغط «ابدأ القفز». يقفز A أولًا ثم يقفز B بعد '+S.dl+' s.':S.met?'لحق B بـ A: سرعة B الحدية الأكبر جعلته يقترب منه ويدركه.':(S.t<S.B.t0?'A يهبط وحده، وB لم يقفز بعد.':(vB>vA?'B أسرع من A، فالفاصل يتناقص.':'A لا يزال أسرع أو مساويًا لـ B، فلن يلحق به بهذه الشروط.'));
+    info.innerHTML=`<div class="chips">${chip('الزمن',f1b(S.t)+' s')}${chip('سرعة A',f1b(vA)+' m s⁻¹')}${chip('سرعة B',f1b(vB)+' m s⁻¹')}${chip('السرعة الحدية لـ A',f1b(vT(S.A))+' m s⁻¹')}${chip('السرعة الحدية لـ B',f1b(vT(S.B))+' m s⁻¹')}${chip('الفاصل',f0b(Math.abs(gap))+' m')}</div><p class="say${S.met?' ok':''}">${fixN(msg)}</p>`+rule('عند السرعة الحدية D = W و a = 0. الجسم الأثقل يحتاج إلى مقاومة أكبر، فسرعته الحدية أكبر. ويمكن زيادة السرعة الحدية بتقليل المساحة المواجهة للهواء.');
+  }
+  reset();
+}
+
+/* =====================================================================
+   2) حجران يسقطان: الهواء مقابل الفراغ
+   ===================================================================== */
+function tabStones(){
+  const S={vac:false,H:150,t:0,run:false,a:null,b:null};
+  const mk=r=>({r,m:2500*4/3*Math.PI*r**3,k:0.5*1.2*0.47*Math.PI*r*r,v:0,y:0,T:null});
+  ctrl.innerHTML=seg('med',[['air','في الهواء'],['vac','في الفراغ']],'air')+`<div class="btns"><button class="btn primary" id="go">أسقط الحجرين</button><button class="btn" id="rs">أعد</button></div><p class="gt">الحجر الصغير: نصف قطره 1 cm. الحجر الكبير: نصف قطره 6 cm. الارتفاع 150 m.</p>`;
+  setTalk(['اترك الاختيار على الهواء واضغط «أسقط الحجرين»: الحجر الكبير يصل أولًا.','غيّر إلى الفراغ وأعد التجربة: يصل الحجران معًا لأن لا مقاومة.','انظر إلى النسبة D ÷ W لكل حجر: هي أصغر للحجر الكبير، فتسارعه أقرب إلى g.']);
+  function reset(){S.t=0;S.run=false;S.a=mk(0.01);S.b=mk(0.06);$('go').textContent='أسقط الحجرين';render()}
+  bindSeg('med',k=>{S.vac=k==='vac';reset()});$('go').onclick=()=>{if(S.t===0)S.run=true;else S.run=!S.run;$('go').textContent=S.run?'أوقف':'تابع'};$('rs').onclick=reset;
+  const drag=d=>S.vac?0:d.k*d.v*d.v;
+  tick=dt=>{if(S.run){const h=0.005,n=Math.max(1,Math.round(dt*1.5/h));for(let i=0;i<n;i++){for(const d of [S.a,S.b]){if(d.T===null){const a=G-drag(d)/d.m;d.v+=a*h;d.y+=d.v*h;if(d.y>=S.H)d.T=S.t+h}}S.t+=h;if(S.a.T!==null&&S.b.T!==null){S.run=false;break}}}render()};
+  function render(){
+    const gy0=40,gy1=300,Y=y=>gy0+Math.min(y,S.H)/S.H*(gy1-gy0);
+    let s=`<rect x="40" y="${gy0-14}" width="620" height="14" fill="#cdd5dc"/><line x1="40" y1="${gy1+16}" x2="660" y2="${gy1+16}" stroke="#6b5b3e" stroke-width="5"/>`+tx(350,gy0-22,'قمة المبنى',{s:12,f:GRAY});
+    const st=(d,x,col,name)=>{const W=d.m*G,D=drag(d),R=d.r===0.01?9:20;let o=`<circle cx="${x}" cy="${Y(d.y)+R}" r="${R}" fill="#9aa3a8" stroke="#1a1a1a" stroke-width="2.2"/>`;const L=60;o+=arr(x+R+10,Y(d.y)+R,x+R+10,Y(d.y)+R+L,RED,4)+lab(x+R+24,Y(d.y)+R+L,'W',RED,'start');if(!S.vac&&D>0.001*W)o+=arr(x-R-10,Y(d.y)+R+L*Math.min(1,D/W),x-R-10,Y(d.y)+R,ORANGE,4)+lab(x-R-24,Y(d.y)+R+L*Math.min(1,D/W)/2,'D',ORANGE,'end');return o+lab(x,gy1+40,name,GRAY)};
+    s+=st(S.a,200,BLUE,'حجر صغير')+st(S.b,500,RED,'حجر كبير');
+    svg.innerHTML=s;
+    const rA=drag(S.a)/(S.a.m*G),rB=drag(S.b)/(S.b.m*G),done=S.a.T!==null&&S.b.T!==null;
+    const msg=S.t===0?'اضغط «أسقط الحجرين».':(done?(Math.abs(S.a.T-S.b.T)<0.02?'وصل الحجران معًا في اللحظة نفسها: لا توجد مقاومة.':`وصل الحجر ${S.b.T<S.a.T?'الكبير':'الصغير'} أولًا بفارق ${f2(Math.abs(S.a.T-S.b.T))} s.`):'الحجران في السقوط. قارن النسبة D ÷ W لكل منهما.');
+    info.innerHTML=`<div class="chips">${chip('الزمن',f2(S.t)+' s')}${chip('D ÷ W للصغير',f2(rA))}${chip('D ÷ W للكبير',f2(rB))}${chip('زمن وصول الصغير',S.a.T===null?'—':f2(S.a.T)+' s')}${chip('زمن وصول الكبير',S.b.T===null?'—':f2(S.b.T)+' s')}</div><p class="say${done?' ok':''}">${fixN(msg)}</p>`+rule('a = ( W − D ) ÷ m. الحجر الكبير وزنه أكبر كثيرًا، فتأثير المقاومة عليه أقل نسبيًا ويصل أولًا. وفي الفراغ يصل الحجران معًا.');
+  }
+  reset();
+}
+
+/* =====================================================================
+   3) قوة الطفو وسببها
+   ===================================================================== */
+function tabUp(){
+  const S={rho:600,fl:'water',pr:true},RF={water:1000,oil:800,brine:1200},V=0.001;
+  ctrl.innerHTML=slider('rho','كثافة الجسم',200,2000,100,S.rho,'kg m⁻³')+seg('fl',[['oil','زيت 800'],['water','ماء 1000'],['brine','ماء مالح 1200']],S.fl)+`<div class="btns"><button class="btn" id="pr" aria-pressed="true">إظهار الضغط على السطحين</button></div><p class="gt">حجم الجسم ثابت: 1 L (0.001 m³).</p>`;
+  setTalk(['حرّك كثافة الجسم: إذا كانت أقل من كثافة المائع فإنه يطفو ويغمر جزءًا منه فقط، وإذا كانت أكبر فإنه يغرق.','انتبه إلى أن الطفو ينشأ من فرق الضغط: الأسهم السفلية أطول من العلوية لأن العمق أكبر.','عند الطفو الساكن تتساوى U مع W، وعند الغرق تكون U أقل من W.']);
+  bindSlider('rho','kg m⁻³',v=>{S.rho=v;render()});bindSeg('fl',k=>{S.fl=k;render()});$('pr').onclick=()=>{S.pr=!S.pr;$('pr').setAttribute('aria-pressed',S.pr);render()};
+  function render(){
+    const rf=RF[S.fl],m=S.rho*V,W=m*G,floats=S.rho<rf,eq=S.rho===rf,frac=floats?S.rho/rf:1,U=eq?W:rf*V*frac*G,Uv=floats?W:U;
+    const tx0=170,tw=360,wl=110,tb=300,side=90;
+    let s=`<rect x="${tx0}" y="${wl}" width="${tw}" height="${tb-wl}" fill="${WATER}" stroke="${BLUE}" stroke-width="2.4"/><line x1="${tx0}" y1="${wl}" x2="${tx0+tw}" y2="${wl}" stroke="${BLUE}" stroke-width="2.6"/>`;
+    let top;if(floats)top=wl-(1-frac)*side;else if(eq)top=wl+70;else top=tb-side-4;
+    const cx=tx0+tw/2;
+    s+=`<rect x="${cx-side/2}" y="${top}" width="${side}" height="${side}" fill="${WOOD}" stroke="${WOOD2}" stroke-width="2.6"/>`;
+    const sc=Math.max(W,Uv,1);const L=w=>Math.max(18,70*w/ (Math.max(W,Uv)*1.0));
+    s+=arr(cx-24,top+side/2,cx-24,top+side/2+L(W),RED,5)+lab(cx-38,top+side/2+L(W)*0.7,'W',RED,'end')+arr(cx+24,top+side/2,cx+24,top+side/2-L(Uv),GREEN,5)+lab(cx+38,top+side/2-L(Uv)*0.7,'U',GREEN,'start');
+    if(S.pr){const d1=Math.max(0,top-wl),d2=top+side-wl;const pl=d=>Math.max(0,d)*0.55;for(const dx of [-30,0,30]){if(d1>0)s+=arr(cx+dx,top-14-pl(d1),cx+dx,top-2,BLUE,2.4);s+=arr(cx+dx,top+side+14+pl(d2),cx+dx,top+side+2,BLUE,3.4)}}
+    s+=tx(350,26,S.fl==='oil'?'زيت':S.fl==='water'?'ماء':'ماء مالح',{s:14,f:TEAL});
+    svg.innerHTML=s;
+    const st=floats?'الجسم يطفو: يغمر جزءًا منه فقط ويتزن بين U وW.':(eq?'الكثافتان متساويتان: يبقى الجسم معلقًا في أي عمق.':'الجسم يغرق لأن وزنه أكبر من قوة الطفو.');
+    info.innerHTML=`<div class="chips">${chip('كتلة الجسم',f2(m)+' kg')}${chip('الوزن W',f2(W)+' N')}${chip('قوة الطفو U',f2(Uv)+' N')}${chip('الجزء المغمور',f0b(frac*100)+' %')}</div><p class="say ok">${fixN(st)}</p>`+rule('سبب الطفو: الضغط على السطح السفلي أكبر منه على السطح العلوي. إذا كانت U أقل من W يغرق الجسم، وإذا تساوتا بقي ساكنًا.');
+  }
+  render();
+}
+
+/* =====================================================================
+   4) قانون نيوتن الثالث: ما زوج كل قوة؟
+   ===================================================================== */
+function tabPairs(){
+  const SC={
+    book:{n:'كتاب على طاولة',draw:()=>`<rect x="150" y="190" width="400" height="22" fill="#e4d7be" stroke="#6b5b3e" stroke-width="2.6"/><line x1="180" y1="212" x2="180" y2="260" stroke="#6b5b3e" stroke-width="8"/><line x1="520" y1="212" x2="520" y2="260" stroke="#6b5b3e" stroke-width="8"/><rect x="290" y="146" width="120" height="44" fill="#9db9d6" stroke="#1a1a1a" stroke-width="2.4"/>`+tx(350,175,'كتاب',{s:14})+`<path d="M60 330 Q350 262 640 330 Z" fill="#cfe0c0" stroke="#5b7b45" stroke-width="2.4"/>`+tx(350,324,'الأرض',{s:13,f:'#3f5b2e'}),
+      F:[{id:'W',nm:'وزن الكتاب',on:'الكتاب',by:'الأرض',ty:'جذب',a:[330,168,330,250,RED],pair:'Wp'},{id:'N',nm:'القوة العمودية على الكتاب',on:'الكتاب',by:'الطاولة',ty:'تلامس',a:[370,190,370,100,GREEN],pair:'Np'},{id:'Np',nm:'قوة الكتاب على الطاولة',on:'الطاولة',by:'الكتاب',ty:'تلامس',a:[370,212,370,258,GREEN],pair:'N'},{id:'Wp',nm:'جذب الكتاب للأرض',on:'الأرض',by:'الكتاب',ty:'جذب',a:[330,326,330,286,RED],pair:'W'}]},
+    swim:{n:'سبّاح يدفع الحائط',draw:()=>`<rect x="${400}" y="70" width="40" height="230" fill="#c8d1d8" stroke="#555" stroke-width="2.6"/><rect x="60" y="130" width="340" height="170" fill="${WATER}"/><ellipse cx="290" cy="215" rx="75" ry="22" fill="#4b6fa5" stroke="#1a1a1a" stroke-width="2.4"/><circle cx="205" cy="208" r="16" fill="#f2c9a0" stroke="#1a1a1a" stroke-width="2.2"/><line x1="360" y1="215" x2="400" y2="215" stroke="#2f3e5c" stroke-width="10" stroke-linecap="round"/>`,
+      F:[{id:'F1',nm:'قوة السبّاح على الحائط',on:'الحائط',by:'السبّاح',ty:'تلامس',a:[410,180,500,180,ORANGE],pair:'F2'},{id:'F2',nm:'قوة الحائط على السبّاح',on:'السبّاح',by:'الحائط',ty:'تلامس',a:[390,250,300,250,GREEN],pair:'F1'}]},
+    rocket:{n:'صاروخ يدفع الغاز',draw:()=>`<path d="M350 50 Q384 100 382 190 L318 190 Q316 100 350 50 Z" fill="#e4e7ea" stroke="#1a1a1a" stroke-width="2.6"/><polygon points="318,190 292,226 318,210" fill="#b3261e" stroke="#1a1a1a" stroke-width="2"/><polygon points="382,190 408,226 382,210" fill="#b3261e" stroke="#1a1a1a" stroke-width="2"/><path d="M326 192 L350 280 L374 192 Z" fill="#f4b942" stroke="#c0581e" stroke-width="2"/>`,
+      F:[{id:'F1',nm:'قوة الصاروخ على الغاز',on:'الغاز',by:'الصاروخ',ty:'تلامس',a:[350,284,350,344,ORANGE],pair:'F2'},{id:'F2',nm:'قوة الغاز على الصاروخ',on:'الصاروخ',by:'الغاز',ty:'تلامس',a:[350,110,350,34,GREEN],pair:'F1'}]},
+  };
+  const S={sc:'book',sel:null,trap:false};
+  ctrl.innerHTML=seg('sc',[['book','كتاب على طاولة'],['swim','سبّاح'],['rocket','صاروخ']],S.sc)+`<div class="btns" id="fb"></div><div class="btns"><button class="btn" id="trap">هل الوزن والقوة العمودية زوج؟</button></div>`;
+  setTalk(['اختر مشهدًا ثم اضغط على قوة: ستُضاء القوة وزوجها معًا.','اطلب من الطالب أن يتحقق من الخصائص الأربع: جسمان مختلفان، متساويتان، متعاكستان، نوع واحد.','في مشهد الكتاب اضغط «هل الوزن والقوة العمودية زوج؟»: القوتان على الكتاب نفسه، وتساويهما بسبب سكون الكتاب.']);
+  function btns(){$('fb').innerHTML=SC[S.sc].F.map(f=>`<button class="btn" data-id="${f.id}" aria-pressed="${S.sel===f.id}">${f.nm}</button>`).join('');$('fb').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.id;S.trap=false;btns();render()});$('trap').style.display=S.sc==='book'?'':'none'}
+  bindSeg('sc',k=>{S.sc=k;S.sel=null;S.trap=false;btns();render()});$('trap').onclick=()=>{S.trap=true;S.sel=null;btns();render()};
+  function render(){
+    const sc=SC[S.sc];let s=sc.draw();
+    const hi=S.trap?['W','N']:(S.sel?[S.sel,sc.F.find(f=>f.id===S.sel).pair]:[]);
+    for(const f of sc.F){const on=hi.includes(f.id),dim=hi.length&&!on;const [x1,y1,x2,y2,c]=f.a;s+=`<g opacity="${dim?0.25:1}">${arr(x1,y1,x2,y2,on?(S.trap?ORANGE:c):c,on?7:4)}</g>`;const lx=x2+(x2>=x1?14:-14),ly=y2+(y2>=y1?18:-8);s+=lab(lx,ly,f.id.replace('p','′'),c,x2>=x1?'start':'end')}
+    svg.innerHTML=s;
+    let body;
+    if(S.trap){body=`<p class="say bad">القوتان W و N تؤثران على <b>الكتاب نفسه</b> وهما من نوعين مختلفين (جذب وتلامس)، فهما <b>ليستا</b> زوج نيوتن الثالث. تساويهما سببه أن الكتاب ساكن. زوج W هو W′، وزوج N هو N′.</p>`}
+    else if(S.sel){const f=sc.F.find(x=>x.id===S.sel),p=sc.F.find(x=>x.id===f.pair);body=`<table class="tb"><tr><th></th><th>القوة</th><th>تؤثر على</th><th>بفعل</th><th>النوع</th></tr><tr><td>الأولى</td><td>${f.nm}</td><td>${f.on}</td><td>${f.by}</td><td>${f.ty}</td></tr><tr><td>زوجها</td><td>${p.nm}</td><td>${p.on}</td><td>${p.by}</td><td>${p.ty}</td></tr></table><p class="say ok">جسمان مختلفان ✔ ، متساويتان في المقدار ✔ ، متعاكستان في الاتجاه ✔ ، من النوع نفسه ✔</p>`}
+    else body='<p class="say">اضغط على إحدى القوى لترى زوجها.</p>';
+    info.innerHTML=body+rule('زوج القوة: نبدّل الجسمين ونُبقي نوع القوة نفسه ونعكس الاتجاه. قوتا الزوج لا تلغيان بعضهما لأنهما على جسمين مختلفين.');
+  }
+  btns();render();
+}
+
+/* =====================================================================
+   5) قوتان متساويتان وتسارعان مختلفان
+   ===================================================================== */
+function tabColl(){
+  const S={m1:1.0,m2:4.0,F:20,t:0,run:false,x1:0,x2:0,v1:0,v2:0};
+  ctrl.innerHTML=slider('m1','كتلة العربة A',0.5,5,0.5,S.m1,'kg')+slider('m2','كتلة العربة B',0.5,5,0.5,S.m2,'kg')+slider('F','قوة الدفع المتبادلة (0.50 s)',5,50,5,S.F,'N')+`<div class="btns"><button class="btn primary" id="go">ادفع</button><button class="btn" id="rs">أعد</button></div>`;
+  setTalk(['القوتان المتبادلتان متساويتان دائمًا، لذلك الأسهم متساوية الطول.','لكن التسارع a = F ÷ m: العربة الأخف تتسارع أكثر وتكتسب سرعة أكبر.','اجعل الكتلتين متساويتين: يتحرك الجسمان بتسارعين متساويين في المقدار.']);
+  function reset(){S.t=0;S.run=false;S.x1=S.x2=S.v1=S.v2=0;render()}
+  bindSlider('m1','kg',v=>{S.m1=v;reset()});bindSlider('m2','kg',v=>{S.m2=v;reset()});bindSlider('F','N',v=>{S.F=v;reset()});$('go').onclick=()=>{reset();S.run=true};$('rs').onclick=reset;
+  tick=dt=>{if(S.run){const h=0.01,n=Math.max(1,Math.round(dt*1.2/h));for(let i=0;i<n;i++){const f=S.t<0.5?S.F:0;S.v1-=f/S.m1*h;S.v2+=f/S.m2*h;S.x1+=S.v1*h;S.x2+=S.v2*h;S.t+=h;if(Math.abs(S.x1)>260||S.x2>260||S.t>6){S.run=false;break}}}render()};
+  function render(){
+    const sc=22;const a1=S.F/S.m1,a2=S.F/S.m2;let s=L0();
+    function L0(){return `<line x1="40" y1="230" x2="660" y2="230" stroke="#6b5b3e" stroke-width="5"/>`}
+    const cart=(x,w,col,t)=>`<rect x="${x-w/2}" y="${180}" width="${w}" height="40" rx="6" fill="${col}" stroke="#1a1a1a" stroke-width="2.4"/><circle cx="${x-w/3}" cy="226" r="9" fill="#333"/><circle cx="${x+w/3}" cy="226" r="9" fill="#333"/>`+tx(x,206,t,{s:15,f:'#fff'});
+    const wA=40+S.m1*10,wB=40+S.m2*10,xa=350-wA/2-1+S.x1*sc*0.5,xb=350+wB/2+1+S.x2*sc*0.5;
+    s+=cart(xa,wA,BLUE,'A '+S.m1+' kg')+cart(xb,wB,RED,'B '+S.m2+' kg');
+    const f=S.t<0.5&&S.run?S.F:S.t===0?S.F:0;
+    s+=arr(xa-wA/2,150,xa-wA/2-f*3,150,GREEN,6)+arr(xb+wB/2,150,xb+wB/2+f*3,150,ORANGE,6);
+    if(f>0){s+=lab(xa-wA/2-f*3-8,146,'F',GREEN,'end')+lab(xb+wB/2+f*3+8,146,'F',ORANGE,'start')}
+    s+=arr(xa-wA/2,92,xa-wA/2-a1*10,92,BLUE,4)+lab(xa-wA/2-a1*10-6,88,'a',BLUE,'end')+arr(xb+wB/2,92,xb+wB/2+a2*10,92,RED,4)+lab(xb+wB/2+a2*10+6,88,'a',RED,'start');
+    svg.innerHTML=s;
+    info.innerHTML=`<div class="chips">${chip('القوة على كل عربة F',f0b(S.F)+' N')}${chip('تسارع A',f2(a1)+' m s⁻²')}${chip('تسارع B',f2(a2)+' m s⁻²')}${chip('سرعة A بعد 0.5 s',f2(a1*0.5)+' m s⁻¹')}${chip('سرعة B بعد 0.5 s',f2(a2*0.5)+' m s⁻¹')}</div><p class="say ok">${fixN('القوتان متساويتان ('+f0b(S.F)+' N). التسارع الأكبر للعربة الأخف: '+(S.m1===S.m2?'الكتلتان متساويتان فالتسارعان متساويان.':(S.m1<S.m2?'A':'B')+'.'))}</p>`+rule('قوتا زوج نيوتن الثالث متساويتان في المقدار. a = F ÷ m، فالجسم الأقل كتلة يكتسب تسارعًا وسرعة أكبر.');
+  }
+  reset();
+}
+
+/* =====================================================================
+   6) اختبر نفسك
+   ===================================================================== */
+function tabQuiz(){
+  const Q={n:0,ok:0,cur:null,done:false};
+  ctrl.innerHTML=`<div class="chips"><div class="chip"><div class="k">الأسئلة</div><div class="v" id="qn">0</div></div><div class="chip"><div class="k">الصحيحة</div><div class="v" id="qk">0</div></div></div><div class="btns"><button class="btn primary" id="nq">سؤال جديد</button><button class="btn" id="rs">ابدأ من جديد</button></div>`;
+  setTalk(['اطلب من الطالب أن يرسم القوى قبل أن يرى الخيارات.','في أسئلة زوج القوة: اسأل دائمًا «على أي جسم تؤثر كل قوة؟».','في أسئلة السرعة الحدية: المحصلة صفر وليست المقاومة صفرًا.']);
+  const pick=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+  const uniq=a=>[...new Set(a)];
+  const numOpts=(c,w,unit)=>{let o=uniq([c,...w].map(x=>+(+x).toFixed(2)));let i=1;while(o.length<4){o.push(+(c+i*Math.max(1,Math.abs(c)*.25)).toFixed(2));o=uniq(o);i++}return o.slice(0,4).map(x=>f2(x)+' '+unit)};
+  const GEN=[
+    ()=>{const m=pick([60,70,80,90]);return {q:`مظلي كتلته ${m} kg وصل إلى سرعته الحدية. ما مقدار مقاومة الهواء المؤثرة عليه؟ (g = 9.81 m s⁻²)`,c:+(m*9.81).toFixed(1),w:[m,+(m/9.81).toFixed(1),m*98],unit:'N',why:`عند السرعة الحدية تساوي المقاومة الوزن: D = ${m} × 9.81 = ${f1b(m*9.81)} N.`}},
+    ()=>{const m=pick([40,60,80]),F=pick([200,300,400]),D=pick([40,60,80]);return {q:`دراجة كتلتها مع راكبها ${m} kg تؤثر عليها قوة دفع ${F} N ومقاومة هواء ${D} N. ما تسارعها؟`,c:(F-D)/m,w:[(F+D)/m,F/m,D/m],unit:'m s⁻²',why:`المحصلة = ${F} − ${D} = ${F-D} N، و a = F ÷ m = ${F-D} ÷ ${m} = ${f2((F-D)/m)} m s⁻².`}},
+    ()=>{const F=pick([2000,4000,6000,9000]),m1=pick([800,1000,1200]);return {q:`تصطدم سيارة كتلتها ${m1} kg بشاحنة، فتؤثر الشاحنة على السيارة بقوة ${F} N. ما القوة التي تؤثر بها السيارة على الشاحنة؟`,c:F,w:[F*2,F/2,m1],unit:'N',why:`القوتان زوج من قوى نيوتن الثالث، فهما متساويتان في المقدار: ${F} N.`}},
+    ()=>{const W=pick([6,8,10,12]),T=pick([2,3,4,5]);return {q:`جسم وزنه ${W} N معلق بميزان زنبركي ومغمور في الماء، وقراءة الميزان ${T} N، والجسم ساكن. ما مقدار قوة الطفو؟`,c:W-T,w:[W+T,W,T],unit:'N',why:`الطفو + الشد = الوزن، إذن U = ${W} − ${T} = ${W-T} N.`}},
+    ()=>{const mA=pick([40,50,60]),mB=pick([80,100]),F=pick([60,80,120]);return {q:`متزلجان على الجليد، كتلة الأول ${mA} kg وكتلة الثاني ${mB} kg. دفع كلٌّ منهما الآخر بقوة ${F} N. ما تسارع الأخف منهما؟`,c:F/mA,w:[F/mB,F/(mA+mB),F],unit:'m s⁻²',why:`القوتان متساويتان، والتسارع a = F ÷ m = ${F} ÷ ${mA} = ${f2(F/mA)} m s⁻².`}},
+    ()=>pick(QB),()=>pick(QB),()=>pick(QB),()=>pick(QB),()=>pick(QB)
+  ];
+  function next(){
+    const g=GEN[Math.floor(Math.random()*GEN.length)]();
+    let opts,ans;
+    if(g.opts){const idx=shuf(g.opts.map((o,i)=>i));opts=idx.map(i=>g.opts[i]);ans=idx.indexOf(g.ans)}else{const o=numOpts(g.c,g.w,g.unit),right=f2(g.c)+' '+g.unit,sh=shuf(o);opts=sh;ans=sh.indexOf(right);if(ans<0){sh[0]=right;ans=0}}
+    Q.cur={...g,opts,ans};Q.done=false;
+    svg.innerHTML=tx(350,190,'السؤال '+(Q.n+1),{s:34,f:GRAY});
+    info.innerHTML=`<p class="q-text">${fixN(Q.cur.q)}</p><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${fixN(o)}</button>`).join('')}</div><div id="why"></div>`;
+    info.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(Q.done)return;Q.done=true;Q.n++;const i=+b.dataset.i,right=i===Q.cur.ans;if(right)Q.ok++;
+      info.querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(k===Q.cur.ans)x.classList.add('right');else if(k===i)x.classList.add('wrong')});
+      $('why').innerHTML=`<p class="why"><b>${right?'إجابة صحيحة. ':'إجابة غير صحيحة. '}</b>${fixN(Q.cur.why)}</p>`;
+      $('qn').textContent=Q.n;$('qk').textContent=Q.ok});
+  }
+  $('nq').onclick=next;$('rs').onclick=()=>{Q.n=0;Q.ok=0;$('qn').textContent=0;$('qk').textContent=0;next()};
+  next();
+}
+
+openTab('fall');
+</script>
+
+<!--mp-rights-v1-->
+<style>.mp-rights{clear:both;direction:rtl;text-align:center;font:600 12.5px/1.9 Tahoma,Arial,sans-serif;color:#5d6778;padding:14px 16px 22px;margin:18px auto 0;border-top:1px solid rgba(120,130,150,.35);max-width:900px}.mp-rights b{color:#1f2d4d;font-weight:800}.mp-rights .mp-ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}.mp-wm{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22260%22%3E%3Ctext%20x%3D%22210%22%20y%3D%22130%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(-24%20210%20130)%22%20font-family%3D%22Tahoma%2CArial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%237a8599%22%20fill-opacity%3D%220.16%22%3E%D8%A3.%20%D8%A8%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B3%D8%B9%D9%8A%D8%AF%D9%8A%20%C2%B7%20mr.baderalsaidi%3C%2Ftext%3E%3C%2Fsvg%3E") repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}@media print{.mp-rights{color:#000;border-top:1px solid #000}}</style><div class="mp-wm" aria-hidden="true"></div><div class="mp-rights" role="contentinfo">© 2026 <b>أ. بدر السعيدي</b> — جميع الحقوق محفوظة · <span class="mp-ltr">93669399</span> · <span class="mp-ltr">mr.baderalsaidi</span><br>يُمنع نسخ هذا المحتوى أو تعديله أو إعادة نشره أو بيعه بأي شكل دون إذن كتابي من المعلّم.</div>
+</body></html>

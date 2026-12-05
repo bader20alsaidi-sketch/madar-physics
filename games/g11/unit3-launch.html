@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta name="author" content="أ. بدر السعيدي"><meta name="copyright" content="© 2026 أ. بدر السعيدي — جميع الحقوق محفوظة"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مختبر الإطلاق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0A0A19; --surface:#14142A; --surface2:#1B1B36; --line:#2D2D52;
+  --ink:#EEF0FF; --muted:#9EA3C8;
+  --sun:#FFB547; --sun-ink:#2A1A00; --orbit:#6FD3FF; --planet:#FF7A59;
+  --ok:#5EDB9C; --bad:#FF7B7B;
+  --display:"Changa","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--body);font-size:16px;line-height:1.7;margin:0;min-height:100%;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(1px 1px at 12% 18%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 72% 8%,#fff8 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 62%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 88% 44%,#fff9 50%,transparent 51%),
+    radial-gradient(1px 1px at 22% 84%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 58% 30%,#fff8 50%,transparent 51%),
+    radial-gradient(1px 1px at 94% 90%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 5% 50%,#fff6 50%,transparent 51%),
+    radial-gradient(900px 500px at 85% -10%,#2A1E5C 0%,transparent 60%);
+  background-size:340px 340px,340px 340px,340px 340px,340px 340px,340px 340px,340px 340px,340px 340px,340px 340px,100% 100%;
+  background-attachment:fixed}
+.wrap{max-width:840px;margin:0 auto;padding-inline:16px;padding-block:18px 48px;direction:rtl}
+button{font-family:inherit;font-size:1rem;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.top b{color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-variant-numeric:tabular-nums}
+.chip strong{color:var(--sun);font-family:var(--mono)}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.25;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.1rem,7vw,3.1rem)}
+h1 span{color:var(--sun)}
+h2{font-size:1.45rem;font-weight:700}
+h3{font-size:1.1rem;font-weight:700}
+.lead{color:var(--muted);max-width:60ch;margin:6px 0 0}
+.hero{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding-block:18px 4px}
+.orbit-art{width:170px;height:170px}
+.orbit-art .sat{transform-origin:85px 85px;animation:spin 14s linear infinite}
+.orbit-art .sat2{transform-origin:85px 85px;animation:spin 26s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:560px){.hero{grid-template-columns:1fr}.orbit-art{display:none}}
+.id-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.id-row label{color:var(--muted);font-size:.9rem}
+#nm.need{border-color:var(--bad)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 30%,transparent);animation:nmShake .35s}
+@keyframes nmShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.nm-err{flex-basis:100%;margin:0;color:var(--bad);font-size:.85rem}
+.id-row input{font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:0;flex:1;max-width:240px}
+.rank{border:1px solid var(--orbit);color:var(--orbit);border-radius:8px;padding:2px 10px;font-size:.85rem;font-weight:700}
+
+.stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:20px}
+.st{background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:12px;align-content:start}
+.st-head{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center}
+.planet{width:54px;height:54px;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 30%,#fff5 0 8%,transparent 30%),var(--pc);box-shadow:inset -8px -8px 14px #0006}
+.planet.ring::after{content:"";position:absolute;inset:18px -9px;border:2px solid #fff8;border-radius:50%;transform:rotate(-18deg)}
+.st-head p{margin:0;color:var(--muted);font-size:.85rem;line-height:1.5}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lv{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;color:var(--ink);display:grid;gap:2px;justify-items:center;transition:border-color .15s,transform .15s}
+.lv:hover{border-color:var(--sun);transform:translateY(-2px)}
+.lv .n{font-family:var(--display);font-weight:700}
+.lv .dsc{font-size:.75rem;color:var(--muted)}
+.stars{color:var(--line);letter-spacing:1px;font-size:.95rem;white-space:nowrap}
+.stars .on{color:var(--sun)}
+.boss{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:start;color:var(--ink);
+  background:linear-gradient(135deg,#3A1F10,var(--surface) 60%);border:1.5px solid var(--sun);border-radius:18px;padding:14px}
+.boss p{margin:0;color:var(--muted);font-size:.88rem}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-block:8px 12px}
+.back{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:4px 12px}
+.progress{height:6px;background:var(--surface);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--orbit),var(--sun));transition:width .4s}
+.card{min-width:0;overflow-wrap:anywhere;background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.tag{font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+.tag.ex{color:var(--sun);border-color:color-mix(in srgb,var(--sun) 45%,var(--line))}
+.q{font-size:1.08rem;font-weight:700;margin:0;text-wrap:pretty}
+.given{margin:0;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);color:var(--muted);font-size:.9rem}
+.eq{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+.opts{display:grid;gap:10px}
+.opt{background:var(--surface2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:11px 14px;text-align:start;transition:border-color .15s}
+.opt:hover:not(:disabled){border-color:var(--sun)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--surface2))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface2))}
+.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sci{display:flex;align-items:center;gap:6px;direction:ltr;font-family:var(--mono);font-size:1.15rem}
+.sci input{font-family:var(--mono);font-size:1.15rem;background:var(--bg);color:var(--ink);border:2px solid var(--orbit);border-radius:10px;padding:6px 8px;text-align:center}
+.sci .man{width:5.2em}
+.sci .exp{width:3.4em;border-color:var(--sun);font-size:.95rem;align-self:flex-start;margin-top:-6px}
+.sci .x{color:var(--muted)}
+.sci .ten{color:var(--ink)}
+.sci input.ok{border-color:var(--ok)} .sci input.no{border-color:var(--bad)}
+.num input{font-family:var(--mono);font-size:1.15rem;width:8em;background:var(--bg);color:var(--ink);border:2px solid var(--orbit);border-radius:10px;padding:6px 10px;text-align:center}
+.num input.ok{border-color:var(--ok)} .num input.no{border-color:var(--bad)}
+.unit{font-family:var(--mono);color:var(--muted)}
+.hint2{margin:0;color:var(--muted);font-size:.8rem}
+.check{background:var(--sun);color:var(--sun-ink);border:0;border-radius:10px;padding:8px 18px;font-weight:700}
+.check:disabled{opacity:.5;cursor:default}
+.feedback{border-radius:12px;padding:12px 14px;background:var(--surface2);border-inline-start:4px solid var(--ok)}
+.feedback.no{border-inline-start-color:var(--bad)}
+.feedback b{display:block;margin-bottom:2px}
+.next{justify-self:start;background:var(--sun);color:var(--sun-ink);border:0;border-radius:12px;padding:10px 22px;font-weight:700}
+.diagram{width:100%;max-width:420px;justify-self:center;height:auto;direction:ltr}
+.diagram text{font-family:var(--mono);font-size:12px}
+/* boss */
+.launch{display:grid;grid-template-columns:70px 1fr;gap:14px;align-items:stretch}
+.sky{position:relative;border-radius:14px;background:linear-gradient(180deg,#05050F,#1B1440 70%,#243B6B);border:1px solid var(--line);min-height:210px;overflow:hidden}
+.sky .earth{position:absolute;bottom:-40px;left:50%;width:120px;height:70px;transform:translateX(-50%);border-radius:50% 50% 0 0;background:radial-gradient(circle at 50% 100%,#3E9BFF,#1E5AA8)}
+.sky .rocket{position:absolute;left:50%;transform:translateX(-50%);transition:bottom .8s cubic-bezier(.3,1.3,.5,1);font-size:0}
+.sky .orbitline{position:absolute;top:18px;left:6px;right:6px;border-top:2px dashed var(--orbit);opacity:.7}
+.timer{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
+.timer i{display:block;height:100%;background:var(--sun);transition:width 1s linear}
+.timer.low i{background:var(--bad)}
+.hearts{color:var(--bad);letter-spacing:3px}
+.hearts .off{color:var(--line)}
+.summary{text-align:center;justify-items:center;margin-top:18px}
+.big{font-size:2.4rem;letter-spacing:6px;color:var(--line)} .big .on{color:var(--sun)}
+.cert{border:2px solid var(--sun);border-radius:16px;padding:18px;display:grid;gap:4px;justify-items:center;text-align:center;background:linear-gradient(180deg,#2A1A0A,var(--surface))}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lb{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.lb-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lb-count,.lb-note{color:var(--muted);font-size:.85rem;margin:0}
+.lb-note.small{font-size:.75rem}
+.lb-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lb-list li{display:grid;grid-template-columns:2em 1fr auto 3.5em;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--bg);font-variant-numeric:tabular-nums}
+.lb-list li:nth-child(-n+3) .rk{color:var(--sun);font-weight:700}
+.lb-list li.me{outline:2px solid var(--sun)}
+.lb-list .rk{text-align:center;color:var(--muted)}
+.lb-list .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-list .sr{color:var(--sun)}
+.lb-list .pt{text-align:end;color:var(--muted);font-size:.9rem}
+.foot{margin-top:26px;color:var(--muted);font-size:.8rem;text-align:center}
+@media (max-width:460px){.boss{grid-template-columns:1fr}.launch{grid-template-columns:54px 1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <span id="brand"><a href="../../" style="color:var(--sun);text-decoration:none;font-weight:700">→ العودة إلى مدار</a> · <b>مدار الفيزياء</b> · الصف الحادي عشر · الوحدة الثالثة: الحركة المتسارعة</span>
+    <span class="chips"><span class="chip">النقاط <strong id="pts">0</strong></span><span class="chip">النجوم <strong id="sts">0</strong>/48</span></span>
+  </div>
+  <main id="app"></main>
+  <p class="foot">إعداد الأستاذ بدر السعيدي · مدار الفيزياء .. طريقك للتفوق</p>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const E=s=>`<span class="eq">${s}</span>`;
+const SUPD={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+/* x -> "6.67×10⁻¹¹" */
+function sci(x,sf=3){if(x===0)return'0';let e=Math.floor(Math.log10(Math.abs(x)));let ms=(x/Math.pow(10,e)).toPrecision(sf);
+  if(Math.abs(parseFloat(ms))>=10){e++;ms=(x/Math.pow(10,e)).toPrecision(sf)} if(e===0)return ms; return ms+'×10'+String(e).split('').map(c=>SUPD[c]).join('')}
+const r2=(x,sf=2)=>+x.toPrecision(sf);
+function parseNum(s){s=String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.').replace(/[−–]/g,'-').replace(/[^\d.\-]/g,'');return s===''||s==='.'||s==='-'?NaN:parseFloat(s)}
+
+/* ---------- state ---------- */
+const KEY='madar-g11u3';
+const S={name:'',points:0,stars:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const totalStars=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
+function hud(){$('#pts').textContent=S.points;$('#sts').textContent=totalStars()}
+const rankOf=n=>n>=36?T.ranks[2]:n>=15?T.ranks[1]:T.ranks[0];
+const starsHTML=(n,cls='stars')=>`<span class="${cls}" aria-label="${n} من 3">${[1,2,3].map(i=>`<span class="${i<=n?'on':''}">★</span>`).join('')}</span>`;
+const LB={game:'g11u3',api:'/api/scores'};
+
+/* الاسم إجباري قبل اللعب: اسمان على الأقل */
+function nameOk(){return (S.name||'').trim().split(/\s+/).filter(w=>w.length>=2).length>=2}
+function needName(){const i=document.getElementById('nm'),m=document.getElementById('nmErr');
+  if(m){m.hidden=false}
+  if(i){i.classList.add('need');i.scrollIntoView({block:'center',behavior:'smooth'});i.focus({preventScroll:true})}}
+function guard(fn){return ()=>{if(!nameOk())return needName();fn()}}
+
+/* ===== لوحة المتصدرين (تعمل على موقع مدار فقط) ===== */
+function playerId(){let id=null;try{id=localStorage.getItem('madar_player_id')}catch(e){}
+  if(!id){id=((window.crypto&&crypto.randomUUID)?crypto.randomUUID():('p'+Date.now()+Math.random().toString(36).slice(2))).replace(/[^A-Za-z0-9-]/g,'');try{localStorage.setItem('madar_player_id',id)}catch(e){}}return id}
+let lbPending=Promise.resolve(), lbDeb=null;
+function lbSubmit(){ if(!S.name||!(S.points>0)) return lbPending;
+  lbPending=fetch(LB.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game:LB.game,pid:playerId(),name:S.name,stars:totalStars(),points:S.points})}).catch(()=>{});
+  return lbPending }
+function lbNameChanged(){clearTimeout(lbDeb);lbDeb=setTimeout(()=>{lbSubmit().then(lbRender)},1200)}
+async function lbRender(){
+  const box=document.getElementById('lb'); if(!box) return;
+  try{
+    await lbPending;
+    const r=await fetch(`${LB.api}?game=${LB.game}&pid=${encodeURIComponent(playerId())}`,{cache:'no-store'});
+    const d=await r.json(); if(!d.ok) throw 0;
+    const rows=d.rows||[];
+    box.innerHTML=`<div class="lb-head"><h2>لوحة المتصدرين</h2><span class="lb-count">${d.total} لاعب</span></div>
+      ${rows.length?`<ol class="lb-list">${rows.map((x,i)=>`<li class="${x.me?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(x.name)}${x.me?' (أنت)':''}</span><span class="sr">★ ${x.stars}</span><span class="pt">${x.points}</span></li>`).join('')}</ol>`:'<p class="lb-note">لا يوجد لاعبون بعد. كن الأول!</p>'}
+      ${d.mine&&!rows.some(x=>x.me)?`<p class="lb-note">ترتيبك: <b>${d.mine.rank}</b> من ${d.total} · ★ ${d.mine.stars} · ${d.mine.points} نقطة</p>`:''}
+      <p class="lb-note small">الترتيب حسب النجوم ثم النقاط.</p>`;
+    box.hidden=false;
+  }catch(e){ box.hidden=true }
+}
+
+const SRC={a1:'اختبار نهائي 2024/2025 · الدور الأول',a2:'اختبار نهائي 2024/2025 · الدور الثاني',b1:'اختبار نهائي 2023/2024 · الدور الأول',b2:'اختبار نهائي 2023/2024 · الدور الثاني',
+  c1:'اختبار نهائي 2025/2026 · الدور الأول',c2:'اختبار نهائي 2025/2026 · الدور الثاني',d1:'اختبار نهائي 2022/2023 · الدور الأول',d2:'اختبار نهائي 2022/2023 · الدور الثاني',x:'بنمط أسئلة الاختبارات النهائية'};
+const fx=(x,d=2)=>(+x.toFixed(d)).toString();
+const DEG=Math.PI/180, g=9.81;
+const GG=`${E('g = 9.81 m s⁻²')} · أهمل مقاومة الهواء`;
+
+/* منحنى السرعة-الزمن */
+function vtSVG(pts,labels,shade){const tm=Math.max(...pts.map(p=>p[0])),vmx=Math.max(...pts.map(p=>p[1])),vmn=Math.min(0,...pts.map(p=>p[1]));const X=t=>42+t/tm*248,Y=v=>170-(v-vmn)/((vmx-vmn)||1)*140;
+  const tt=[...new Set(pts.map(p=>p[0]))],vv=[...new Set(pts.map(p=>p[1]))];
+  return `<svg class="diagram" viewBox="0 0 310 200" aria-hidden="true">
+  ${shade?`<polygon points="${X(shade[0])},${Y(0)} ${pts.filter(p=>p[0]>=shade[0]&&p[0]<=shade[1]).map(p=>X(p[0])+','+Y(p[1])).join(' ')} ${X(shade[1])},${Y(0)}" fill="var(--orbit)" opacity=".25"/>`:''}
+  ${tt.map(t=>`<line x1="${X(t)}" y1="28" x2="${X(t)}" y2="170" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${X(t)}" y="186" text-anchor="middle" fill="var(--muted)" font-size="11">${t}</text>`).join('')}
+  ${vv.map(v=>`<line x1="42" y1="${Y(v)}" x2="290" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="36" y="${Y(v)+4}" text-anchor="end" fill="var(--muted)" font-size="11">${v}</text>`).join('')}
+  <line x1="42" y1="${Y(0)}" x2="296" y2="${Y(0)}" stroke="var(--ink)"/><line x1="42" y1="172" x2="42" y2="20" stroke="var(--ink)"/>
+  <text x="298" y="${Y(0)+4}" fill="var(--muted)" font-size="11">t/s</text><text x="46" y="16" fill="var(--muted)" font-size="11">v/m s⁻¹</text>
+  <polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="var(--sun)" stroke-width="3"/>
+  ${(labels||[]).map((l,i)=>{const a=pts[i],b=pts[i+1];return `<text x="${(X(a[0])+X(b[0]))/2}" y="${(Y(a[1])+Y(b[1]))/2-8}" text-anchor="middle" fill="var(--orbit)" font-weight="700">${l}</text>`}).join('')}</svg>`}
+
+/* ================= STATION 1: معنى التسارع (1-3 إلى 3-3) ================= */
+const S1B={
+ def:{kind:'mc',tag:'a2',q:'ما تعريف التسارع؟',o:['معدل التغير في السرعة المتجهة بالنسبة للزمن','معدل التغير في الإزاحة بالنسبة للزمن','المسافة المقطوعة في ثانية','التغير في السرعة فقط'],a:0,sol:`${E('a = Δv/Δt')}، ووحدته ${E('m s⁻²')}`},
+ vec:{kind:'mc',tag:'d1',q:'ما الكمية الفيزيائية التي يجب تحديدها مقداراً واتجاهاً؟',o:['التسارع','الزمن','الكتلة','المساحة'],a:0,sol:'التسارع كمية متجهة.'},
+ mean3:{kind:'mc',tag:'c1',q:`ما العبارة التي تصف تسارع عدّاء مقداره ${E('3 m s⁻²')}؟`,o:['سرعته المتجهة تزداد بمقدار 3 m s⁻¹ في كل ثانية','تسارعه يزداد بمقدار 3 m s⁻² في كل ثانية','سرعته المتجهة تزداد بمقدار 3 m s⁻¹ كل 3 ثوانٍ','يقطع 3 m في كل ثانية'],a:0,sol:'التسارع = التغير في السرعة لكل ثانية.'},
+ types:{kind:'mc',tag:'c1',q:'تتغير السرعة المتجهة بمقادير متساوية في أزمنة متساوية. ما نوع التسارع؟',o:['تسارع منتظم (ثابت)','تسارع غير منتظم','تسارع صفري','تباطؤ دائماً'],a:0,sol:'أما التغير بمقادير مختلفة في أزمنة متساوية فهو تسارع غير منتظم.'},
+ race:{kind:'mc',tag:'c2',q:'تنطلق سيارتان من السكون. الحمراء تصل إلى 100 km h⁻¹ في 10 s، والصفراء تصل إلى السرعة نفسها في 12 s. أي البدائل صحيح؟',o:['بعد 10 s تكون سرعة الحمراء أكبر من سرعة الصفراء','لهما التسارع نفسه','بعد 12 s تكون الصفراء أسرع من الحمراء','قطعتا المسافة نفسها بعد 10 s'],a:0,sol:'تسارع الحمراء أكبر لأنها تبلغ السرعة نفسها في زمن أقل.'},
+ drops:{kind:'mc',tag:'c1',q:'قطرات زيت تسقط من سيارة على فترات زمنية متساوية، والمسافات بين القطرات تتزايد. كيف تتحرك السيارة؟',o:['تتسارع (تزداد سرعتها)','تتحرك بسرعة ثابتة','تتباطأ','ساكنة'],a:0,sol:'مسافات متزايدة في أزمنة متساوية ⇒ السرعة تزداد.'},
+ dropsDec:{kind:'mc',tag:'c2',q:'قطرات زيت تسقط من شاحنة على فترات زمنية متساوية، والمسافات بين القطرات تتناقص. ما وصف تسارعها؟',o:['تسارع سالب (تتباطأ)','تسارع موجب','تسارع صفري','لا يمكن تحديده'],a:0,sol:'مسافات متناقصة في أزمنة متساوية ⇒ السرعة تقل.'}
+};
+const gA=()=>{const u=pick([0,0,5,10]),t=pick([3,4,5,8,10]),a=pick([1.5,2,2.5,3,4]);const v=u+a*t;return pick([
+  {kind:'num',tag:'c1',q:`بدأت دراجة نارية ${u?`بسرعة ${E(u+' m s⁻¹')}`:'من السكون'} ووصلت إلى سرعة ${E(v+' m s⁻¹')} خلال ${E(t+' s')}. احسب تسارعها.`,ans:a,rel:.02,unit:'m s⁻²',sol:`${E(`a = (v − u)/t = (${v} − ${u})/${t} = ${a} m s⁻²`)}`},
+  {kind:'num',tag:'b2',q:`تنطلق سيارة ${u?`بسرعة ${E(u+' m s⁻¹')}`:'من السكون'} بتسارع ثابت ${E(a+' m s⁻²')}. احسب سرعتها بعد ${E(t+' s')}.`,ans:v,rel:.01,unit:'m s⁻¹',sol:`${E(`v = u + at = ${u} + ${a}×${t} = ${v} m s⁻¹`)}`},
+  {kind:'num',tag:'a2',q:`تتحرك سيارة بتسارع ${E(a+' m s⁻²')}. ما مقدار التغير في سرعتها خلال ${E(t/2+' s')}؟`,ans:a*t/2,rel:.01,unit:'m s⁻¹',sol:`${E(`Δv = a t = ${a} × ${t/2} = ${fx(a*t/2)} m s⁻¹`)}`}])};
+const gKmh=()=>{const v=pick([36,72,90,108]),t=pick([5,10,4]);const a=v/3.6/t;return{kind:'num',tag:'x',q:`تصل سيارة من السكون إلى ${E(v+' km h⁻¹')} خلال ${E(t+' s')}. احسب تسارعها بوحدة ${E('m s⁻²')}.`,ans:a,rel:.02,unit:'m s⁻²',
+  sol:`${E(`v = ${v} ÷ 3.6 = ${fx(v/3.6)} m s⁻¹`)}<br>${E(`a = ${fx(v/3.6)} / ${t} = ${fx(a)} m s⁻²`)}`}};
+const gBrakeT=()=>{const u=pick([30,20,25,15]),a=pick([10,5,2.5]);return{kind:'num',tag:'c2',q:`تسير سيارة بسرعة ${E(u+' m s⁻¹')}، ضُغطت المكابح فتحركت بتسارع ${E('−'+a+' m s⁻²')} حتى توقفت. احسب زمن التوقف.`,ans:u/a,rel:.01,unit:'s',sol:`${E(`0 = ${u} − ${a}t`)} ⇒ ${E(`t = ${fx(u/a)} s`)}`}};
+
+/* ================= STATION 2: منحنى السرعة-الزمن (2-3 إلى 4-3، 9-3) ================= */
+const gVTslope=()=>{const v1=pick([4,8,10,15]),t1=pick([4,5,10]),v2=v1+pick([4,6,10]),t2=t1+pick([5,10]);const a=(v2-v1)/(t2-t1);return{kind:'num',tag:pick(['b1','a2']),svg:vtSVG([[0,v1],[t1,v1],[t2,v2],[t2+5,0]]),
+  q:`من منحنى (السرعة المتجهة – الزمن)، احسب التسارع خلال الفترة (${t1} s – ${t2} s).`,ans:a,rel:.02,unit:'m s⁻²',sol:`${E(`a = الميل = (${v2} − ${v1}) / (${t2} − ${t1}) = ${fx(a)} m s⁻²`)}`}};
+const gVTarea=()=>{const v=pick([20,10,6,30]),t1=pick([5,4,10]),t2=t1+pick([5,10,6]);const k=pick(['tri','all']);const tot=v*t1/2+v*(t2-t1);
+  return k==='tri'?{kind:'num',tag:'a1',svg:vtSVG([[0,v],[t1,v],[t2,0]],null,[t1,t2]),q:`يوضح الشكل سرعة دراجة تقترب من إشارة. احسب الإزاحة من لحظة الضغط على المكابح (${t1} s) حتى توقفها.`,ans:v*(t2-t1)/2,rel:.01,unit:'m',
+    sol:`الإزاحة = مساحة المثلث ${E(`= ½ × ${t2-t1} × ${v} = ${v*(t2-t1)/2} m`)}`}
+   :{kind:'num',tag:pick(['d2','b2']),svg:vtSVG([[0,0],[t1,v],[t2,v]],null,[0,t2]),q:`احسب الإزاحة الكلية خلال ${E(t2+' s')} من منحنى (السرعة المتجهة – الزمن).`,ans:tot,rel:.01,unit:'m',
+    sol:`مثلث + مستطيل: ${E(`½×${t1}×${v} + ${t2-t1}×${v} = ${tot} m`)}`}};
+const gVTtrap=()=>{const u=pick([4,6,2]),v=u+pick([4,8,6]),t=pick([10,5,8]);const s=(u+v)/2*t;return{kind:'num',tag:'a2',svg:vtSVG([[0,u],[t,v]],null,[0,t]),q:`احسب الإزاحة المقطوعة خلال الفترة (0 – ${t} s) من منحنى (السرعة المتجهة – الزمن).`,ans:s,rel:.01,unit:'m',
+  sol:`مستطيل + مثلث: ${E(`${u}×${t} + ½×${t}×${v-u} = ${s} m`)}`}};
+const gVTdesc=()=>{const L=['A','B','C'];const types=shuffle(['up','flat','down']);let v=pick([10,15]);const pts=[[0,v]];const tt=[0,10,20,30];
+  types.forEach((ty,i)=>{v=ty==='up'?v+10:ty==='down'?v-5:v;pts.push([tt[i+1],v])});
+  const ask=pick(['flat','up','down']);const idx=types.indexOf(ask);const d={flat:'سرعة ثابتة (تسارع صفري)',up:'سرعة تزداد بانتظام (تسارع ثابت موجب)',down:'سرعة تتناقص بانتظام (تباطؤ ثابت)'};
+  return{kind:'mc',tag:'b1',svg:vtSVG(pts,L),q:`صف حركة الجسم في الفترة ${L[idx]}.`,o:[d[ask],...Object.keys(d).filter(k=>k!==ask).map(k=>d[k]),'الجسم ساكن'],a:0,sol:'ميل منحنى (السرعة – الزمن) هو التسارع.'}};
+const S2B={
+ slope:{kind:'mc',tag:'x',q:'ماذا يمثّل ميل منحنى (السرعة المتجهة – الزمن)؟',o:['التسارع','الإزاحة','السرعة المتوسطة','المسافة'],a:0,sol:`${E('a = Δv/Δt')}`},
+ area:{kind:'mc',tag:'x',q:'ماذا تمثّل المساحة تحت منحنى (السرعة المتجهة – الزمن)؟',o:['الإزاحة','التسارع','السرعة','الزمن'],a:0,sol:'المساحة = السرعة × الزمن = الإزاحة.'},
+ curve:{kind:'mc',tag:'a2',q:'منحنى (السرعة المتجهة – الزمن) لسيارة على شكل منحنٍ (ميله يتغير). ما الوصف الصحيح؟',o:['تسارع السيارة متغير','تسارع السيارة ثابت','سرعة السيارة ثابتة','سرعة السيارة تزيد بانتظام'],a:0,sol:'تغير الميل يعني تغير التسارع (تسارع غير منتظم).'},
+ brake:{kind:'mc',tag:'d1',q:'سيارة تتحرك بسرعة ثابتة ثم تتباطأ بانتظام حتى تتوقف. كيف يبدو منحنى (السرعة – الزمن)؟',o:['خط أفقي ثم خط مستقيم ينحدر إلى الصفر','خط مستقيم صاعد','منحنى يتزايد ثم يثبت','خط أفقي فقط'],a:0,sol:'السرعة الثابتة: أفقي، والتباطؤ المنتظم: خط مائل نحو الصفر.'},
+ ball:{kind:'mc',tag:'c2',q:'قُذفت كرة رأسياً لأعلى وأُمسكت بعد 4 s عند المستوى نفسه. ما إزاحتها الكلية؟',o:['صفر','20 m','40 m','80 m'],a:0,ltr:1,sol:'عادت إلى نقطة القذف نفسها، فالمساحة فوق المحور تلغي المساحة تحته.'},
+ table:{kind:'mc',tag:'c1',q:'جسم سرعته 10 m s⁻¹ عند 4.0 s و10 m s⁻¹ عند 6.0 s. ما تسارعه في هذه الفترة؟',o:['0 m s⁻²','5 m s⁻²','10 m s⁻²','2.5 m s⁻²'],a:0,ltr:1,sol:'السرعة ثابتة ⇒ التسارع صفر.'}
+};
+
+/* ================= STATION 3: معادلات الحركة (7-3، 8-3) ================= */
+const S3B={
+ when:{kind:'mc',tag:'c2',q:'متى تُستخدم معادلات الحركة الخطية (معادلات سوڤات)؟',o:['حركة جسم في خط مستقيم بتسارع ثابت','حركة بتسارع متغير','حركة دائرية فقط','أي حركة دون شروط'],a:0,sol:'شرطان: خط مستقيم + تسارع ثابت.'},
+ derive:{kind:'mc',tag:'b1',q:`عند اشتقاق ${E('v² = u² + 2as')} من ${E('v = u + at')} و${E('s = (u+v)t/2')}، ما الخطوة الأولى؟`,o:[`عزل t من الأولى ${E('t = (v−u)/a')} والتعويض في الثانية`,'ضرب المعادلتين','جمع المعادلتين','اشتقاق المساحة تحت منحنى الإزاحة'],a:0,sol:`${E('s = (u+v)(v−u)/2a')} ⇒ ${E('2as = v² − u²')}`},
+ area:{kind:'mc',tag:'d1',q:`كيف نشتق ${E('s = ut + ½at²')} من منحنى (السرعة – الزمن) لجسم بتسارع ثابت؟`,o:['المساحة تحت المنحنى = مستطيل (ut) + مثلث (½ t × at)','الميل = s/t','المساحة = v × t فقط','بقسمة السرعة على الزمن'],a:0,sol:`${E('v − u = at')}`}
+};
+const gStop=()=>{const u=pick([10,20,15,25]),a=pick([5,4,2.5]);const s=u*u/(2*a);return{kind:'num',tag:'d1',q:`سائق يتحرك بسرعة ${E(u+' m s⁻¹')} ضغط على المكابح فتباطأت السيارة بمقدار ${E(a+' m s⁻²')} حتى توقفت. احسب مسافة التوقف.`,ans:s,rel:.01,unit:'m',
+  sol:`${E(`0 = ${u}² − 2×${a}×s`)} ⇒ ${E(`s = ${fx(s,2)} m`)}`}};
+const gSuvat=()=>{const u=pick([2,4,5,0]),a=pick([2,3,1.5]),t=pick([4,5,6]);const s=u*t+a*t*t/2,v=u+a*t;return pick([
+  {kind:'num',tag:'x',q:`جسم سرعته الابتدائية ${E(u+' m s⁻¹')} يتسارع بانتظام ${E(a+' m s⁻²')} لمدة ${E(t+' s')}. احسب إزاحته.`,ans:s,rel:.01,unit:'m',sol:`${E(`s = ut + ½at² = ${u}×${t} + ½×${a}×${t}² = ${fx(s)} m`)}`},
+  {kind:'num',tag:'x',q:`جسم سرعته الابتدائية ${E(u+' m s⁻¹')} قطع ${E(fx(s)+' m')} بتسارع ثابت ${E(a+' m s⁻²')}. احسب سرعته النهائية.`,ans:v,rel:.01,unit:'m s⁻¹',sol:`${E(`v² = u² + 2as = ${u}² + 2×${a}×${fx(s)} = ${fx(v*v)}`)} ⇒ ${E(`v = ${fx(v)} m s⁻¹`)}`},
+  {kind:'num',tag:'x',q:`تزداد سرعة جسم من ${E(u+' m s⁻¹')} إلى ${E(v+' m s⁻¹')} خلال ${E(t+' s')}. احسب المسافة المقطوعة.`,ans:s,rel:.01,unit:'m',sol:`${E(`s = (u+v)t/2 = (${u}+${v})×${t}/2 = ${fx(s)} m`)}`}])};
+const gTwoStage=()=>{const a1=2,t1=2,a2=-1,t2=3;const v1=a1*t1,s1=v1*v1/(2*a1),v2=v1+a2*t2,s2=(v2*v2-v1*v1)/(2*a2);return{kind:'num',tag:'a1',
+  q:`جسم بدأ من السكون بتسارع ${E('2 m s⁻²')} لمدة ${E('2 s')}، ثم تسارع ${E('−1 m s⁻²')} لمدة ${E('3 s')}. احسب المسافة الكلية.`,ans:s1+s2,rel:.01,unit:'m',
+  sol:`${E(`v₁ = 4 m s⁻¹`)}، ${E(`s₁ = 4 m`)}<br>${E(`v₂ = 4 − 3 = 1 m s⁻¹`)}، ${E(`s₂ = (1² − 4²)/(2×(−1)) = 7.5 m`)}<br>${E(`s = 11.5 m`)}`}};
+
+/* ================= STATION 4: السقوط الحر (10-3، 11-3) ================= */
+const S4B={
+ sec1:{kind:'mc',tag:'c1',q:'سقط جسم من السكون سقوطاً حراً. متى تصبح سرعته 9.81 m s⁻¹؟',o:['في نهاية الثانية الأولى','خلال الثانية الأولى','عند بداية الثانية الأولى','عند الثانية 9.81'],a:0,sol:`${E('v = gt = 9.81 × 1')}`},
+ va:{kind:'mc',tag:'c2',q:'كرة تسقط من سطح طاولة. ما وصف سرعتها وتسارعها أثناء السقوط؟',o:['السرعة تتزايد والتسارع ثابت','السرعة ثابتة والتسارع يتزايد','كلاهما ثابت','كلاهما يتناقص'],a:0,sol:`التسارع ${E('g')} ثابت.`},
+ tape:{kind:'mc',tag:'a2',q:'شريط مؤقت زمني تسحبه كتلة تسقط سقوطاً حراً. لماذا تتباعد المسافات بين النقاط؟',o:['لأن الكتلة تتسارع بتأثير الجاذبية','لأن المؤقت يتباطأ','لأن الكتلة تتباطأ','لأن مقاومة الهواء تزداد'],a:0,sol:'الزمن بين النقاط ثابت، والمسافات تزداد ⇒ السرعة تزداد بانتظام.'},
+ top:{kind:'mc',tag:'x',q:'ما سرعة كرة قُذفت رأسياً لأعلى عند أقصى ارتفاع؟',o:['صفر','g','أكبر قيمة','مساوية لسرعة القذف'],a:0,sol:'عندها تغيّر الكرة اتجاهها.'}
+};
+const gFall=()=>{const t=pick([2,3,1.5,2.5]);const h=g*t*t/2;return{kind:'num',tag:'d1',q:`تسقط كرة من السكون من أعلى بناية وتصل إلى الأرض بعد ${E(t+' s')}. احسب ارتفاع البناية.`,given:GG,ans:h,rel:.02,unit:'m',sol:`${E(`s = ½gt² = ½×9.81×${t}² = ${fx(h,1)} m`)}`}};
+const gUp=()=>{const t=pick([3,2,5,4]);return{kind:'num',tag:'b1',q:`قُذفت كرة رأسياً لأعلى، وبعد ${E(t+' s')} غيّرت اتجاهها للأسفل. احسب سرعة القذف.`,given:GG,ans:g*t,rel:.02,unit:'m s⁻¹',sol:`${E(`0 = u − 9.81×${t}`)} ⇒ ${E(`u = ${fx(g*t,2)} m s⁻¹`)}`}};
+const gMaxH=()=>{const t=pick([5,3,4]);const u=g*t,h=u*t-g*t*t/2;return{kind:'num',tag:'d2',q:`قذيفة قُذفت رأسياً لأعلى فبلغت أقصى ارتفاع بعد ${E(t+' s')}. احسب أقصى ارتفاع.`,given:GG,ans:h,rel:.02,unit:'m',
+  sol:`${E(`u = 9.81×${t} = ${fx(u,2)} m s⁻¹`)}<br>${E(`s = ut − ½gt² = ${fx(h,1)} m`)}`}};
+const gFallV=()=>{const t=pick([0.8,1.2,2,0.5]);return{kind:'num',tag:'c2',q:`سقطت كرة من سطح طاولة من السكون. احسب سرعتها بعد ${E(t+' s')}.`,given:GG,ans:g*t,rel:.02,unit:'m s⁻¹',sol:`${E(`v = gt = 9.81×${t} = ${fx(g*t,2)} m s⁻¹`)}`}};
+const gExpG=()=>{const t=pick([0.04,0.08,0.12]);const gg=pick([9.8,10]);const s=gg*t*t/2;return{kind:'num',tag:'d2',q:`في تجربة لتحديد ${E('g')}، سقط جسم من السكون مسافة ${E(fx(s,4)+' m')} خلال ${E(t+' s')}. احسب تسارع السقوط الحر.`,ans:gg,rel:.02,unit:'m s⁻²',
+  sol:`${E(`a = 2s/t² = 2×${fx(s,4)}/${t}² = ${gg} m s⁻²`)}`}};
+const gBldA=()=>{const t=3,below=pick([15,10,20]);const s=g*t*t/2;return{kind:'num',tag:'a1',q:`سقطت كرة من سطح مبنى فوصلت النقطة A بعد ${E('3 s')}، والنقطة A ترتفع ${E(below+' m')} عن الأرض. احسب ارتفاع المبنى.`,given:GG,ans:s+below,rel:.02,unit:'m',
+  sol:`${E(`s = ½×9.81×3² = ${fx(s,1)} m`)}<br>${E(`h = ${fx(s,1)} + ${below} = ${fx(s+below,1)} m`)}`}};
+
+/* ================= STATION 5: المقذوفات (12-3) ================= */
+const S5B={
+ hv:{kind:'mc',tag:'c2',q:'ما وصف مقدار السرعة الأفقية والرأسية لمقذوف في بعدين (بإهمال مقاومة الهواء)؟',o:['الأفقية ثابتة، والرأسية تتغير','الأفقية تتغير، والرأسية ثابتة','كلتاهما ثابتة','كلتاهما تتغير'],a:0,sol:'لا يوجد تسارع أفقي، والتسارع الرأسي g.'},
+ top:{kind:'mc',tag:'b1',q:'ما سرعة مقذوف عند أقصى ارتفاع؟',o:['تساوي المركبة الأفقية لسرعته الابتدائية','صفر','تساوي سرعته الابتدائية','تساوي المركبة الرأسية'],a:0,sol:'المركبة الرأسية صفر، والأفقية ثابتة.'},
+ range:{kind:'mc',tag:'x',q:'ما المقصود بمدى المقذوف؟',o:['المسافة الأفقية التي يقطعها المقذوف حتى يعود لمستوى الإطلاق','أقصى ارتفاع يصل إليه','زمن الطيران','سرعة الإطلاق'],a:0,sol:'المدى = السرعة الأفقية × زمن الطيران.'},
+ comp:{kind:'mc',tag:'c1',q:'يقفز لاعب بسرعة v بزاوية θ مع الأفقي. ما المركبتان الأفقية والرأسية؟',o:['v cosθ و v sinθ','v sinθ و v cosθ','v tanθ و v','v و v cosθ'],a:0,ltr:1,sol:'الزاوية مع الأفقي: الأفقية cos والرأسية sin.'}
+};
+const gTop=()=>{const u=pick([20,30,40]),th=pick([60,30,45]);return{kind:'num',tag:'b1',q:`قُذفت كرة بسرعة ${E(u+' m s⁻¹')} بزاوية ${E(th+'°')} مع الأفقي. ما سرعتها عند أقصى ارتفاع؟`,ans:u*Math.cos(th*DEG),rel:.02,unit:'m s⁻¹',sol:`${E(`v = u cosθ = ${u} cos${th}° = ${fx(u*Math.cos(th*DEG),2)} m s⁻¹`)}`}};
+const gComps=()=>{const u=pick([42,40,10,20]),th=pick([63,35,25,60]);const ux=u*Math.cos(th*DEG),uy=u*Math.sin(th*DEG);return pick([
+  {kind:'num',tag:'a1',q:`مقذوف سرعته الابتدائية ${E(u+' m s⁻¹')} بزاوية ${E(th+'°')} مع الأفقي. احسب المركبة الأفقية للسرعة.`,ans:ux,rel:.02,unit:'m s⁻¹',sol:`${E(`uₓ = ${u} cos${th}° = ${fx(ux,2)} m s⁻¹`)}`},
+  {kind:'num',tag:'a1',q:`مقذوف سرعته الابتدائية ${E(u+' m s⁻¹')} بزاوية ${E(th+'°')} مع الأفقي. احسب المركبة الرأسية للسرعة.`,ans:uy,rel:.02,unit:'m s⁻¹',sol:`${E(`u_y = ${u} sin${th}° = ${fx(uy,2)} m s⁻¹`)}`},
+  {kind:'num',tag:'b2',q:`كرة قُذفت بسرعة ${E(u+' m s⁻¹')} بزاوية ${E(th+'°')}. ما سرعتها الأفقية لحظة اصطدامها بالأرض؟`,ans:ux,rel:.02,unit:'m s⁻¹',sol:'السرعة الأفقية ثابتة طوال الحركة: '+E(`${fx(ux,2)} m s⁻¹`)}])};
+const gCliff=()=>{const h=pick([18,20,45,5]),v=pick([25,10,15]);const t=Math.sqrt(2*h/g),R=v*t;return{kind:'num',tag:'c1',q:`يُقذف جسم أفقياً بسرعة ${E(v+' m s⁻¹')} من حافة جرف ارتفاعه ${E(h+' m')}. احسب المسافة الأفقية (المدى).`,given:GG,ans:R,rel:.02,unit:'m',
+  sol:`${E(`${h} = ½×9.81×t²`)} ⇒ ${E(`t = ${fx(t,3)} s`)}<br>${E(`R = ${v} × ${fx(t,3)} = ${fx(R,1)} m`)}`}};
+const gBike=()=>{const h=pick([1.25,1.8,0.8]),R=pick([10,12,8]);const t=Math.sqrt(2*h/g),u=R/t;return{kind:'num',tag:'b2',q:`ينطلق سائق دراجة أفقياً من ارتفاع ${E(h+' m')} فيهبط على مسافة أفقية ${E(R+' m')}. احسب سرعة الانطلاق.`,given:GG,ans:u,rel:.03,unit:'m s⁻¹',
+  sol:`${E(`t = √(2h/g) = ${fx(t,3)} s`)}<br>${E(`u = ${R}/${fx(t,3)} = ${fx(u,1)} m s⁻¹`)}`}};
+const gRange=()=>{const u=pick([120,20,40]),th=pick([30,45,60]);const ux=u*Math.cos(th*DEG),uy=u*Math.sin(th*DEG),T=2*uy/g,R=ux*T;return{kind:'num',tag:'d2',q:`انطلقت قذيفة بسرعة ${E(u+' m s⁻¹')} بزاوية ${E(th+'°')} مع الأفقي. احسب المدى الأفقي (عند المستوى نفسه).`,given:GG,ans:R,rel:.02,unit:'m',
+  sol:`${E(`uₓ = ${fx(ux,2)}`)}، ${E(`u_y = ${fx(uy,2)}`)}<br>${E(`t = 2u_y/g = ${fx(T,2)} s`)}<br>${E(`R = uₓ t = ${fx(R,1)} m`)}`}};
+const gWall=()=>{const u=pick([40,30]),th=60,t=pick([3,2]);const uy=u*Math.sin(th*DEG),h=uy*t-g*t*t/2;return{kind:'num',tag:'d1',q:`قُذف حجر بسرعة ${E(u+' m s⁻¹')} بزاوية ${E('60°')} نحو جدار، فوصل إلى قمته بعد ${E(t+' s')}. احسب ارتفاع الجدار.`,given:GG,ans:h,rel:.02,unit:'m',
+  sol:`${E(`u_y = ${u} sin60° = ${fx(uy,2)}`)}<br>${E(`h = u_y t − ½gt² = ${fx(h,1)} m`)}`}};
+const gWindow=()=>{const u=20,th=60;const ux=10,uy=u*Math.sin(th*DEG),t=uy/g;return{kind:'num',tag:'d1',q:`قُذفت كرة بسرعة ${E('20 m s⁻¹')} بزاوية ${E('60°')} فوصلت إلى أقصى ارتفاع عند نافذة مبنى. احسب البعد الأفقي بين نقطة القذف والمبنى.`,given:GG,ans:ux*t,rel:.02,unit:'m',
+  sol:`${E(`uₓ = 10`)}، ${E(`u_y = 17.3`)}<br>${E(`t = 17.3/9.81 = ${fx(t,2)} s`)}<br>${E(`s = 10 × ${fx(t,2)} = ${fx(ux*t,1)} m`)}`}};
+
+/* ================= STATIONS ================= */
+const LV=['مبتدئ','متمكّن','خبير'];
+const STATIONS=[
+ {k:'s1',title:'دوّاسة التسارع',sub:'معنى التسارع ووحداته واستنتاجه',lessons:'الدروس 1-3 إلى 3-3',pc:'#FF7A59',
+  levels:[()=>shuffle([S1B.def,S1B.vec,S1B.mean3,S1B.types,gA()]),
+          ()=>[gA(),S1B.race,gA(),S1B.drops,gKmh()],
+          ()=>[gKmh(),gBrakeT(),S1B.dropsDec,gA(),gBrakeT()]]},
+ {k:'s2',title:'شاشة المنحنيات',sub:'منحنى (السرعة – الزمن): الميل والمساحة',lessons:'الدروس 4-3 و9-3',pc:'#C58BFF',
+  levels:[()=>[S2B.slope,S2B.area,gVTdesc(),S2B.brake,S2B.table],
+          ()=>[gVTslope(),gVTarea(),S2B.curve,gVTdesc(),gVTarea()],
+          ()=>[gVTtrap(),gVTslope(),gVTarea(),S2B.ball,gVTtrap()]]},
+ {k:'s3',title:'معادلات الحركة',sub:'معادلات الحركة الخطية الأربع واشتقاقها',lessons:'الدرسان 7-3 و8-3',pc:'#4FA3FF',
+  levels:[()=>[S3B.when,gSuvat(),S3B.area,gSuvat(),gStop()],
+          ()=>[gStop(),gSuvat(),S3B.derive,gSuvat(),gStop()],
+          ()=>[gTwoStage(),gSuvat(),gStop(),gSuvat(),gBrakeT()]]},
+ {k:'s4',title:'برج السقوط',sub:'التسارع بسبب الجاذبية وتحديد g',lessons:'الدرسان 10-3 و11-3',pc:'#5EDB9C',
+  levels:[()=>shuffle([S4B.sec1,S4B.va,S4B.tape,S4B.top,gFallV()]),
+          ()=>[gFall(),gUp(),gFallV(),gExpG(),gFall()],
+          ()=>[gMaxH(),gBldA(),gUp(),gExpG(),gMaxH()]]},
+ {k:'s5',title:'منصة المقذوفات',sub:'تحليل سرعة المقذوف وحساب المدى',lessons:'الدرس 12-3',pc:'#FFD166',
+  levels:[()=>shuffle([S5B.hv,S5B.top,S5B.range,S5B.comp,gTop()]),
+          ()=>[gComps(),gTop(),gComps(),gCliff(),gComps()],
+          ()=>[gCliff(),gBike(),gRange(),gWall(),gWindow()]]}
+];
+const bossSet=()=>shuffle([gA(),gKmh(),gVTslope(),gVTarea(),gVTtrap(),gStop(),gSuvat(),gFall(),gUp(),gMaxH(),gComps(),gCliff(),gBike(),gRange(),gWall()]).slice(0,10);
+
+/* ================= THEME ================= */
+const T={h1:'مختبر <span>الإطلاق</span>',
+  lead:'أنت مهندس في مختبر الحركة: تسارع، ومنحنيات، وسقوط حر، ومقذوفات. أنهِ مهام المحطات الخمس على ثلاثة مستويات، ثم أصب الهدف في «الرمية الكبرى». أرقام المسائل تتجدد في كل مرة تلعب.',
+  who:'اسم المهندس',errMsg:'اكتب اسمك (الاسم الأول واسم العائلة على الأقل) لتبدأ المهمة.',hub:'غرفة المختبر',
+  boss:'الرمية الكبرى',bossSub:'10 مسائل مختلطة · 90 ثانية لكل مسألة · كل إجابة صحيحة تقرّب المقذوف من الهدف · 3 محاولات خاطئة فقط',meter:'المسار',
+  win:'أصاب المقذوف الهدف!',lose:'سقط المقذوف',again:'رمية جديدة',fail:'سقط المقذوف',
+  cert:'شهادة مهندس الحركة',unit:'أتم الوحدة الثالثة: الحركة المتسارعة',
+  ranks:['متدرّب حركة','محلّل منحنيات','خبير المقذوفات']};
+const ART=`<svg class="orbit-art" viewBox="0 0 170 170" aria-hidden="true"><path d="M14 150 Q85 -10 156 150" fill="none" stroke="var(--orbit)" stroke-width="2.5" stroke-dasharray="5 6"/>
+  <circle class="proj" r="8" fill="var(--sun)"/><line x1="6" y1="150" x2="164" y2="150" stroke="var(--ink)" stroke-width="3"/><circle cx="156" cy="146" r="6" fill="none" stroke="var(--planet)" stroke-width="3"/></svg>`;
+const BOSS_ICON=`<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="none" stroke="var(--planet)" stroke-width="4"/><circle cx="24" cy="24" r="10" fill="none" stroke="var(--ink)" stroke-width="4"/><circle cx="24" cy="24" r="4" fill="var(--sun)"/></svg>`;
+function arcPt(p){const x=8+p*84,y=88-Math.sin(p*Math.PI)*70;return{x,y}}
+function bossVis(p){const q=arcPt(p);return `<svg class="arc" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M8 88 Q50 -52 92 88" fill="none" stroke="#6FD3FF" stroke-width="1.2" stroke-dasharray="3 3"/></svg><div class="tgt"></div><div class="ball" id="rk" style="left:${q.x}%;top:${q.y}%"></div>`}
+function bossUpd(p){const b=$('#rk'),q=arcPt(p);if(b){b.style.left=q.x+'%';b.style.top=q.y+'%'}}
+const BOSS_CSS=`.launch{grid-template-columns:110px 1fr}
+.sky .arc{position:absolute;inset:0;width:100%;height:100%}
+.sky .ball{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--sun);box-shadow:0 0 10px var(--sun);transition:all .8s cubic-bezier(.3,1.2,.5,1)}
+.sky .tgt{position:absolute;right:2%;bottom:6%;width:18px;height:18px;border-radius:50%;border:3px solid var(--planet);box-shadow:inset 0 0 0 3px #0A0A19,inset 0 0 0 6px var(--planet)}
+.orbit-art .proj{offset-path:path('M14 150 Q85 -10 156 150');animation:fly 3.2s ease-in-out infinite}@keyframes fly{to{offset-distance:100%}}`;
+
+document.head.insertAdjacentHTML('beforeend','<style>'+BOSS_CSS+'</style>');
+
+/* ================= HOME ================= */
+function home(){
+  hud();
+  app.innerHTML=`
+  <section class="hero">
+    <div>
+      <h1>${T.h1}</h1>
+      <p class="lead">${T.lead}</p>
+      <div class="id-row"><label for="nm">${T.who}</label><input id="nm" maxlength="30" placeholder="اسمك الثلاثي" value="${esc(S.name)}"><span class="rank">${rankOf(totalStars())}</span><p class="nm-err" id="nmErr" hidden>${T.errMsg}</p></div>
+    </div>
+    ${ART}
+  </section>
+  <div class="stations">
+   ${STATIONS.map((st,i)=>`<section class="st" aria-label="${st.title}">
+      <div class="st-head"><div class="planet ${st.ring?'ring':''}" style="--pc:${st.pc}"></div><div><h3>${st.title}</h3><p>${st.lessons} · ${st.sub}</p></div></div>
+      <div class="levels">${LV.map((l,j)=>`<button class="lv" data-s="${i}" data-l="${j}"><span class="n">المستوى ${j+1}</span><span class="dsc">${l} · ${(j+1)*10} نقاط</span>${starsHTML(S.stars[st.k+j]||0)}</button>`).join('')}</div>
+   </section>`).join('')}
+   <button class="boss" id="boss">
+     ${BOSS_ICON}
+     <span><h3>${T.boss}</h3><p>${T.bossSub}</p></span>
+     ${starsHTML(S.stars.boss||0)}
+   </button>
+  </div>
+  <section id="lb" class="lb" hidden></section>`;
+  $('#nm').addEventListener('input',e=>{S.name=e.target.value.trim();save();if(nameOk()){e.target.classList.remove('need');$('#nmErr').hidden=true}lbNameChanged()});
+  app.querySelectorAll('.lv').forEach(b=>b.onclick=guard(()=>play(+b.dataset.s,+b.dataset.l)));
+  $('#boss').onclick=guard(()=>play(-1,2));
+  lbRender();
+}
+
+/* ================= RUNNER ================= */
+let timerId=null;
+function rocketSVG(){return `<svg width="34" height="52" viewBox="0 0 34 52" aria-hidden="true"><path d="M17 2c7 7 9 18 6 30H11C8 20 10 9 17 2z" fill="#EEF0FF"/><circle cx="17" cy="17" r="4" fill="#6FD3FF"/><path d="M11 30l-7 9h8zM23 30l7 9h-8z" fill="#FF7A59"/><path d="M13 34h8l-4 14z" fill="#FFB547"/></svg>`}
+function play(si,li){
+  const boss=si<0, st=boss?null:STATIONS[si];
+  const items=boss?bossSet():st.levels[li]();
+  const pts=boss?30:(li+1)*10;
+  const R={i:0,correct:0,hearts:3};
+  const title=boss?T.boss:`${st.title} · المستوى ${li+1}`;
+  function render(){
+    clearInterval(timerId);
+    const Q=items[R.i];
+    const alt=Math.round(R.correct/items.length*100);
+    app.innerHTML=`<div class="bar"><button class="back" id="bk">→ ${T.hub}</button><h2>${title}</h2><span class="chip">${R.i+1} / ${items.length}</span></div>
+      <div class="progress"><i style="width:${R.i/items.length*100}%"></i></div>
+      ${boss?`<div class="bar" style="margin-top:-4px"><span class="hearts" aria-label="المحاولات المتبقية">${[1,2,3].map(i=>`<span class="${i<=R.hearts?'':'off'}">♥</span>`).join('')}</span><span class="chip">${T.meter} <strong>${alt}%</strong></span><span class="chip" id="tl">90</span></div><div class="timer" id="tm"><i style="width:100%"></i></div>
+        <div class="launch" style="margin-top:12px"><div class="sky">${bossVis(R.correct/items.length)}</div><div class="card" id="card"></div></div>`
+      :`<div class="card" id="card"></div>`}`;
+    $('#bk').onclick=()=>{clearInterval(timerId);home()};
+    const card=$('#card');
+    let finished=false;
+    const done=(ok)=>{
+      if(finished)return;finished=true;clearInterval(timerId);
+      if(ok){R.correct++;S.points+=pts;save();hud();bossUpd(R.correct/items.length)} else if(boss){R.hearts--}
+      const fb=document.createElement('div');fb.className='feedback'+(ok?'':' no');
+      fb.innerHTML=`<b>${ok?`إجابة صحيحة! +${pts}`:'ليست الإجابة الصحيحة'}</b><div>${Q.sol||''}</div>`;
+      card.appendChild(fb);
+      const nx=document.createElement('button');nx.className='next';
+      const over=boss&&R.hearts<=0, last=R.i+1>=items.length;
+      nx.textContent=over?T.fail:last?'إنهاء':'التالي ←';
+      nx.onclick=()=>{ if(over) return lose(); R.i++; if(R.i>=items.length) return finish(); render(); };
+      card.appendChild(nx);nx.focus({preventScroll:true});
+    };
+    renderQ(card,Q,done);
+    if(boss){let t=90;timerId=setInterval(()=>{t--;const tl=$('#tl'),tm=$('#tm');if(!tl){clearInterval(timerId);return}
+      tl.textContent=t;tm.querySelector('i').style.width=(t/90*100)+'%';tm.classList.toggle('low',t<=20);
+      if(t<=0){card.querySelectorAll('button,input').forEach(x=>x.disabled=true);done(false)}},1000)}
+  }
+  function finish(){
+    const pct=R.correct/items.length;
+    const stars=boss?(R.hearts>=3?3:R.hearts===2?2:1):(pct>=.9?3:pct>=.6?2:1);
+    const key=boss?'boss':st.k+li;
+    S.stars[key]=Math.max(S.stars[key]||0,stars);save();hud();lbSubmit();
+    app.innerHTML=`<div class="card summary">
+      <h2>${boss?T.win:'أنهيت المهمة'}</h2>${starsHTML(stars,'big')}
+      <p style="margin:0;color:var(--muted)">أجبت ${R.correct} من ${items.length} إجابة صحيحة.</p>
+      ${boss?`<div class="cert"><span style="color:var(--muted);font-size:.85rem">${T.cert}</span><h2>${esc(S.name||'')}</h2><span>${T.unit} · ${S.points} نقطة · الرتبة: ${rankOf(totalStars())}</span><span style="color:var(--muted);font-size:.85rem">الأستاذ بدر السعيدي · مدار الفيزياء</span></div>`:''}
+      <div class="btns"><button class="next" id="h">${T.hub}</button><button class="back" id="ag">${boss?T.again:'أعد المستوى بأرقام جديدة'}</button>
+      ${!boss&&li<2?`<button class="back" id="nl">المستوى ${li+2} ←</button>`:''}</div></div>`;
+    $('#h').onclick=home;$('#ag').onclick=()=>play(si,li);
+    const nl=$('#nl');if(nl)nl.onclick=()=>play(si,li+1);
+  }
+  function lose(){
+    app.innerHTML=`<div class="card summary"><h2>${T.lose}</h2><p style="margin:0;color:var(--muted)">راجع خطوات الحل وحاول مرة أخرى، ستتغير الأرقام.</p>
+    <div class="btns"><button class="next" id="ag">${T.again}</button><button class="back" id="h">${T.hub}</button></div></div>`;
+    $('#h').onclick=home;$('#ag').onclick=()=>play(si,li);
+  }
+  render();
+}
+
+/* ================= RENDERERS ================= */
+function renderQ(card,Q,done){
+  card.innerHTML=`<div class="meta"><span class="tag ${Q.tag&&Q.tag!=='x'?'ex':''}">${SRC[Q.tag]||SRC.x}</span></div><p class="q">${Q.q}</p>`+(Q.svg||'')+(Q.given?`<p class="given">معطيات: ${Q.given}</p>`:'');
+  if(Q.kind==='mc'){
+    const order=shuffle(Q.o.map((_,i)=>i));
+    card.insertAdjacentHTML('beforeend',`<div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${Q.ltr?E(Q.o[i]):Q.o[i]}</button>`).join('')}</div>`);
+    card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const p=+b.dataset.i;card.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===Q.a)x.classList.add('right')});if(p!==Q.a)b.classList.add('wrong');done(p===Q.a)});
+  }
+  else if(Q.kind==='sci'){
+    card.insertAdjacentHTML('beforeend',`<div class="ans"><span class="sci"><input class="man" id="man" inputmode="decimal" autocomplete="off" aria-label="الرقم"><span class="x">×</span><span class="ten">10</span><input class="exp" id="exp" inputmode="numeric" autocomplete="off" aria-label="الأُس"><span class="unit">${Q.unit}</span></span><button class="check" id="ck">تحقّق</button></div>
+      <p class="hint2">اكتب الناتج بالصيغة العلمية: الرقم في الخانة الزرقاء والأُس في الخانة الصغيرة. للأُس السالب اكتب إشارة −. استخدم الإشارة السالبة في الرقم إن كان الناتج سالباً.</p>`);
+    const m=$('#man'),e=$('#exp'),ck=$('#ck');
+    const go=()=>{const a=parseNum(m.value);let b=parseNum(e.value);if(isNaN(a)){m.focus();return}if(isNaN(b))b=0;
+      const v=a*Math.pow(10,b),ok=Math.abs(v-Q.ans)<=Math.abs(Q.ans)*(Q.rel||.03);
+      [m,e].forEach(x=>{x.classList.add(ok?'ok':'no');x.disabled=true});ck.disabled=true;
+      if(!ok)Q.sol=`الإجابة الصحيحة: ${E(sci(Q.ans,2)+' '+Q.unit)}<br>`+Q.sol;done(ok)};
+    ck.onclick=go;[m,e].forEach(x=>x.addEventListener('keydown',ev=>{if(ev.key==='Enter')go()}));m.focus({preventScroll:true});
+  }
+  else if(Q.kind==='num'){
+    card.insertAdjacentHTML('beforeend',`<div class="ans num"><input id="in" inputmode="decimal" dir="ltr" autocomplete="off" aria-label="الإجابة"><span class="unit">${Q.unit}</span><button class="check" id="ck">تحقّق</button></div>`);
+    const inp=$('#in'),ck=$('#ck');
+    const go=()=>{const v=parseNum(inp.value);if(isNaN(v)){inp.focus();return}
+      const ok=Math.abs(v-Q.ans)<=Math.abs(Q.ans)*(Q.rel||.02);inp.classList.add(ok?'ok':'no');inp.disabled=ck.disabled=true;
+      if(!ok)Q.sol=`الإجابة الصحيحة: ${E(Q.ans.toPrecision(3)+' '+Q.unit)}<br>`+Q.sol;done(ok)};
+    ck.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});inp.focus({preventScroll:true});
+  }
+}
+
+home();
+})();
+</script>
+
+
+<!--mp-rights-v1-->
+<style>.mp-rights{clear:both;direction:rtl;text-align:center;font:600 12.5px/1.9 Tahoma,Arial,sans-serif;color:#5d6778;padding:14px 16px 22px;margin:18px auto 0;border-top:1px solid rgba(120,130,150,.35);max-width:900px}.mp-rights b{color:#1f2d4d;font-weight:800}.mp-rights .mp-ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}.mp-wm{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22260%22%3E%3Ctext%20x%3D%22210%22%20y%3D%22130%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(-24%20210%20130)%22%20font-family%3D%22Tahoma%2CArial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%237a8599%22%20fill-opacity%3D%220.16%22%3E%D8%A3.%20%D8%A8%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B3%D8%B9%D9%8A%D8%AF%D9%8A%20%C2%B7%20mr.baderalsaidi%3C%2Ftext%3E%3C%2Fsvg%3E") repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}@media print{.mp-rights{color:#000;border-top:1px solid #000}}</style><div class="mp-wm" aria-hidden="true"></div><div class="mp-rights" role="contentinfo">© 2026 <b>أ. بدر السعيدي</b> — جميع الحقوق محفوظة · <span class="mp-ltr">93669399</span> · <span class="mp-ltr">mr.baderalsaidi</span><br>يُمنع نسخ هذا المحتوى أو تعديله أو إعادة نشره أو بيعه بأي شكل دون إذن كتابي من المعلّم.</div>
+</html>

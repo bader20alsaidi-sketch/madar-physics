@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta name="author" content="أ. بدر السعيدي"><meta name="copyright" content="© 2026 أ. بدر السعيدي — جميع الحقوق محفوظة"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مولّد مدار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0A0A19; --surface:#14142A; --surface2:#1B1B36; --line:#2D2D52;
+  --ink:#EEF0FF; --muted:#9EA3C8;
+  --sun:#FFB547; --sun-ink:#2A1A00; --orbit:#6FD3FF; --planet:#FF7A59;
+  --ok:#5EDB9C; --bad:#FF7B7B;
+  --display:"Changa","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--body);font-size:16px;line-height:1.7;margin:0;min-height:100%;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(1px 1px at 12% 18%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 72% 8%,#fff8 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 62%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 88% 44%,#fff9 50%,transparent 51%),
+    radial-gradient(1px 1px at 22% 84%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 58% 30%,#fff8 50%,transparent 51%),
+    radial-gradient(1px 1px at 94% 90%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 5% 50%,#fff6 50%,transparent 51%),
+    radial-gradient(900px 500px at 85% -10%,#2A1E5C 0%,transparent 60%);
+  background-size:340px 340px,340px 340px,340px 340px,340px 340px,340px 340px,340px 340px,340px 340px,340px 340px,100% 100%;
+  background-attachment:fixed}
+.wrap{max-width:840px;margin:0 auto;padding-inline:16px;padding-block:18px 48px;direction:rtl}
+button{font-family:inherit;font-size:1rem;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.top b{color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-variant-numeric:tabular-nums}
+.chip strong{color:var(--sun);font-family:var(--mono)}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.25;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.1rem,7vw,3.1rem)}
+h1 span{color:var(--sun)}
+h2{font-size:1.45rem;font-weight:700}
+h3{font-size:1.1rem;font-weight:700}
+.lead{color:var(--muted);max-width:60ch;margin:6px 0 0}
+.hero{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding-block:18px 4px}
+.orbit-art{width:170px;height:170px}
+.orbit-art .sat{transform-origin:85px 85px;animation:spin 14s linear infinite}
+.orbit-art .sat2{transform-origin:85px 85px;animation:spin 26s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:560px){.hero{grid-template-columns:1fr}.orbit-art{display:none}}
+.id-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.id-row label{color:var(--muted);font-size:.9rem}
+#nm.need{border-color:var(--bad)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 30%,transparent);animation:nmShake .35s}
+@keyframes nmShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.nm-err{flex-basis:100%;margin:0;color:var(--bad);font-size:.85rem}
+.id-row input{font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:0;flex:1;max-width:240px}
+.rank{border:1px solid var(--orbit);color:var(--orbit);border-radius:8px;padding:2px 10px;font-size:.85rem;font-weight:700}
+
+.stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:20px}
+.st{background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:12px;align-content:start}
+.st-head{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center}
+.planet{width:54px;height:54px;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 30%,#fff5 0 8%,transparent 30%),var(--pc);box-shadow:inset -8px -8px 14px #0006}
+.planet.ring::after{content:"";position:absolute;inset:18px -9px;border:2px solid #fff8;border-radius:50%;transform:rotate(-18deg)}
+.st-head p{margin:0;color:var(--muted);font-size:.85rem;line-height:1.5}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lv{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;color:var(--ink);display:grid;gap:2px;justify-items:center;transition:border-color .15s,transform .15s}
+.lv:hover{border-color:var(--sun);transform:translateY(-2px)}
+.lv .n{font-family:var(--display);font-weight:700}
+.lv .dsc{font-size:.75rem;color:var(--muted)}
+.stars{color:var(--line);letter-spacing:1px;font-size:.95rem;white-space:nowrap}
+.stars .on{color:var(--sun)}
+.boss{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:start;color:var(--ink);
+  background:linear-gradient(135deg,#3A1F10,var(--surface) 60%);border:1.5px solid var(--sun);border-radius:18px;padding:14px}
+.boss p{margin:0;color:var(--muted);font-size:.88rem}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-block:8px 12px}
+.back{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:4px 12px}
+.progress{height:6px;background:var(--surface);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--orbit),var(--sun));transition:width .4s}
+.card{min-width:0;overflow-wrap:anywhere;background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.tag{font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+.tag.ex{color:var(--sun);border-color:color-mix(in srgb,var(--sun) 45%,var(--line))}
+.q{font-size:1.08rem;font-weight:700;margin:0;text-wrap:pretty}
+.given{margin:0;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);color:var(--muted);font-size:.9rem}
+.eq{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+.opts{display:grid;gap:10px}
+.opt{background:var(--surface2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:11px 14px;text-align:start;transition:border-color .15s}
+.opt:hover:not(:disabled){border-color:var(--sun)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--surface2))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface2))}
+.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sci{display:flex;align-items:center;gap:6px;direction:ltr;font-family:var(--mono);font-size:1.15rem}
+.sci input{font-family:var(--mono);font-size:1.15rem;background:var(--bg);color:var(--ink);border:2px solid var(--orbit);border-radius:10px;padding:6px 8px;text-align:center}
+.sci .man{width:5.2em}
+.sci .exp{width:3.4em;border-color:var(--sun);font-size:.95rem;align-self:flex-start;margin-top:-6px}
+.sci .x{color:var(--muted)}
+.sci .ten{color:var(--ink)}
+.sci input.ok{border-color:var(--ok)} .sci input.no{border-color:var(--bad)}
+.num input{font-family:var(--mono);font-size:1.15rem;width:8em;background:var(--bg);color:var(--ink);border:2px solid var(--orbit);border-radius:10px;padding:6px 10px;text-align:center}
+.num input.ok{border-color:var(--ok)} .num input.no{border-color:var(--bad)}
+.unit{font-family:var(--mono);color:var(--muted)}
+.hint2{margin:0;color:var(--muted);font-size:.8rem}
+.check{background:var(--sun);color:var(--sun-ink);border:0;border-radius:10px;padding:8px 18px;font-weight:700}
+.check:disabled{opacity:.5;cursor:default}
+.feedback{border-radius:12px;padding:12px 14px;background:var(--surface2);border-inline-start:4px solid var(--ok)}
+.feedback.no{border-inline-start-color:var(--bad)}
+.feedback b{display:block;margin-bottom:2px}
+.next{justify-self:start;background:var(--sun);color:var(--sun-ink);border:0;border-radius:12px;padding:10px 22px;font-weight:700}
+.diagram{width:100%;max-width:420px;justify-self:center;height:auto;direction:ltr}
+.diagram text{font-family:var(--mono);font-size:12px}
+/* boss */
+.launch{display:grid;grid-template-columns:70px 1fr;gap:14px;align-items:stretch}
+.sky{position:relative;border-radius:14px;background:linear-gradient(180deg,#05050F,#1B1440 70%,#243B6B);border:1px solid var(--line);min-height:210px;overflow:hidden}
+.sky .earth{position:absolute;bottom:-40px;left:50%;width:120px;height:70px;transform:translateX(-50%);border-radius:50% 50% 0 0;background:radial-gradient(circle at 50% 100%,#3E9BFF,#1E5AA8)}
+.sky .rocket{position:absolute;left:50%;transform:translateX(-50%);transition:bottom .8s cubic-bezier(.3,1.3,.5,1);font-size:0}
+.sky .orbitline{position:absolute;top:18px;left:6px;right:6px;border-top:2px dashed var(--orbit);opacity:.7}
+.timer{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
+.timer i{display:block;height:100%;background:var(--sun);transition:width 1s linear}
+.timer.low i{background:var(--bad)}
+.hearts{color:var(--bad);letter-spacing:3px}
+.hearts .off{color:var(--line)}
+.summary{text-align:center;justify-items:center;margin-top:18px}
+.big{font-size:2.4rem;letter-spacing:6px;color:var(--line)} .big .on{color:var(--sun)}
+.cert{border:2px solid var(--sun);border-radius:16px;padding:18px;display:grid;gap:4px;justify-items:center;text-align:center;background:linear-gradient(180deg,#2A1A0A,var(--surface))}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lb{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.lb-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lb-count,.lb-note{color:var(--muted);font-size:.85rem;margin:0}
+.lb-note.small{font-size:.75rem}
+.lb-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lb-list li{display:grid;grid-template-columns:2em 1fr auto 3.5em;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--bg);font-variant-numeric:tabular-nums}
+.lb-list li:nth-child(-n+3) .rk{color:var(--sun);font-weight:700}
+.lb-list li.me{outline:2px solid var(--sun)}
+.lb-list .rk{text-align:center;color:var(--muted)}
+.lb-list .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-list .sr{color:var(--sun)}
+.lb-list .pt{text-align:end;color:var(--muted);font-size:.9rem}
+.foot{margin-top:26px;color:var(--muted);font-size:.8rem;text-align:center}
+@media (max-width:460px){.boss{grid-template-columns:1fr}.launch{grid-template-columns:54px 1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <span id="brand"><a href="../../" style="color:var(--sun);text-decoration:none;font-weight:700">→ العودة إلى مدار</a> · <b>مدار الفيزياء</b> · الصف الثاني عشر · الوحدة الخامسة: المجالات المغناطيسية والحث</span>
+    <span class="chips"><span class="chip">النقاط <strong id="pts">0</strong></span><span class="chip">النجوم <strong id="sts">0</strong>/48</span></span>
+  </div>
+  <main id="app"></main>
+  <p class="foot">إعداد الأستاذ بدر السعيدي · مدار الفيزياء .. طريقك للتفوق</p>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const E=s=>`<span class="eq">${s}</span>`;
+const SUPD={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+/* x -> "6.67×10⁻¹¹" */
+function sci(x,sf=3){if(x===0)return'0';let e=Math.floor(Math.log10(Math.abs(x)));let ms=(x/Math.pow(10,e)).toPrecision(sf);
+  if(Math.abs(parseFloat(ms))>=10){e++;ms=(x/Math.pow(10,e)).toPrecision(sf)} if(e===0)return ms; return ms+'×10'+String(e).split('').map(c=>SUPD[c]).join('')}
+const r2=(x,sf=2)=>+x.toPrecision(sf);
+function parseNum(s){s=String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.').replace(/[−–]/g,'-').replace(/[^\d.\-]/g,'');return s===''||s==='.'||s==='-'?NaN:parseFloat(s)}
+
+/* ---------- state ---------- */
+const KEY='madar-g12u5';
+const S={name:'',points:0,stars:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const totalStars=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
+function hud(){$('#pts').textContent=S.points;$('#sts').textContent=totalStars()}
+const rankOf=n=>n>=36?T.ranks[2]:n>=15?T.ranks[1]:T.ranks[0];
+const starsHTML=(n,cls='stars')=>`<span class="${cls}" aria-label="${n} من 3">${[1,2,3].map(i=>`<span class="${i<=n?'on':''}">★</span>`).join('')}</span>`;
+const LB={game:'g12u5',api:'/api/scores'};
+
+/* الاسم إجباري قبل اللعب: اسمان على الأقل */
+function nameOk(){return (S.name||'').trim().split(/\s+/).filter(w=>w.length>=2).length>=2}
+function needName(){const i=document.getElementById('nm'),m=document.getElementById('nmErr');
+  if(m){m.hidden=false}
+  if(i){i.classList.add('need');i.scrollIntoView({block:'center',behavior:'smooth'});i.focus({preventScroll:true})}}
+function guard(fn){return ()=>{if(!nameOk())return needName();fn()}}
+
+/* ===== لوحة المتصدرين (تعمل على موقع مدار فقط) ===== */
+function playerId(){let id=null;try{id=localStorage.getItem('madar_player_id')}catch(e){}
+  if(!id){id=((window.crypto&&crypto.randomUUID)?crypto.randomUUID():('p'+Date.now()+Math.random().toString(36).slice(2))).replace(/[^A-Za-z0-9-]/g,'');try{localStorage.setItem('madar_player_id',id)}catch(e){}}return id}
+let lbPending=Promise.resolve(), lbDeb=null;
+function lbSubmit(){ if(!S.name||!(S.points>0)) return lbPending;
+  lbPending=fetch(LB.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game:LB.game,pid:playerId(),name:S.name,stars:totalStars(),points:S.points})}).catch(()=>{});
+  return lbPending }
+function lbNameChanged(){clearTimeout(lbDeb);lbDeb=setTimeout(()=>{lbSubmit().then(lbRender)},1200)}
+async function lbRender(){
+  const box=document.getElementById('lb'); if(!box) return;
+  try{
+    await lbPending;
+    const r=await fetch(`${LB.api}?game=${LB.game}&pid=${encodeURIComponent(playerId())}`,{cache:'no-store'});
+    const d=await r.json(); if(!d.ok) throw 0;
+    const rows=d.rows||[];
+    box.innerHTML=`<div class="lb-head"><h2>لوحة المتصدرين</h2><span class="lb-count">${d.total} لاعب</span></div>
+      ${rows.length?`<ol class="lb-list">${rows.map((x,i)=>`<li class="${x.me?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(x.name)}${x.me?' (أنت)':''}</span><span class="sr">★ ${x.stars}</span><span class="pt">${x.points}</span></li>`).join('')}</ol>`:'<p class="lb-note">لا يوجد لاعبون بعد. كن الأول!</p>'}
+      ${d.mine&&!rows.some(x=>x.me)?`<p class="lb-note">ترتيبك: <b>${d.mine.rank}</b> من ${d.total} · ★ ${d.mine.stars} · ${d.mine.points} نقطة</p>`:''}
+      <p class="lb-note small">الترتيب حسب النجوم ثم النقاط.</p>`;
+    box.hidden=false;
+  }catch(e){ box.hidden=true }
+}
+
+const SRC={a1:'اختبار نهائي 2024/2025 · الدور الأول',a2:'اختبار نهائي 2024/2025 · الدور الثاني',b1:'اختبار نهائي 2023/2024 · الدور الأول',b2:'اختبار نهائي 2023/2024 · الدور الثاني',
+  t:'الاختبار التجريبي 2023/2024',c1:'اختبار نهائي 2025/2026 · الدور الأول',x:'بنمط أسئلة الاختبارات النهائية'};
+const fx=(x,d=2)=>(+x.toFixed(d)).toString();
+const DEG=Math.PI/180, g=9.81;
+
+/* اتجاهات: x يمين، y أعلى الصفحة، z خارج الصفحة */
+const DIRS={R:[1,0,0],L:[-1,0,0],U:[0,1,0],D:[0,-1,0],O:[0,0,1],I:[0,0,-1]};
+const DN={R:'نحو اليمين',L:'نحو اليسار',U:'نحو أعلى الصفحة',D:'نحو أسفل الصفحة',O:'خارجاً من الصفحة',I:'داخلاً في الصفحة'};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const keyOf=v=>Object.keys(DIRS).find(k=>DIRS[k].every((c,i)=>c===v[i]));
+function perpPair(){for(;;){const a=pick(Object.keys(DIRS)),b=pick(Object.keys(DIRS));const c=cross(DIRS[a],DIRS[b]);if(c.some(x=>x))return[a,b,keyOf(c)]}}
+const opt4=(ans)=>{const all=Object.keys(DN).filter(k=>k!==ans);return [DN[ans],...shuffle(all).slice(0,3).map(k=>DN[k])]};
+
+/* ================= STATION 1: توليد المجال وتمثيله (1-5) ================= */
+const S1B={
+ wire:{kind:'mc',tag:'x',q:'ما شكل خطوط المجال المغناطيسي حول سلك مستقيم طويل يحمل تياراً؟',o:['دوائر متحدة المركز حول السلك في مستوى عمودي عليه','خطوط مستقيمة موازية للسلك','خطوط شعاعية خارجة من السلك','لا يوجد مجال حول السلك'],a:0,sol:'ويحدَّد اتجاهها بقاعدة قبضة اليد اليمنى.'},
+ grip:{kind:'mc',tag:'x',q:'في قاعدة قبضة اليد اليمنى لسلك مستقيم، إذا أشار الإبهام إلى اتجاه التيار، فإلامَ تشير الأصابع الملتفّة؟',o:['اتجاه خطوط المجال المغناطيسي حول السلك','اتجاه القوة','اتجاه حركة الإلكترونات','القطب الشمالي'],a:0,sol:'الأصابع تلتف في اتجاه المجال.'},
+ solN:{kind:'mc',tag:'a2',q:'في ملف حلزوني يمر به تيار، تُلَفّ أصابع اليد اليمنى في اتجاه التيار في اللفات. إلامَ يشير الإبهام؟',o:['القطب الشمالي للملف واتجاه المجال داخله','القطب الجنوبي','اتجاه القوة على الملف','اتجاه التيار'],a:0,sol:'داخل الملف يتجه المجال من S إلى N.'},
+ inside:{kind:'mc',tag:'b2',q:'كيف يكون اتجاه المجال المغناطيسي داخل ملف حلزوني مقارنة باتجاهه خارجه (فوق اللفات)؟',o:['متعاكسان','في الاتجاه نفسه','المجال داخل الملف صفر','المجال خارجه أقوى ومنتظم'],a:0,sol:'داخل الملف من S إلى N، وخارجه من N إلى S.'},
+ uniform:{kind:'mc',tag:'x',q:'ما وصف المجال المغناطيسي داخل ملف حلزوني طويل؟',o:['منتظم تقريباً: خطوط مستقيمة متوازية متساوية التباعد','شعاعي','دوائر حول المحور','معدوم'],a:0,sol:'يشبه مجال مغناطيس مستقيم من الخارج.'},
+ magnets:{kind:'mc',tag:'c1',q:'كيف تتجه خطوط المجال المغناطيسي خارج مغناطيس مستقيم؟',o:['من القطب الشمالي إلى القطب الجنوبي','من الجنوبي إلى الشمالي','من الوسط إلى الأطراف','عشوائياً'],a:0,sol:'وتشير البوصلة (قطبها الشمالي) في اتجاه المجال.'},
+ more:{kind:'mc',tag:'x',q:'أي إجراء يزيد شدة المجال المغناطيسي لملف حلزوني؟',o:['زيادة التيار أو عدد اللفات أو إدخال قلب حديدي','تقليل التيار','إزالة القلب الحديدي','تقليل عدد اللفات'],a:0,sol:'المجال يزداد بزيادة التيار وكثافة اللفات.'}
+};
+
+/* ================= STATION 2: القوة واتجاهها (2-5) ================= */
+const gFdir=()=>{const [i,b,f]=perpPair();return{kind:'mc',tag:pick(['x','a2']),q:`سلك يمر به تيار ${DN[i]}، في مجال مغناطيسي ${DN[b]}. ما اتجاه القوة المغناطيسية على السلك؟`,o:opt4(f),a:0,
+  sol:`قاعدة فلمنج لليد اليسرى: السبابة = المجال، الوسطى = التيار، الإبهام = القوة ⇒ القوة ${DN[f]}.`}};
+const gIdir=()=>{const [i,b,f]=perpPair();return{kind:'mc',tag:'b2',q:`في مجال مغناطيسي ${DN[b]}، تؤثر على سلك قوة ${DN[f]}. ما اتجاه التيار في السلك؟`,o:opt4(i),a:0,sol:`بقاعدة فلمنج لليد اليسرى يكون التيار ${DN[i]}.`}};
+const S2B={
+ finger:{kind:'mc',tag:'a1',q:'في قاعدة فلمنج لليد اليسرى، إلامَ يشير إصبع السبابة؟',o:['اتجاه المجال المغناطيسي','اتجاه التيار','اتجاه القوة (الحركة)','القطب الجنوبي'],a:0,sol:'الإبهام: القوة، السبابة: المجال، الوسطى: التيار.'},
+ parallel:{kind:'mc',tag:'a2',q:'ما القوة المغناطيسية على سلك يحمل تياراً موضوع موازياً لخطوط المجال المغناطيسي؟',o:['صفر','أكبر قيمة','BIL','نصف BIL'],a:0,sol:`${E('F = BIL sin0° = 0')}`},
+ factors:{kind:'mc',tag:'x',q:'على أي العوامل تعتمد القوة المغناطيسية المؤثرة على سلك في مجال مغناطيسي؟',o:['B وI وطول السلك داخل المجال والزاوية بين السلك والمجال','كتلة السلك فقط','مقاومة السلك فقط','لون العازل'],a:0,sol:`${E('F = BIL sinθ')}`},
+ reverse:{kind:'mc',tag:'x',q:'ماذا يحدث لاتجاه القوة على السلك إذا انعكس اتجاه التيار وانعكس اتجاه المجال معاً؟',o:['لا يتغير','ينعكس','يصبح موازياً للمجال','تنعدم القوة'],a:0,sol:'عكس أحدهما يعكس القوة، وعكسهما معاً يبقيها كما هي.'}
+};
+
+/* ================= STATION 3: كثافة الفيض والقوة F = BIL sinθ (3-5، 4-5) ================= */
+const S3B={
+ Bdef:{kind:'mc',tag:'x',q:'ما تعريف كثافة الفيض المغناطيسي B؟',o:['القوة لكل وحدة تيار لكل وحدة طول على سلك عمودي على المجال','القوة على وحدة الشحنات الساكنة','الفيض لكل وحدة زمن','عدد خطوط المجال الكلي'],a:0,sol:`${E('B = F/(IL)')}، ووحدتها التسلا ${E('T = N A⁻¹ m⁻¹')}`},
+ tesla:{kind:'mc',tag:'x',q:'التسلا (T) يكافئ:',o:['N A⁻¹ m⁻¹','N A m','Wb m','A m⁻¹'],a:0,ltr:1,sol:`${E('B = F/(IL)')}`},
+ ratio:{kind:'mc',tag:'b1',q:'سلك في مجال منتظم: القوة عليه F_X عندما يكون عمودياً على المجال، وF_Y عندما يصنع 60° معه. ما النسبة F_X/F_Y؟',o:['2/√3','√3/2','2','1/2'],a:0,ltr:1,sol:`${E('F_X/F_Y = 1/sin60° = 2/√3')}`}
+};
+const gF=()=>{const B=pick([0.20,0.40,0.15,0.077]),I=pick([4,2,0.32,6]),L=pick([0.5,0.3,0.05,0.625]),th=pick([90,90,30,50]);const F=B*I*L*Math.sin(th*DEG);return pick([
+  {kind:'num',tag:'a2',q:`سلك طوله ${E(L+' m')} يحمل تياراً ${E(I+' A')} في مجال ${E(B+' T')} بزاوية ${E(th+'°')} مع المجال. احسب القوة المغناطيسية عليه.`,ans:F,rel:.02,unit:'N',sol:`${E(`F = BIL sinθ = ${B}×${I}×${L}×sin${th}° = ${fx(F,4)} N`)}`},
+  {kind:'num',tag:'b2',q:`سلك يحمل تياراً ${E(I+' A')} عمودياً على مجال ${E(B+' T')}، وتؤثر عليه قوة ${E(fx(B*I*L,4)+' N')}. احسب طول السلك داخل المجال.`,ans:L,rel:.02,unit:'m',sol:`${E(`L = F/(BI) = ${fx(B*I*L,4)}/(${B}×${I}) = ${L} m`)}`}])};
+const gI=()=>{const F=pick([4e-3,8e-3,0.02]),B=pick([0.15,0.2,0.3]),L=pick([0.05,0.1]),th=pick([50,90,30]);const I=F/(B*L*Math.sin(th*DEG));return{kind:'num',tag:'b1',
+  q:`سلك طوله ${E(L+' m')} في مجال ${E(B+' T')} ويصنع زاوية ${E(th+'°')} مع المجال، تؤثر عليه قوة ${E(sci(F,2)+' N')}. احسب التيار المار فيه.`,ans:I,rel:.03,unit:'A',sol:`${E(`I = F/(BL sinθ) = ${fx(I,3)} A`)}`}};
+const gBal=()=>{const m0=pick([252.3,272.5,240.0]),dm=pick([2.5,2.3,2.4]),I=pick([6,4,5.6]),L=pick([0.30,0.064,0.10]);const F=dm*1e-3*g,B=F/(I*L);return{kind:'num',tag:pick(['a1','c1']),
+  q:`سلك أفقي ثابت بين قطبي مغناطيس موضوع على ميزان. قراءة الميزان ${E(m0+' g')} دون تيار، و${E(fx(m0+dm,1)+' g')} عند مرور تيار ${E(I+' A')}. طول السلك داخل المجال ${E(L+' m')}. احسب B.`,ans:B,rel:.03,unit:'T',
+  sol:`${E(`F = Δm g = ${dm}×10⁻³ × 9.81 = ${fx(F,4)} N`)}<br>${E(`B = F/(IL) = ${fx(B,4)} T`)}`}};
+
+/* ================= STATION 4: الفيض المغناطيسي (3-5، 5-5) ================= */
+const S4B={
+ Wb:{kind:'mc',tag:'a2',q:'ما المقصود بفيض مغناطيسي كلي مقداره 1 Wb؟',o:['فيض يعبر ملفاً من لفة واحدة مساحته 1 m² عمودياً على مجال 1 T','فيض مجال شدته 1 N C⁻¹','قوة 1 N على سلك طوله 1 m','تيار 1 A في ملف'],a:0,sol:`${E('φ = BA')} ⇒ ${E('1 Wb = 1 T m²')}`},
+ max:{kind:'mc',tag:'x',q:'متى يكون الفيض المغناطيسي عبر ملف أكبر ما يمكن؟',o:['عندما يكون مستوى الملف عمودياً على خطوط المجال','عندما يكون مستوى الملف موازياً للمجال','عندما يصنع 45° مع المجال','لا يعتمد على الاتجاه'],a:0,sol:`${E('φ = BA cosθ')}، θ بين B والعمودي على المستوى.`},
+ zero:{kind:'mc',tag:'x',q:'ملف دار حتى أصبح مستواه موازياً لخطوط المجال. كم يصبح الفيض عبره؟',o:['صفر','أكبر قيمة','BA/2','NBA'],a:0,sol:`${E('cos90° = 0')}`},
+ root2:{kind:'mc',tag:'x',q:'الفيض الأقصى عبر ملف φ. بأي زاوية بين العمودي على الملف والمجال يصبح الفيض φ/√2؟',o:['45°','30°','60°','90°'],a:0,ltr:1,sol:`${E('cosθ = 1/√2')}`},
+ widthX:{kind:'mc',tag:'x',q:'إطاران X وY لهما الطول نفسه، وعرض Y ضعف عرض X، في المجال نفسه وبالاتجاه نفسه. ما العلاقة بين فيضيهما؟',o:['φY = 2φX','φY = φX','φY = 4φX','φY = ½φX'],a:0,ltr:1,sol:'الفيض يتناسب طردياً مع المساحة.'}
+};
+const gPhi=()=>{const N=pick([470,500,100,25]),r=pick([0.12,0.47,0.25]),B=pick([0.09,0.045,0.3]),plane=pick([60,45,90]);const th=90-plane;const A=Math.PI*r*r,F=N*B*A*Math.cos(th*DEG);return{kind:'num',tag:pick(['a1','b2']),
+  q:`ملف دائري عدد لفاته ${E(N)} ونصف قطره ${E(r+' m')}، مستواه يصنع زاوية ${E(plane+'°')} مع مجال ${E(B+' T')}. احسب الفيض الكلي ${E('Nφ')}.`,ans:F,rel:.03,unit:'Wb',
+  sol:`${E(`A = πr² = ${fx(A,4)} m²`)}، الزاوية مع العمودي ${E(`θ = ${th}°`)}<br>${E(`Nφ = NBA cosθ = ${fx(F,3)} Wb`)}`}};
+const gPhiRect=()=>{const a=pick([0.85,0.5]),b=pick([0.6,0.4]),B=pick([1.8e-4,2e-3,0.05]);const p=a*b*B;return{kind:'sci',tag:'a1',q:`إطار نافذة مستطيل أبعاده ${E(a+' m')} × ${E(b+' m')}، ومركبة المجال العمودية عليه ${E(sci(B,2)+' T')}. احسب الفيض عبره.`,ans:p,unit:'Wb',sol:`${E(`φ = BA = ${sci(B,2)} × ${fx(a*b,3)} = ${sci(p)} Wb`)}`}};
+
+/* ================= STATION 5: فاراداي ولنز (5-5 إلى 8-5) ================= */
+const S5B={
+ faraday:{kind:'mc',tag:'x',q:'ما نص قانون فاراداي للحث الكهرومغناطيسي؟',o:['مقدار القوة الدافعة المستحثة يتناسب طردياً مع معدل تغير الفيض الكلي','القوة الدافعة تعاكس التغير المسبب لها','الفيض يساوي BA','التيار يتناسب مع الجهد'],a:0,sol:`${E('ε = Δ(Nφ)/Δt')}`},
+ lenz:{kind:'mc',tag:'x',q:'ما نص قانون لنز؟',o:['اتجاه القوة الدافعة (التيار) المستحثة يكون بحيث يعاكس التغير المسبب له','القوة الدافعة تتناسب مع معدل تغير الفيض','التيار المستحث في اتجاه الحركة دائماً','الفيض ثابت دائماً'],a:0,sol:'نتيجة لقانون حفظ الطاقة.'},
+ halfN:{kind:'mc',tag:'x',q:'ماذا يحدث للقوة الدافعة المستحثة إذا قلّ عدد لفات الملف إلى النصف (مع ثبات معدل تغير الفيض لكل لفة)؟',o:['تقل إلى النصف','تتضاعف','لا تتغير','تقل إلى الربع'],a:0,sol:`${E('ε ∝ N')}`},
+ speed:{kind:'mc',tag:'x',q:'موصل يتحرك عمودياً على مجال مغناطيسي. ماذا يحدث للقوة الدافعة المستحثة عند زيادة سرعته؟',o:['تزيد','تقل','لا تتغير','تنعدم'],a:0,sol:`${E('ε = BLv')}`},
+ rot:{kind:'mc',tag:'x',q:'لماذا تُستحث قوة دافعة كهربائية في ملف يدور داخل مجال مغناطيسي؟',o:['لأن الفيض المغناطيسي عبر الملف يتغير مع الدوران','لأن المجال يصبح أقوى','لأن مقاومة الملف تتغير','لأن الملف يُشحن'],a:0,sol:'التغير في الفيض الكلي يولّد قوة دافعة.'},
+ approach:{kind:'mc',tag:'b1',q:'يُقرَّب القطب الشمالي لمغناطيس من طرف ملف. ما نوع القطب المتكوّن عند هذا الطرف؟',o:['شمالي، ليتنافر مع المغناطيس ويعاكس الاقتراب','جنوبي','لا يتكون قطب','يتغير عشوائياً'],a:0,sol:'قانون لنز: يعاكس التغير (الاقتراب) بالتنافر.'},
+ away:{kind:'mc',tag:'x',q:'يُبعَد القطب الشمالي لمغناطيس عن طرف ملف. ما القطب المتكوّن عند هذا الطرف؟',o:['جنوبي، ليجذب المغناطيس ويعاكس الابتعاد','شمالي','لا يتكون قطب','قطبان معاً'],a:0,sol:'يعاكس التغير (الابتعاد) بالتجاذب.'},
+ still:{kind:'mc',tag:'x',q:'مغناطيس ساكن داخل ملف متصل بجلفانوميتر. ما قراءة الجلفانوميتر؟',o:['صفر، لأن الفيض لا يتغير','قراءة ثابتة كبيرة','تتذبذب','تزداد مع الزمن'],a:0,sol:'لا حث دون تغير في الفيض.'},
+ slope:{kind:'mc',tag:'b2',q:'في تمثيل بياني لكثافة الفيض B مقابل الزمن t عبر ملف، متى تكون القوة الدافعة المستحثة صفراً؟',o:['في الفترة التي يكون فيها B ثابتاً (المنحنى أفقي)','عندما يكون B أكبر ما يمكن','عندما يكون الميل أكبر','دائماً'],a:0,sol:'ε تتناسب مع ميل منحنى (B – t).'},
+ brake:{kind:'mc',tag:'x',q:'سلكان نحاسيان متماثلان يسقطان من الارتفاع نفسه، أحدهما يمر عبر مجال مغناطيسي. أيهما يصل الأرض أولاً؟',o:['السلك الذي لا يمر بالمجال','السلك الذي يمر بالمجال','يصلان معاً','لا يمكن التحديد'],a:0,sol:'التيار المستحث في السلك المار بالمجال يولّد قوة تعاكس حركته (كبح مغناطيسي).'}
+};
+const gEmfDir=()=>{const [v,b,i]=perpPair();return{kind:'mc',tag:'x',q:`موصل يتحرك ${DN[v]} داخل مجال مغناطيسي ${DN[b]}. ما اتجاه التيار المستحث فيه؟`,o:opt4(i),a:0,sol:`قاعدة فلمنج لليد اليمنى: الإبهام = الحركة، السبابة = المجال، الوسطى = التيار ⇒ ${DN[i]}.`}};
+const gBLv=()=>{const B=pick([0.25,0.5,0.88]),L=pick([0.4,0.07,0.2]),v=pick([8,3,5]);const e=B*L*v;return{kind:'num',tag:pick(['b1','x']),q:`موصل طوله ${E(L+' m')} يتحرك بسرعة ${E(v+' m s⁻¹')} عمودياً على مجال ${E(B+' T')}. احسب القوة الدافعة المستحثة.`,ans:e,rel:.02,unit:'V',
+  sol:`${E(`ε = BLv = ${B}×${L}×${v} = ${fx(e,3)} V`)}`}};
+const gSweep=()=>{const L=pick([0.07,0.1]),d=pick([0.15,0.2]),B=pick([0.88,0.5]),t=pick([0.05,0.1]);const e=B*L*d/t;return{kind:'num',tag:'a2',q:`سلك طوله ${E(L+' m')} يتحرك عمودياً على مجال ${E(B+' T')} مسافة ${E(d+' m')} خلال ${E(t+' s')}. احسب القوة الدافعة المستحثة.`,ans:e,rel:.02,unit:'V',
+  sol:`${E(`Δφ = BLd = ${sci(B*L*d,3)} Wb`)}<br>${E(`ε = Δφ/Δt = ${fx(e,3)} V`)}`}};
+const gCoilTurn=()=>{const N=pick([25,60,100]),B=pick([0.3,0.25]),r=pick([0.25,0.1]),t=pick([2,0.3,0.5]);const A=Math.PI*r*r,e=N*B*A/t;return{kind:'num',tag:'a1',
+  q:`ملف دائري ${E(N)} لفة نصف قطره ${E(r+' m')} عمودي على مجال ${E(B+' T')}، دار حتى أصبح موازياً للمجال خلال ${E(t+' s')}. احسب متوسط القوة الدافعة المستحثة.`,ans:e,rel:.03,unit:'V',
+  sol:`${E(`Nφ₁ = NBA = ${fx(N*B*A,3)} Wb`)}، ${E('Nφ₂ = 0')}<br>${E(`ε = Δ(Nφ)/Δt = ${fx(e,3)} V`)}`}};
+const gTri=()=>{const b=pick([0.6,0.4]),h=pick([0.2,0.3]),B=pick([8e-3,5e-3]),N=pick([100,200]),t=pick([0.1,0.2]);const A=b*h/2,e=N*A*B/t;return{kind:'num',tag:'a1',
+  q:`ملف مثلثي قاعدته ${E(b+' m')} وارتفاعه ${E(h+' m')} وعدد لفاته ${E(N)}، يُسحب كاملاً من مجال ${E(sci(B,1)+' T')} عمودي عليه خلال ${E(t+' s')}. احسب متوسط القوة الدافعة.`,ans:e,rel:.03,unit:'V',
+  sol:`${E(`A = ½×${b}×${h} = ${fx(A,3)} m²`)}<br>${E(`ε = NBA/Δt = ${fx(e,3)} V`)}`}};
+const gTime=()=>{const N=pick([200,100]),B=pick([0.09,0.05]),A=pick([1.6e-3,2e-3]),e=pick([15,10]);const t=N*B*A/e;return{kind:'sci',tag:'b2',
+  q:`ملف ${E(N)} لفة مساحته ${E(sci(A,2)+' m²')} يخرج كاملاً من مجال ${E(B+' T')} عمودي عليه، فتتولد قوة دافعة متوسطها ${E(e+' V')}. احسب زمن خروجه.`,ans:t,unit:'s',sol:`${E(`Δt = NBA/ε = ${sci(t)} s`)}`}};
+const gWindow=()=>{const a=0.85,b=0.6,B=1.8e-4,t=pick([0.2,0.1,0.5]);const e=a*b*B/t;return{kind:'sci',tag:'b2',
+  q:`إطار نافذة من الألمنيوم ${E('0.85 m × 0.60 m')}، ومركبة المجال الأرضي العمودية عليه ${E('1.8×10⁻⁴ T')}. فُتحت النافذة فأصبح الفيض عبرها صفراً خلال ${E(t+' s')}. احسب متوسط القوة الدافعة المستحثة.`,ans:e,unit:'V',
+  sol:`${E(`φ = ${sci(a*b*B,3)} Wb`)}<br>${E(`ε = φ/Δt = ${sci(e)} V`)}`}};
+
+/* ================= STATIONS ================= */
+const LV=['مبتدئ','متمكّن','خبير'];
+const STATIONS=[
+ {k:'s1',title:'بوصلة المجال',sub:'توليد المجال المغناطيسي وتمثيله',lessons:'الدرس 1-5',pc:'#FF7A59',
+  levels:[()=>shuffle([S1B.wire,S1B.grip,S1B.magnets,S1B.uniform,S1B.more]),
+          ()=>shuffle([S1B.solN,S1B.inside,S1B.grip,S1B.uniform,S1B.magnets]),
+          ()=>shuffle([S1B.inside,S1B.solN,S1B.more,S1B.wire,S1B.magnets])]},
+ {k:'s2',title:'يد فلمنج',sub:'اتجاه القوة المغناطيسية على موصل',lessons:'الدرس 2-5',pc:'#C58BFF',
+  levels:[()=>[S2B.finger,gFdir(),S2B.parallel,gFdir(),S2B.factors],
+          ()=>[gFdir(),gIdir(),gFdir(),S2B.reverse,gIdir()],
+          ()=>[gIdir(),gFdir(),gIdir(),gFdir(),S2B.reverse]]},
+ {k:'s3',title:'ميزان التسلا',sub:'كثافة الفيض والقوة F = BIL sinθ',lessons:'الدرسان 3-5 و4-5',pc:'#4FA3FF',
+  levels:[()=>[S3B.Bdef,S3B.tesla,gF(),S2B.parallel,gF()],
+          ()=>[gF(),gBal(),gI(),S3B.ratio,gF()],
+          ()=>[gBal(),gI(),gBal(),gF(),gI()]]},
+ {k:'s4',title:'شبكة الفيض',sub:'الفيض المغناطيسي والفيض الكلي',lessons:'الدرسان 3-5 و5-5',pc:'#5EDB9C',
+  levels:[()=>shuffle([S4B.Wb,S4B.max,S4B.zero,S4B.widthX,S4B.root2]),
+          ()=>[gPhiRect(),gPhi(),S4B.root2,gPhiRect(),gPhi()],
+          ()=>[gPhi(),gPhiRect(),gPhi(),S4B.widthX,gPhi()]]},
+ {k:'s5',title:'مولّد الحث',sub:'قانونا فاراداي ولنز وتطبيقاتهما',lessons:'الدروس 5-5 إلى 8-5',pc:'#FFD166',
+  levels:[()=>shuffle([S5B.faraday,S5B.lenz,S5B.still,S5B.approach,S5B.speed]),
+          ()=>[gBLv(),gEmfDir(),S5B.away,gSweep(),S5B.halfN,],
+          ()=>[gCoilTurn(),gTri(),gTime(),gWindow(),S5B.slope]]}
+];
+const bossSet=()=>shuffle([gFdir(),gIdir(),gF(),gI(),gBal(),gPhi(),gPhiRect(),gEmfDir(),gBLv(),gSweep(),gCoilTurn(),gTri(),gTime(),gWindow(),pick([S5B.approach,S5B.away,S5B.brake])]).slice(0,10);
+
+/* ================= THEME ================= */
+const T={h1:'مولّد <span>مدار</span>',
+  lead:'أنت مهندس في محطة توليد الكهرباء. اكتشف المجالات المغناطيسية، وطبّق قاعدتي فلمنج، واحسب الفيض والقوة الدافعة المستحثة في المحطات الخمس، ثم شغّل التوربين في «تشغيل المولّد». أرقام المسائل تتجدد في كل مرة تلعب.',
+  who:'اسم المهندس',errMsg:'اكتب اسمك (الاسم الأول واسم العائلة على الأقل) لتبدأ المهمة.',hub:'غرفة التحكم',
+  boss:'تشغيل المولّد',bossSub:'10 مسائل مختلطة · 90 ثانية لكل مسألة · كل إجابة صحيحة تسرّع دوران التوربين · 3 محاولات خاطئة فقط',meter:'التوليد',
+  win:'المولّد يعمل بكامل طاقته!',lose:'توقّف المولّد',again:'تشغيل جديد',fail:'توقّف المولّد',
+  cert:'شهادة مهندس التوليد',unit:'أتم الوحدة الخامسة: المجالات المغناطيسية والحث الكهرومغناطيسي',
+  ranks:['فني مغناطيسية','مهندس حث','خبير المولّدات']};
+const ART=`<svg class="orbit-art" viewBox="0 0 170 170" aria-hidden="true"><rect x="8" y="55" width="40" height="60" rx="4" fill="var(--planet)"/><text x="28" y="92" text-anchor="middle" fill="#fff" font-size="22">N</text>
+  <rect x="122" y="55" width="40" height="60" rx="4" fill="#5B8CFF"/><text x="142" y="92" text-anchor="middle" fill="#fff" font-size="22">S</text>
+  <g class="coil"><rect x="62" y="45" width="46" height="80" rx="3" fill="none" stroke="var(--sun)" stroke-width="5"/></g>
+  ${[70,85,100].map(y=>`<line x1="50" y1="${y}" x2="120" y2="${y}" stroke="var(--orbit)" stroke-width="1.5" stroke-dasharray="4 4"/>`).join('')}</svg>`;
+const BOSS_ICON=`<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="6" fill="var(--sun)"/>${[0,120,240].map(a=>`<path d="M24 24 L${24+18*Math.cos(a*Math.PI/180)} ${24+18*Math.sin(a*Math.PI/180)}" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>`).join('')}</svg>`;
+function bossVis(p){return `<div class="turb" id="rk" style="--p:${p}"><svg viewBox="0 0 60 60">${[0,120,240].map(a=>`<path d="M30 30 L${30+26*Math.cos(a*Math.PI/180)} ${30+26*Math.sin(a*Math.PI/180)}" stroke="#EEF0FF" stroke-width="7" stroke-linecap="round"/>`).join('')}<circle cx="30" cy="30" r="6" fill="#FFB547"/></svg></div><div class="bulb2" style="opacity:${.15+p*.85}"></div>`}
+function bossUpd(p){const t=$('#rk');if(t){t.style.setProperty('--p',p);t.style.animationDuration=(p>0?Math.max(.4,3.2-2.8*p):0)+'s';t.classList.toggle('spin',p>0)}const b=document.querySelector('.sky .bulb2');if(b)b.style.opacity=.15+p*.85}
+const BOSS_CSS=`.launch{grid-template-columns:96px 1fr}
+.sky .turb{position:absolute;top:24px;left:50%;width:76px;height:76px;margin-left:-38px}
+.sky .turb.spin{animation:spin 2s linear infinite}
+.sky .bulb2{position:absolute;bottom:20px;left:50%;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:var(--sun);box-shadow:0 0 24px 8px #FFB54788;transition:opacity .8s}
+.orbit-art .coil{transform-origin:85px 85px;animation:flip 3s linear infinite}@keyframes flip{50%{transform:scaleX(.1)}}`;
+
+document.head.insertAdjacentHTML('beforeend','<style>'+BOSS_CSS+'</style>');
+
+/* ================= HOME ================= */
+function home(){
+  hud();
+  app.innerHTML=`
+  <section class="hero">
+    <div>
+      <h1>${T.h1}</h1>
+      <p class="lead">${T.lead}</p>
+      <div class="id-row"><label for="nm">${T.who}</label><input id="nm" maxlength="30" placeholder="اسمك الثلاثي" value="${esc(S.name)}"><span class="rank">${rankOf(totalStars())}</span><p class="nm-err" id="nmErr" hidden>${T.errMsg}</p></div>
+    </div>
+    ${ART}
+  </section>
+  <div class="stations">
+   ${STATIONS.map((st,i)=>`<section class="st" aria-label="${st.title}">
+      <div class="st-head"><div class="planet ${st.ring?'ring':''}" style="--pc:${st.pc}"></div><div><h3>${st.title}</h3><p>${st.lessons} · ${st.sub}</p></div></div>
+      <div class="levels">${LV.map((l,j)=>`<button class="lv" data-s="${i}" data-l="${j}"><span class="n">المستوى ${j+1}</span><span class="dsc">${l} · ${(j+1)*10} نقاط</span>${starsHTML(S.stars[st.k+j]||0)}</button>`).join('')}</div>
+   </section>`).join('')}
+   <button class="boss" id="boss">
+     ${BOSS_ICON}
+     <span><h3>${T.boss}</h3><p>${T.bossSub}</p></span>
+     ${starsHTML(S.stars.boss||0)}
+   </button>
+  </div>
+  <section id="lb" class="lb" hidden></section>`;
+  $('#nm').addEventListener('input',e=>{S.name=e.target.value.trim();save();if(nameOk()){e.target.classList.remove('need');$('#nmErr').hidden=true}lbNameChanged()});
+  app.querySelectorAll('.lv').forEach(b=>b.onclick=guard(()=>play(+b.dataset.s,+b.dataset.l)));
+  $('#boss').onclick=guard(()=>play(-1,2));
+  lbRender();
+}
+
+/* ================= RUNNER ================= */
+let timerId=null;
+function rocketSVG(){return `<svg width="34" height="52" viewBox="0 0 34 52" aria-hidden="true"><path d="M17 2c7 7 9 18 6 30H11C8 20 10 9 17 2z" fill="#EEF0FF"/><circle cx="17" cy="17" r="4" fill="#6FD3FF"/><path d="M11 30l-7 9h8zM23 30l7 9h-8z" fill="#FF7A59"/><path d="M13 34h8l-4 14z" fill="#FFB547"/></svg>`}
+function play(si,li){
+  const boss=si<0, st=boss?null:STATIONS[si];
+  const items=boss?bossSet():st.levels[li]();
+  const pts=boss?30:(li+1)*10;
+  const R={i:0,correct:0,hearts:3};
+  const title=boss?T.boss:`${st.title} · المستوى ${li+1}`;
+  function render(){
+    clearInterval(timerId);
+    const Q=items[R.i];
+    const alt=Math.round(R.correct/items.length*100);
+    app.innerHTML=`<div class="bar"><button class="back" id="bk">→ ${T.hub}</button><h2>${title}</h2><span class="chip">${R.i+1} / ${items.length}</span></div>
+      <div class="progress"><i style="width:${R.i/items.length*100}%"></i></div>
+      ${boss?`<div class="bar" style="margin-top:-4px"><span class="hearts" aria-label="المحاولات المتبقية">${[1,2,3].map(i=>`<span class="${i<=R.hearts?'':'off'}">♥</span>`).join('')}</span><span class="chip">${T.meter} <strong>${alt}%</strong></span><span class="chip" id="tl">90</span></div><div class="timer" id="tm"><i style="width:100%"></i></div>
+        <div class="launch" style="margin-top:12px"><div class="sky">${bossVis(R.correct/items.length)}</div><div class="card" id="card"></div></div>`
+      :`<div class="card" id="card"></div>`}`;
+    $('#bk').onclick=()=>{clearInterval(timerId);home()};
+    const card=$('#card');
+    let finished=false;
+    const done=(ok)=>{
+      if(finished)return;finished=true;clearInterval(timerId);
+      if(ok){R.correct++;S.points+=pts;save();hud();bossUpd(R.correct/items.length)} else if(boss){R.hearts--}
+      const fb=document.createElement('div');fb.className='feedback'+(ok?'':' no');
+      fb.innerHTML=`<b>${ok?`إجابة صحيحة! +${pts}`:'ليست الإجابة الصحيحة'}</b><div>${Q.sol||''}</div>`;
+      card.appendChild(fb);
+      const nx=document.createElement('button');nx.className='next';
+      const over=boss&&R.hearts<=0, last=R.i+1>=items.length;
+      nx.textContent=over?T.fail:last?'إنهاء':'التالي ←';
+      nx.onclick=()=>{ if(over) return lose(); R.i++; if(R.i>=items.length) return finish(); render(); };
+      card.appendChild(nx);nx.focus({preventScroll:true});
+    };
+    renderQ(card,Q,done);
+    if(boss){let t=90;timerId=setInterval(()=>{t--;const tl=$('#tl'),tm=$('#tm');if(!tl){clearInterval(timerId);return}
+      tl.textContent=t;tm.querySelector('i').style.width=(t/90*100)+'%';tm.classList.toggle('low',t<=20);
+      if(t<=0){card.querySelectorAll('button,input').forEach(x=>x.disabled=true);done(false)}},1000)}
+  }
+  function finish(){
+    const pct=R.correct/items.length;
+    const stars=boss?(R.hearts>=3?3:R.hearts===2?2:1):(pct>=.9?3:pct>=.6?2:1);
+    const key=boss?'boss':st.k+li;
+    S.stars[key]=Math.max(S.stars[key]||0,stars);save();hud();lbSubmit();
+    app.innerHTML=`<div class="card summary">
+      <h2>${boss?T.win:'أنهيت المهمة'}</h2>${starsHTML(stars,'big')}
+      <p style="margin:0;color:var(--muted)">أجبت ${R.correct} من ${items.length} إجابة صحيحة.</p>
+      ${boss?`<div class="cert"><span style="color:var(--muted);font-size:.85rem">${T.cert}</span><h2>${esc(S.name||'')}</h2><span>${T.unit} · ${S.points} نقطة · الرتبة: ${rankOf(totalStars())}</span><span style="color:var(--muted);font-size:.85rem">الأستاذ بدر السعيدي · مدار الفيزياء</span></div>`:''}
+      <div class="btns"><button class="next" id="h">${T.hub}</button><button class="back" id="ag">${boss?T.again:'أعد المستوى بأرقام جديدة'}</button>
+      ${!boss&&li<2?`<button class="back" id="nl">المستوى ${li+2} ←</button>`:''}</div></div>`;
+    $('#h').onclick=home;$('#ag').onclick=()=>play(si,li);
+    const nl=$('#nl');if(nl)nl.onclick=()=>play(si,li+1);
+  }
+  function lose(){
+    app.innerHTML=`<div class="card summary"><h2>${T.lose}</h2><p style="margin:0;color:var(--muted)">راجع خطوات الحل وحاول مرة أخرى، ستتغير الأرقام.</p>
+    <div class="btns"><button class="next" id="ag">${T.again}</button><button class="back" id="h">${T.hub}</button></div></div>`;
+    $('#h').onclick=home;$('#ag').onclick=()=>play(si,li);
+  }
+  render();
+}
+
+/* ================= RENDERERS ================= */
+function renderQ(card,Q,done){
+  card.innerHTML=`<div class="meta"><span class="tag ${Q.tag&&Q.tag!=='x'?'ex':''}">${SRC[Q.tag]||SRC.x}</span></div><p class="q">${Q.q}</p>`+(Q.svg||'')+(Q.given?`<p class="given">معطيات: ${Q.given}</p>`:'');
+  if(Q.kind==='mc'){
+    const order=shuffle(Q.o.map((_,i)=>i));
+    card.insertAdjacentHTML('beforeend',`<div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${Q.ltr?E(Q.o[i]):Q.o[i]}</button>`).join('')}</div>`);
+    card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const p=+b.dataset.i;card.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===Q.a)x.classList.add('right')});if(p!==Q.a)b.classList.add('wrong');done(p===Q.a)});
+  }
+  else if(Q.kind==='sci'){
+    card.insertAdjacentHTML('beforeend',`<div class="ans"><span class="sci"><input class="man" id="man" inputmode="decimal" autocomplete="off" aria-label="الرقم"><span class="x">×</span><span class="ten">10</span><input class="exp" id="exp" inputmode="numeric" autocomplete="off" aria-label="الأُس"><span class="unit">${Q.unit}</span></span><button class="check" id="ck">تحقّق</button></div>
+      <p class="hint2">اكتب الناتج بالصيغة العلمية: الرقم في الخانة الزرقاء والأُس في الخانة الصغيرة. للأُس السالب اكتب إشارة −. استخدم الإشارة السالبة في الرقم إن كان الناتج سالباً.</p>`);
+    const m=$('#man'),e=$('#exp'),ck=$('#ck');
+    const go=()=>{const a=parseNum(m.value);let b=parseNum(e.value);if(isNaN(a)){m.focus();return}if(isNaN(b))b=0;
+      const v=a*Math.pow(10,b),ok=Math.abs(v-Q.ans)<=Math.abs(Q.ans)*(Q.rel||.03);
+      [m,e].forEach(x=>{x.classList.add(ok?'ok':'no');x.disabled=true});ck.disabled=true;
+      if(!ok)Q.sol=`الإجابة الصحيحة: ${E(sci(Q.ans,2)+' '+Q.unit)}<br>`+Q.sol;done(ok)};
+    ck.onclick=go;[m,e].forEach(x=>x.addEventListener('keydown',ev=>{if(ev.key==='Enter')go()}));m.focus({preventScroll:true});
+  }
+  else if(Q.kind==='num'){
+    card.insertAdjacentHTML('beforeend',`<div class="ans num"><input id="in" inputmode="decimal" dir="ltr" autocomplete="off" aria-label="الإجابة"><span class="unit">${Q.unit}</span><button class="check" id="ck">تحقّق</button></div>`);
+    const inp=$('#in'),ck=$('#ck');
+    const go=()=>{const v=parseNum(inp.value);if(isNaN(v)){inp.focus();return}
+      const ok=Math.abs(v-Q.ans)<=Math.abs(Q.ans)*(Q.rel||.02);inp.classList.add(ok?'ok':'no');inp.disabled=ck.disabled=true;
+      if(!ok)Q.sol=`الإجابة الصحيحة: ${E(Q.ans.toPrecision(3)+' '+Q.unit)}<br>`+Q.sol;done(ok)};
+    ck.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});inp.focus({preventScroll:true});
+  }
+}
+
+home();
+})();
+</script>
+
+
+<!--mp-rights-v1-->
+<style>.mp-rights{clear:both;direction:rtl;text-align:center;font:600 12.5px/1.9 Tahoma,Arial,sans-serif;color:#5d6778;padding:14px 16px 22px;margin:18px auto 0;border-top:1px solid rgba(120,130,150,.35);max-width:900px}.mp-rights b{color:#1f2d4d;font-weight:800}.mp-rights .mp-ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}.mp-wm{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22260%22%3E%3Ctext%20x%3D%22210%22%20y%3D%22130%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(-24%20210%20130)%22%20font-family%3D%22Tahoma%2CArial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%237a8599%22%20fill-opacity%3D%220.16%22%3E%D8%A3.%20%D8%A8%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B3%D8%B9%D9%8A%D8%AF%D9%8A%20%C2%B7%20mr.baderalsaidi%3C%2Ftext%3E%3C%2Fsvg%3E") repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}@media print{.mp-rights{color:#000;border-top:1px solid #000}}</style><div class="mp-wm" aria-hidden="true"></div><div class="mp-rights" role="contentinfo">© 2026 <b>أ. بدر السعيدي</b> — جميع الحقوق محفوظة · <span class="mp-ltr">93669399</span> · <span class="mp-ltr">mr.baderalsaidi</span><br>يُمنع نسخ هذا المحتوى أو تعديله أو إعادة نشره أو بيعه بأي شكل دون إذن كتابي من المعلّم.</div>
+</html>

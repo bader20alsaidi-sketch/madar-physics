@@ -1,0 +1,271 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta name="author" content="أ. بدر السعيدي"><meta name="copyright" content="© 2026 أ. بدر السعيدي — جميع الحقوق محفوظة"><meta name="author" content="أ. بدر السعيدي"><meta name="copyright" content="© 2026 أ. بدر السعيدي — جميع الحقوق محفوظة"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>محاكي قانون نيوتن الثاني — الصف الحادي عشر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#edf1f4;--surface:#fbfcfd;--raised:#ffffff;--ink:#14223a;--muted:#56677c;--line:#d2dbe4;--grid:#e1e8ef;--chip:#e9eef3;
+  --accent:#b9581a;--on-accent:#fff;--ok:#1b7a43;--ok-bg:#e1f2e7;--bad:#b8372d;--bad-bg:#f8e3e1;--warn-bg:#fff1dc;
+  --f-display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;--f-body:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e151f;--surface:#141e2b;--raised:#1a2636;--ink:#e4ebf3;--muted:#93a3b7;--line:#283a50;--grid:#1a2738;--chip:#1f2d3f;--accent:#f08b3f;--on-accent:#1b0e04;--ok:#52c784;--ok-bg:#16301f;--bad:#f06c61;--bad-bg:#3a1a18;--warn-bg:#3a2a12}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e151f;--surface:#141e2b;--raised:#1a2636;--ink:#e4ebf3;--muted:#93a3b7;--line:#283a50;--grid:#1a2738;--chip:#1f2d3f;--accent:#f08b3f;--on-accent:#1b0e04;--ok:#52c784;--ok-bg:#16301f;--bad:#f06c61;--bad-bg:#3a1a18;--warn-bg:#3a2a12}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65}
+.app{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+h1{font-family:var(--f-display);font-weight:700;font-size:1.75rem;line-height:1.2;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+.credit{font-size:.8rem;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tabs button{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.ctrl{display:flex;flex-direction:column;gap:16px}
+.gt{font-size:.78rem;font-weight:700;color:var(--muted);margin:0 0 6px}
+.seg{display:flex;flex-wrap:wrap;background:var(--chip);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;font:inherit;font-weight:600;border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--raised);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.14)}
+.field{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:4px 10px;align-items:center;margin-bottom:10px}
+.field label{grid-column:1/-1;font-weight:600;font-size:.92rem}
+.field input[type=range]{width:100%;accent-color:var(--accent);direction:ltr}
+.field output{font:700 13px var(--f-mono);direction:ltr;text-align:center;background:var(--chip);border-radius:7px;padding:4px 2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.small{padding:5px 10px;font-size:.85rem}
+.chk{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}
+.chk input{accent-color:var(--accent);width:18px;height:18px}
+select{font:inherit;padding:7px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);width:100%}
+.stage{display:flex;flex-direction:column;gap:14px;min-width:0}
+.board{background-color:var(--surface);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board svg{display:block;width:100%;height:auto;color:var(--ink)}
+svg text{font-family:var(--f-body)}
+.num{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.chip{background:var(--chip);border-radius:10px;padding:9px 12px}
+.chip .k{font-size:.78rem;color:var(--muted)}
+.chip .v{font:700 1.1rem var(--f-mono);direction:ltr;text-align:right}
+.say{margin:12px 0 0;padding:12px 14px;border-radius:10px;background:var(--warn-bg);font-weight:600}
+.say.ok{background:var(--ok-bg);color:var(--ok)}
+.rule{margin:12px 0 0;padding:10px 14px;border-radius:10px;border:1.5px dashed var(--accent);font-size:.92rem}
+.rule b{color:var(--accent)}
+.steps{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.steps li{background:var(--chip);border-radius:9px;padding:8px 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.card{border-radius:10px;padding:10px 12px;font-size:.92rem}
+.card.good{background:var(--ok-bg)} .card.bad{background:var(--bad-bg)}
+.card b{display:block;margin-bottom:2px}
+details.talk{padding:0}
+details.talk summary{cursor:pointer;font-weight:700;padding:12px 16px}
+details.talk ul{margin:0;padding:0 34px 14px 16px}
+details.talk li{margin:5px 0}
+.q-text{font-size:1.05rem;font-weight:600;margin:0 0 12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.opt{font:inherit;font-weight:600;text-align:center;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);padding:10px;border-radius:10px;cursor:pointer}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--chip)}
+@media (max-width:860px){.layout{display:flex;flex-direction:column;gap:14px}.stage{display:contents}.board{order:1}.ctrl{order:2}#info{order:3}#talkBox{order:4}h1{font-size:1.45rem}#info,#talkBox,.board,.ctrl{min-width:0;max-width:100%}}
+.btns{flex-wrap:wrap}.tbl{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem;text-align:center}.tbl th,.tbl td{border:1px solid rgba(128,128,128,.35);padding:3px 8px}.tbl th{background:rgba(28,143,149,.15)}
+</style></head><body>
+<div class="app">
+  <header>
+    <div><h1>محاكي قانون نيوتن الثاني</h1><p class="sub">الوحدة الرابعة: القوى — <span class="num">F = m a</span> والوحدات الأساسية وتجانس المعادلات (<span class="num">4.1</span> و<span class="num">4.8</span>)</p></div>
+    <div class="credit">إعداد: أ. بدر السعيدي | 93669399 | mr.baderalsaidi</div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="أقسام المحاكي"></nav>
+  <div class="layout">
+    <aside class="panel ctrl" id="ctrl" aria-label="التحكم"></aside>
+    <section class="stage">
+      <div class="board"><svg id="svg" viewBox="0 0 700 360" role="img" aria-label="مشهد المحاكاة"></svg></div>
+      <div class="panel" id="info"></div>
+      <details class="panel talk" id="talkBox"><summary>نقاط الشرح للمعلم (اضغط للفتح)</summary><ul id="talk"></ul></details>
+    </section>
+  </div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const svg=$('svg'),ctrl=$('ctrl'),info=$('info'),talk=$('talk');
+const reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const GREEN='#2e9e5b',RED='#d9483b',ORANGE='#e07b1a',BLUE='#3b7ddd',GRAY='#8a97a8';
+const f1=x=>String(+x.toFixed(1)),f0=x=>String(Math.round(x));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const num=s=>`<span class="num">${s}</span>`;
+function arr(x1,y1,x2,y2,col,w=5){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<3)return'';const ux=dx/L,uy=dy/L,hl=Math.min(16,L*.55),bx=x2-ux*hl,by=y2-uy*hl;
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${x2},${y2} ${bx-uy*hl*.55},${by+ux*hl*.55} ${bx+uy*hl*.55},${by-ux*hl*.55}" fill="${col}"/>`}
+const LTR=t=>String(t).replace(/([0-9A-Za-zΔτ½²³⁻₀-₉µΩ][0-9A-Za-zΔτ½ .,+-−×÷=/%²³⁻¹₀-₉()|°µΩ_]*[0-9A-Za-z%²³¹₀-₉)°µΩ]|[0-9A-Za-zΔτ½²³µΩ])/g,'⁦$1⁩');
+const tx=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${(o.s||15)*1.28}" font-weight="${o.w||600}" fill="${o.f||'currentColor'}" text-anchor="${o.a==='start'?'end':o.a==='end'?'start':'middle'}">${LTR(t)}</text>`; // the page is RTL: SVG start/end are mirrored, so swap them (a:'start' = text extends to the right of x)
+const carSvg=(x,y,sc=1,col='#4e86d6')=>`<g transform="translate(${x} ${y}) scale(${-sc} ${sc})"><path d="M-62 0 L-62 -22 Q-60 -30 -48 -31 L-30 -31 L-18 -50 Q-14 -54 -6 -54 L28 -54 Q36 -54 40 -48 L52 -31 L60 -29 Q66 -26 66 -18 L66 0 Z" fill="${col}" stroke="#1a1a1a" stroke-width="2.4"/><path d="M-14 -31 L-4 -48 L24 -48 L36 -31 Z" fill="#e8f4fb" stroke="#1a1a1a" stroke-width="1.8"/><circle cx="-34" cy="2" r="14" fill="#333"/><circle cx="-34" cy="2" r="6" fill="#bbb"/><circle cx="38" cy="2" r="14" fill="#333"/><circle cx="38" cy="2" r="6" fill="#bbb"/></g>`;
+const groundMarks=(off,y,col)=>{let s='';for(let x=-((off%80)+80)%80-80;x<780;x+=80)s+=`<line x1="${x}" y1="${y}" x2="${x+38}" y2="${y}" stroke="${col}" stroke-width="4"/>`;return s};
+
+/* ---------- UI helpers ---------- */
+function slider(id,label,min,max,step,val,unit){return `<div class="field"><label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><output id="${id}_o">${val} ${unit}</output></div>`}
+function bindSlider(id,unit,fn){const el=$(id),o=$(id+'_o');const upd=()=>{o.textContent=el.value+' '+unit;fn(parseFloat(el.value))};el.addEventListener('input',upd);return {set(v){el.value=v;o.textContent=el.value+' '+unit}}}
+function seg(id,items,cur){return `<div class="seg" id="${id}" role="group">${items.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===cur}">${t}</button>`).join('')}</div>`}
+function bindSeg(id,fn){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.k)})}
+
+/* ---------- engine: one active tab at a time ---------- */
+let tick=null,raf=0,lastT=0,curTab='law';
+function loop(t){const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;if(tick)tick(dt);raf=requestAnimationFrame(loop)}
+function startLoop(){cancelAnimationFrame(raf);lastT=performance.now();raf=requestAnimationFrame(loop)}
+function setTalk(list){talk.innerHTML=list.map(t=>`<li>${t}</li>`).join('')}
+
+const TABS=[['law','قانون نيوتن الثاني'],['graph','العلاقات البيانية'],['units','الوحدات والتجانس'],['quiz','اختبر نفسك']];
+$('tabs').innerHTML=TABS.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===curTab}">${t}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;openTab(b.dataset.k)});
+function openTab(k){curTab=k;tick=null;$('tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));({law:tabLaw,graph:tabGraph,units:tabUnits,quiz:tabQuiz})[k]();startLoop()}
+
+const f2=x=>String(+(+x).toFixed(2)),fd1=x=>String(+(+x).toFixed(1)),f3=x=>String(+(+x).toFixed(3));
+const WR=/[A-Za-zΔτ0-9₀-₉µΩ½][A-Za-zΔτ0-9₀-₉µΩ½ .,+-−×÷=/%²³⁻¹()^_|°]*[A-Za-zτ0-9₀-₉µΩ%)²¹]|[A-Za-zΔτ0-9₀-₉µΩ½]/g;
+const ar=t=>String(t).replace(WR,m=>`<span class="num">${m}</span>`);
+const nv=s=>`<span class="num">${s}</span>`;
+const chip=(k,v)=>`<div class="chip"><div class="k">${k}</div><div class="v">${nv(v)}</div></div>`;
+const say=(t,c)=>`<p class="say ${c===GREEN?'ok':''}">${ar(t)}</p>`;
+const rule=t=>`<p class="rule"><b>اربط بالدرس:</b> ${ar(t)}</p>`;
+const TEAL='#1c8f95';
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const ln=(x1,y1,x2,y2,w=2,c='currentColor',d)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''}/>`;
+
+/* =====================================================================
+   1) قانون نيوتن الثاني: F و m و a (4.1)
+   ===================================================================== */
+function tabLaw(){
+  svg.setAttribute('viewBox','0 0 700 420');
+  const W={F:40,m:10,phase:'idle',t:0};
+  ctrl.innerHTML=slider('F','القوة المحصلة F',0,100,5,W.F,'N')+slider('m','الكتلة m',1,40,1,W.m,'kg')+`<div class="btns"><button class="btn primary" id="go">ابدأ الحركة</button><button class="btn" id="cl">أعد</button><button class="btn" id="f2">ضاعف F</button><button class="btn" id="m2">ضاعف m</button></div>`;
+  setTalk(['غيّر القوة المحصلة F والكتلة m، وراقب التسارع a = F ÷ m في الأرقام وفي طول السهم الأخضر.','ضاعف القوة وانظر كيف يتضاعف التسارع، ثم ضاعف الكتلة وانظر كيف يقل التسارع إلى النصف.','اضغط «ابدأ الحركة»: الجسم ينطلق من السكون بتسارع ثابت فتظهر السرعة v والمسافة s مع الزمن.','إذا جعلت F = 0 فلا يتسارع الجسم: يبقى ساكنًا أو متحركًا بسرعة ثابتة.','لا تنسَ: القوة F هنا هي القوة المحصلة، فإذا أثرت عدة قوى نحسب المحصلة أولًا.']);
+  bindSlider('F','N',v=>{W.F=v;W.phase='idle';W.t=0;draw();show()});
+  bindSlider('m','kg',v=>{W.m=v;W.phase='idle';W.t=0;draw();show()});
+  const a=()=>W.F/W.m;
+  $('go').onclick=()=>{W.phase='run';W.t=0};
+  $('cl').onclick=()=>{W.phase='idle';W.t=0;draw();show()};
+  $('f2').onclick=()=>{W.F=Math.min(100,W.F*2);$('F').value=W.F;$('F_o').textContent=W.F+' N';W.phase='idle';W.t=0;draw();show()};
+  $('m2').onclick=()=>{W.m=Math.min(40,W.m*2);$('m').value=W.m;$('m_o').textContent=W.m+' kg';W.phase='idle';W.t=0;draw();show()};
+  tick=dt=>{if(W.phase==='run'){W.t+=dt;if(.5*a()*W.t*W.t>=40)W.phase='done';draw();show()}else draw()};
+  function draw(){
+    const t=W.phase==='idle'?0:W.t,s=Math.min(.5*a()*t*t,40),bw=44+W.m*2.2,x=130+s*10;let g='';
+    g+=ln(40,300,660,300,4,'#8a7a5e');for(let d=0;d<=40;d+=10)g+=ln(130+d*10,300,130+d*10,312,2)+tx(130+d*10,332,d+' m',{s:12,f:GRAY});
+    g+=`<rect x="${x}" y="${300-bw*.7}" width="${bw}" height="${bw*.7}" rx="4" fill="rgba(28,143,149,.25)" stroke="currentColor" stroke-width="2.6"/>`+tx(x+bw/2,300-bw*.28,W.m+' kg',{s:15});
+    g+=arr(x-6-W.F*1.2,300-bw*.35,x-6,300-bw*.35,GREEN,3.2)+tx(x-6-W.F*.6,300-bw*.35-12,'F = '+W.F+' N',{s:14,f:GREEN});
+    const al=Math.min(a()*22,170);if(al>1)g+=arr(x+bw+8,300-bw*.35,x+bw+8+al,300-bw*.35,ORANGE,3.2)+tx(x+bw+8+al/2,300-bw*.35-12,'a = '+fd1(a())+' m s⁻²',{s:14,f:ORANGE});
+    g+=`<rect x="450" y="40" width="210" height="104" rx="10" fill="rgba(160,180,200,.18)" stroke="currentColor" stroke-width="2.4"/>`+tx(555,70,'t = '+f2(t)+' s',{s:17,f:BLUE})+tx(555,100,'v = '+f2(a()*t)+' m s⁻¹',{s:17,f:RED})+tx(555,130,'s = '+f2(s)+' m',{s:17,f:TEAL});
+    svg.innerHTML=g}
+  draw();show();
+  function show(){
+    info.innerHTML=`<div class="chips">${chip('F',W.F+' N')}${chip('m',W.m+' kg')}${chip('a = F ÷ m',fd1(a())+' m s⁻²')}</div>`+say(W.F===0?'القوة المحصلة صفر: التسارع صفر، فيبقى الجسم ساكنًا أو متحركًا بسرعة ثابتة.':`a = ${W.F} ÷ ${W.m} = ${fd1(a())} m s⁻². التسارع في اتجاه القوة المحصلة نفسه.`)+rule('F = m a ، a = F ÷ m ، m = F ÷ a ؛ الأكثر كتلة يتسارع أقل بالقوة نفسها.')}
+}
+
+/* =====================================================================
+   2) العلاقات البيانية بين a و F و m
+   ===================================================================== */
+function tabGraph(){
+  svg.setAttribute('viewBox','0 0 700 460');
+  const W={k:'aF',F:20,m:5,pts:[]};
+  ctrl.innerHTML=seg('gk',[['aF','a مقابل F'],['am','a مقابل m'],['a1m','a مقابل 1/m'],['Fa','F مقابل a']],W.k)+slider('p','قيمة المتغير',1,40,1,W.F,'')+`<div class="btns"><button class="btn primary" id="pt">سجّل نقطة</button><button class="btn" id="cl">امسح النقاط</button></div><p class="gt" id="gn"></p>`;
+  setTalk(['اختر نوع الرسم ثم حرّك المتغير وسجّل نقاطًا: في (a – F) نثبّت الكتلة m = 5 kg ونغيّر F.','رسم (a – F): خط مستقيم من الأصل وميله 1 ÷ m. رسم (F – a): ميله m.','رسم (a – m) عند F = 20 N: منحنى متناقص. رسم (a – 1/m): خط مستقيم ميله F.','لحساب الميل نختار نقطتين على الخط ونقسم تغير المحور الرأسي على تغير المحور الأفقي.']);
+  const MF=5,FF=20;
+  const cfg={aF:{xl:'F ( N )',yl:'a ( m s⁻² )',xm:50,ym:10,x:v=>v,y:v=>v/MF,note:'نثبّت m = 5 kg فنغيّر F'},
+    am:{xl:'m ( kg )',yl:'a ( m s⁻² )',xm:40,ym:20,x:v=>v,y:v=>FF/v,note:'نثبّت F = 20 N فنغيّر m'},
+    a1m:{xl:'1 ÷ m ( kg⁻¹ )',yl:'a ( m s⁻² )',xm:1,ym:20,x:v=>1/v,y:v=>FF/v,note:'نثبّت F = 20 N فنغيّر m'},
+    Fa:{xl:'a ( m s⁻² )',yl:'F ( N )',xm:10,ym:50,x:v=>v/MF,y:v=>v,note:'نثبّت m = 5 kg فنغيّر F'}};
+  bindSlider('p','',v=>{W.F=v;draw();show()});
+  bindSeg('gk',k=>{W.k=k;W.pts=[];draw();show()});
+  $('pt').onclick=()=>{if(!W.pts.some(p=>p===W.F))W.pts.push(W.F);draw();show()};
+  $('cl').onclick=()=>{W.pts=[];draw();show()};
+  function draw(){
+    const c=cfg[W.k],ox=90,oy=390,pw=540,ph=330,X=v=>ox+v/c.xm*pw,Y=v=>oy-v/c.ym*ph;let s='';
+    for(let i=0;i<=5;i++){s+=ln(X(c.xm*i/5),oy,X(c.xm*i/5),oy-ph,1,'rgba(128,128,128,.25)')+tx(X(c.xm*i/5),oy+22,f2(c.xm*i/5),{s:12,f:GRAY});s+=ln(ox,Y(c.ym*i/5),ox+pw,Y(c.ym*i/5),1,'rgba(128,128,128,.25)')+tx(ox-8,Y(c.ym*i/5)+5,f2(c.ym*i/5),{s:12,f:GRAY,a:'end'})}
+    s+=ln(ox,oy,ox+pw+10,oy,2.4)+ln(ox,oy,ox,oy-ph-10,2.4)+tx(ox+pw,oy+46,c.xl,{s:14,f:BLUE,a:'end'})+tx(ox+14,oy-ph-16,c.yl,{s:14,f:BLUE,a:'start'});
+    let pth='';for(let i=0;i<=100;i++){const p=W.k==='am'||W.k==='a1m'?.5+i*.395:i*.5,vx=c.x(p),vy=c.y(p);if(vx<=c.xm&&vy<=c.ym)pth+=(pth?'L':'M')+X(vx)+' '+Y(vy)}
+    s+=`<path d="${pth}" fill="none" stroke="${BLUE}" stroke-width="3.2"/>`;
+    W.pts.forEach(p=>{s+=`<circle cx="${X(c.x(p))}" cy="${Y(c.y(p))}" r="6" fill="${ORANGE}" stroke="currentColor" stroke-width="1.6"/>`});
+    const cx=c.x(W.F),cy=c.y(W.F);if(cx<=c.xm&&cy<=c.ym)s+=`<circle cx="${X(cx)}" cy="${Y(cy)}" r="8" fill="${GREEN}" stroke="currentColor" stroke-width="2"/>`;
+    svg.innerHTML=s}
+  draw();show();
+  function show(){
+    const c=cfg[W.k],x=c.x(W.F),y=c.y(W.F);$('gn').textContent=c.note;
+    const sl={aF:'الميل = 1 ÷ m = 1 ÷ 5 = 0.2 kg⁻¹',am:'منحنى: التسارع يقل كلما زادت الكتلة',a1m:'الميل = F = 20 N',Fa:'الميل = m = 5 kg'}[W.k];
+    info.innerHTML=`<div class="chips">${chip(W.k==='aF'||W.k==='Fa'?'F':'m',W.F+(W.k==='aF'||W.k==='Fa'?' N':' kg'))}${chip('a',f2(W.k==='Fa'?W.F/MF:W.k==='aF'?W.F/MF:FF/W.F)+' m s⁻²')}${chip('النقاط المسجلة',String(W.pts.length))}</div>`+say(sl)+rule('(a – F): الميل 1 ÷ m ؛ (F – a): الميل m ؛ (a – 1/m): الميل F ؛ (a – m): منحنى متناقص.')}
+}
+
+/* =====================================================================
+   3) الوحدات الأساسية وتجانس المعادلات (4.8)
+   ===================================================================== */
+const EQS=[
+ {k:'v',eq:'v = u + a t',L:['v','m s⁻¹'],R:[['u','m s⁻¹'],['a t','m s⁻² × s = m s⁻¹']],ok:true},
+ {k:'s',eq:'s = u t + ½ a t²',L:['s','m'],R:[['u t','m s⁻¹ × s = m'],['½ a t²','m s⁻² × s² = m']],ok:true},
+ {k:'bad1',eq:'s = u + a t',L:['s','m'],R:[['u','m s⁻¹'],['a t','m s⁻¹']],ok:false},
+ {k:'F',eq:'F = m a',L:['F','kg m s⁻²'],R:[['m a','kg × m s⁻² = kg m s⁻²']],ok:true},
+ {k:'p',eq:'p = ρ g h',L:['p','kg m⁻¹ s⁻²'],R:[['ρ g h','kg m⁻³ × m s⁻² × m = kg m⁻¹ s⁻²']],ok:true},
+ {k:'t',eq:'t = s ÷ v',L:['t','s'],R:[['s ÷ v','m ÷ m s⁻¹ = s']],ok:true},
+ {k:'v2',eq:'v² = u² + 2 a s',L:['v²','m² s⁻²'],R:[['u²','m² s⁻²'],['2 a s','m s⁻² × m = m² s⁻²']],ok:true},
+ {k:'bad2',eq:'v = u + a t²',L:['v','m s⁻¹'],R:[['u','m s⁻¹'],['a t²','m s⁻² × s² = m']],ok:false},
+ {k:'Fc',eq:'F = m v² ÷ r',L:['F','kg m s⁻²'],R:[['m v² ÷ r','kg × m² s⁻² ÷ m = kg m s⁻²']],ok:true},
+ {k:'bad3',eq:'F = m v',L:['F','kg m s⁻²'],R:[['m v','kg × m s⁻¹ = kg m s⁻¹']],ok:false}];
+function tabUnits(){
+  svg.setAttribute('viewBox','0 0 700 340');
+  const W={k:'v'};
+  ctrl.innerHTML=`<p class="gt">اختر معادلة لتحليل وحدات حدودها بدلالة kg و m و s.</p>`+seg('eqs',EQS.map(e=>[e.k,e.eq]),W.k);
+  setTalk(['المعادلة المتجانسة تحتوي على نفس الوحدات الأساسية في الطرفين، ونستعمل kg و m و s فقط.','عند وجود جمع في المعادلة يجب أن تتطابق وحدات جميع الحدود.','الأعداد الثابتة (½ و 2 و π) ليس لها وحدات فلا تؤثر في التحليل.','التجانس شرط ضروري غير كافٍ لصحة المعادلة: قد تكون المعادلة متجانسة وخاطئة.','وحدة القوة: N = kg m s⁻² من قانون نيوتن الثاني.']);
+  bindSeg('eqs',k=>{W.k=k;draw();show()});
+  function draw(){const e=EQS.find(x=>x.k===W.k);let g='';
+    g+=tx(350,54,e.eq,{s:24,f:TEAL});
+    g+=`<rect x="70" y="80" width="560" height="56" rx="10" fill="rgba(60,120,200,.14)" stroke="currentColor" stroke-width="2.2"/>`+tx(350,116,'الطرف الأيسر  '+e.L[0]+' :  '+e.L[1],{s:17,f:BLUE});
+    e.R.forEach((r,i)=>{const y=156+i*58;g+=`<rect x="70" y="${y}" width="560" height="50" rx="10" fill="rgba(230,150,40,.14)" stroke="currentColor" stroke-width="2.2"/>`+tx(350,y+32,'حد في الطرف الأيمن  '+r[0]+' :  '+r[1],{s:15,f:ORANGE})});
+    svg.innerHTML=g}
+  draw();show();
+  function show(){const e=EQS.find(x=>x.k===W.k);
+    info.innerHTML=`<div class="chips">${chip('الطرف الأيسر',e.L[1])}${e.R.map((r,i)=>chip('حد '+(i+1),r[1].split('= ').pop())).join('')}</div>`+say(e.ok?'وحدات جميع الحدود متطابقة، فالمعادلة متجانسة.':'وحدات الحدود غير متطابقة، فالمعادلة غير متجانسة وبالتالي غير صحيحة.',e.ok?GREEN:undefined)+rule('المعادلة المتجانسة: نفس الوحدات الأساسية في الطرفين ؛ التجانس شرط ضروري غير كافٍ.')}
+}
+
+/* =====================================================================
+   4) اختبر نفسك
+   ===================================================================== */
+function tabQuiz(){
+  svg.setAttribute('viewBox','0 0 700 420');
+  let st={q:null,score:0,n:0};
+  ctrl.innerHTML=`<p class="gt">اختر الإجابة، ثم اضغط «سؤال جديد».</p><div class="btns"><button class="btn primary" id="nq">سؤال جديد</button></div><p id="sc" class="note"></p>`;
+  setTalk(['الأسئلة مولَّدة عشوائيًا: حساب التسارع والقوة والكتلة، ونسب التغير، وميل الرسم، والوحدات الأساسية، وتحويل الوحدات، وتجانس المعادلات.','بعد كل إجابة يظهر السبب مع القاعدة.']);
+  const mk=()=>{
+    const t=pick(['a','F','m','ratio','slope','conv','units','homog','res']);
+    if(t==='a'){const m=pick([2,4,5,8,10,20]),a0=pick([2,3,5,6]),F=m*a0,ans=a0;const opts=shuf([ans,F*m,F+m,m/F*10]);
+      return{q:`أثرت قوة محصلة (${F} N) على جسم كتلته (${m} kg). ما تسارعه؟`,opts:opts.map(x=>f2(x)+' m s⁻²'),ok:opts.indexOf(ans),why:`a = F ÷ m = ${F} ÷ ${m} = ${f2(ans)} m s⁻².`}}
+    if(t==='F'){const m=pick([3,6,12,50,800,1200]),a0=pick([1.5,2,2.5,3]),ans=m*a0;const opts=shuf([ans,m/a0,m+a0,ans*2]);
+      return{q:`جسم كتلته (${m} kg) يتسارع بمقدار (${a0} m s⁻²). ما القوة المحصلة؟`,opts:opts.map(x=>f2(x)+' N'),ok:opts.indexOf(ans),why:`F = m a = ${m} × ${a0} = ${f2(ans)} N.`}}
+    if(t==='m'){const a0=pick([1.5,2,4]),m=pick([20,30,60]),F=m*a0;const opts=shuf([m,F*a0,F+a0,F/10]);
+      return{q:`أكسبت قوة محصلة (${F} N) جسمًا تسارعًا (${a0} m s⁻²). ما كتلة الجسم؟`,opts:opts.map(x=>f2(x)+' kg'),ok:opts.indexOf(m),why:`m = F ÷ a = ${F} ÷ ${a0} = ${f2(m)} kg.`}}
+    if(t==='ratio'){const kf=pick([2,3,4]),km=pick([1,2]),r=kf/km;const txt=km===1?`تضاعفت القوة ${kf} أمثال مع بقاء الكتلة`:`تضاعفت القوة ${kf} أمثال وتضاعفت الكتلة مرتين`;
+      const opts=shuf([r,1/r,kf*km,1]);return{q:`أثرت قوة محصلة على جسم فاكتسب تسارعًا a. إذا ${txt}، فكم مرة يصبح التسارع؟`,opts:opts.map(x=>f2(x)+' من a'),ok:opts.indexOf(r),why:`a = F ÷ m: عند ضرب F في ${kf}${km===1?'':' والكتلة في 2'} يصبح التسارع ${f2(r)} من قيمته.`}}
+    if(t==='slope'){const m=pick([0.25,0.5,2,4]),F1=2*m*3,F2=2*m*9;const opts=shuf([m,1/m,F2/3,m*10]);
+      return{q:`في رسم (F – a) كانت النقطتان (a = 3 m s⁻² ، F = ${f2(3*m)} N) و(a = 9 m s⁻² ، F = ${f2(9*m)} N). ما كتلة الجسم؟`,opts:opts.map(x=>f2(x)+' kg'),ok:opts.indexOf(m),why:`m = ΔF ÷ Δa = (${f2(9*m)} − ${f2(3*m)}) ÷ (9 − 3) = ${f2(m)} kg.`}}
+    if(t==='conv'){const g=pick([200,250,500,800]),F=pick([2,4,6]),ans=F/(g/1000);const opts=shuf([ans,F/g,F*g/1000,ans/10]);
+      return{q:`أثرت قوة محصلة (${F} N) على عربة كتلتها (${g} g). ما تسارعها بوحدة m s⁻²؟`,opts:opts.map(x=>f2(x)+' m s⁻²'),ok:opts.indexOf(ans),why:`نحوّل الكتلة أولًا: ${g} g = ${f2(g/1000)} kg ثم a = ${F} ÷ ${f2(g/1000)} = ${f2(ans)} m s⁻².`}}
+    if(t==='units'){const it=pick([['الضغط','kg m⁻¹ s⁻²'],['الطاقة','kg m² s⁻²'],['القوة','kg m s⁻²'],['الكثافة','kg m⁻³']]);const all=['kg m⁻¹ s⁻²','kg m² s⁻²','kg m s⁻²','kg m⁻³'];
+      return{q:`ما الوحدة الأساسية لـ ${it[0]}؟`,opts:all,ok:all.indexOf(it[1]),why:`${it[0]}: ${it[1]} (من تعريف الكمية ووحدة القوة kg m s⁻²).`}}
+    if(t==='homog'){const e=pick(EQS.filter(x=>x.ok)),bads=shuf(EQS.filter(x=>!x.ok)).slice(0,3).map(x=>x.eq);const opts=shuf([e.eq,...bads]);
+      return{q:'أي المعادلات الآتية متجانسة؟',opts,ok:opts.indexOf(e.eq),why:`${e.eq}: وحدات الحدود: ${e.R.map(r=>r[1].split('= ').pop()).join(' ، ')} والطرف الأيسر ${e.L[1]} متطابقة.`}}
+    const F1=pick([60,80,100]),F2=pick([20,30,40]),m=pick([4,5,10]),ans=(F1-F2)/m;const opts=shuf([ans,(F1+F2)/m,F1/m,F2/m]);
+    return{q:`تؤثر قوتان متعاكستان (${F1} N) و(${F2} N) على جسم كتلته (${m} kg). ما تسارعه؟`,opts:opts.map(x=>f2(x)+' m s⁻²'),ok:opts.indexOf(ans),why:`نحسب المحصلة أولًا: ${F1} − ${F2} = ${F1-F2} N ثم a = ${F1-F2} ÷ ${m} = ${f2(ans)} m s⁻².`}};
+  function render(){
+    do{st.q=mk()}while(new Set(st.q.opts).size<st.q.opts.length);const q=st.q;
+    svg.innerHTML=tx(350,60,'السؤال '+(st.n+1),{s:18,f:TEAL})+tx(350,110,'أجب في اللوحة أسفل المشهد',{s:15,f:GRAY});
+    info.innerHTML=`<div class="chips">${chip('النتيجة',st.score+' / '+st.n)}</div><p class="q-text">${ar(q.q)}</p><div class="opts" id="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${ar(o)}</button>`).join('')}</div><div id="why"></div>`;
+    $('opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||st.done)return;st.done=true;const i=+b.dataset.i,ok=i===q.ok;st.n++;if(ok)st.score++;
+      $('opts').querySelectorAll('.opt').forEach((x,j)=>{if(j===q.ok)x.classList.add('right');else if(j===i)x.classList.add('wrong');x.disabled=true});
+      $('why').innerHTML=`<p class="why"><b>${ok?'إجابة صحيحة. ':'إجابة غير صحيحة. '}</b>${ar(q.why)}</p>`;
+      $('sc').textContent='النتيجة: '+st.score+' من '+st.n}};
+  $('nq').onclick=()=>{st.done=false;render()};
+  st.done=false;render();tick=null}
+
+openTab('law');
+</script>
+
+<!--mp-rights-v1-->
+<style>.mp-rights{clear:both;direction:rtl;text-align:center;font:600 12.5px/1.9 Tahoma,Arial,sans-serif;color:#5d6778;padding:14px 16px 22px;margin:18px auto 0;border-top:1px solid rgba(120,130,150,.35);max-width:900px}.mp-rights b{color:#1f2d4d;font-weight:800}.mp-rights .mp-ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}.mp-wm{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22260%22%3E%3Ctext%20x%3D%22210%22%20y%3D%22130%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(-24%20210%20130)%22%20font-family%3D%22Tahoma%2CArial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%237a8599%22%20fill-opacity%3D%220.16%22%3E%D8%A3.%20%D8%A8%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B3%D8%B9%D9%8A%D8%AF%D9%8A%20%C2%B7%20mr.baderalsaidi%3C%2Ftext%3E%3C%2Fsvg%3E") repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}@media print{.mp-rights{color:#000;border-top:1px solid #000}}</style><div class="mp-wm" aria-hidden="true"></div><div class="mp-rights" role="contentinfo">© 2026 <b>أ. بدر السعيدي</b> — جميع الحقوق محفوظة · <span class="mp-ltr">93669399</span> · <span class="mp-ltr">mr.baderalsaidi</span><br>يُمنع نسخ هذا المحتوى أو تعديله أو إعادة نشره أو بيعه بأي شكل دون إذن كتابي من المعلّم.</div>
+</body></html>

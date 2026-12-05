@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta name="author" content="أ. بدر السعيدي"><meta name="copyright" content="© 2026 أ. بدر السعيدي — جميع الحقوق محفوظة"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حلبة القوى</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Changa:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0A0A19; --surface:#14142A; --surface2:#1B1B36; --line:#2D2D52;
+  --ink:#EEF0FF; --muted:#9EA3C8;
+  --sun:#FFB547; --sun-ink:#2A1A00; --orbit:#6FD3FF; --planet:#FF7A59;
+  --ok:#5EDB9C; --bad:#FF7B7B;
+  --display:"Changa","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--body);font-size:16px;line-height:1.7;margin:0;min-height:100%;
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(1px 1px at 12% 18%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 72% 8%,#fff8 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 62%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 88% 44%,#fff9 50%,transparent 51%),
+    radial-gradient(1px 1px at 22% 84%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 58% 30%,#fff8 50%,transparent 51%),
+    radial-gradient(1px 1px at 94% 90%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 5% 50%,#fff6 50%,transparent 51%),
+    radial-gradient(900px 500px at 85% -10%,#2A1E5C 0%,transparent 60%);
+  background-size:340px 340px,340px 340px,340px 340px,340px 340px,340px 340px,340px 340px,340px 340px,340px 340px,100% 100%;
+  background-attachment:fixed}
+.wrap{max-width:840px;margin:0 auto;padding-inline:16px;padding-block:18px 48px;direction:rtl}
+button{font-family:inherit;font-size:1rem;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.top b{color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-variant-numeric:tabular-nums}
+.chip strong{color:var(--sun);font-family:var(--mono)}
+h1,h2,h3{font-family:var(--display);font-weight:800;line-height:1.25;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.1rem,7vw,3.1rem)}
+h1 span{color:var(--sun)}
+h2{font-size:1.45rem;font-weight:700}
+h3{font-size:1.1rem;font-weight:700}
+.lead{color:var(--muted);max-width:60ch;margin:6px 0 0}
+.hero{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding-block:18px 4px}
+.orbit-art{width:170px;height:170px}
+.orbit-art .sat{transform-origin:85px 85px;animation:spin 14s linear infinite}
+.orbit-art .sat2{transform-origin:85px 85px;animation:spin 26s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:560px){.hero{grid-template-columns:1fr}.orbit-art{display:none}}
+.id-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.id-row label{color:var(--muted);font-size:.9rem}
+#nm.need{border-color:var(--bad)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 30%,transparent);animation:nmShake .35s}
+@keyframes nmShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.nm-err{flex-basis:100%;margin:0;color:var(--bad);font-size:.85rem}
+.id-row input{font-family:inherit;font-size:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 12px;min-width:0;flex:1;max-width:240px}
+.rank{border:1px solid var(--orbit);color:var(--orbit);border-radius:8px;padding:2px 10px;font-size:.85rem;font-weight:700}
+
+.stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:20px}
+.st{background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:12px;align-content:start}
+.st-head{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center}
+.planet{width:54px;height:54px;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 30%,#fff5 0 8%,transparent 30%),var(--pc);box-shadow:inset -8px -8px 14px #0006}
+.planet.ring::after{content:"";position:absolute;inset:18px -9px;border:2px solid #fff8;border-radius:50%;transform:rotate(-18deg)}
+.st-head p{margin:0;color:var(--muted);font-size:.85rem;line-height:1.5}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lv{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:8px 6px;color:var(--ink);display:grid;gap:2px;justify-items:center;transition:border-color .15s,transform .15s}
+.lv:hover{border-color:var(--sun);transform:translateY(-2px)}
+.lv .n{font-family:var(--display);font-weight:700}
+.lv .dsc{font-size:.75rem;color:var(--muted)}
+.stars{color:var(--line);letter-spacing:1px;font-size:.95rem;white-space:nowrap}
+.stars .on{color:var(--sun)}
+.boss{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:start;color:var(--ink);
+  background:linear-gradient(135deg,#3A1F10,var(--surface) 60%);border:1.5px solid var(--sun);border-radius:18px;padding:14px}
+.boss p{margin:0;color:var(--muted);font-size:.88rem}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-block:8px 12px}
+.back{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:4px 12px}
+.progress{height:6px;background:var(--surface);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--orbit),var(--sun));transition:width .4s}
+.card{min-width:0;overflow-wrap:anywhere;background:color-mix(in srgb,var(--surface) 94%,transparent);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.tag{font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+.tag.ex{color:var(--sun);border-color:color-mix(in srgb,var(--sun) 45%,var(--line))}
+.q{font-size:1.08rem;font-weight:700;margin:0;text-wrap:pretty}
+.given{margin:0;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);color:var(--muted);font-size:.9rem}
+.eq{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+.opts{display:grid;gap:10px}
+.opt{background:var(--surface2);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:11px 14px;text-align:start;transition:border-color .15s}
+.opt:hover:not(:disabled){border-color:var(--sun)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--surface2))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--surface2))}
+.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sci{display:flex;align-items:center;gap:6px;direction:ltr;font-family:var(--mono);font-size:1.15rem}
+.sci input{font-family:var(--mono);font-size:1.15rem;background:var(--bg);color:var(--ink);border:2px solid var(--orbit);border-radius:10px;padding:6px 8px;text-align:center}
+.sci .man{width:5.2em}
+.sci .exp{width:3.4em;border-color:var(--sun);font-size:.95rem;align-self:flex-start;margin-top:-6px}
+.sci .x{color:var(--muted)}
+.sci .ten{color:var(--ink)}
+.sci input.ok{border-color:var(--ok)} .sci input.no{border-color:var(--bad)}
+.num input{font-family:var(--mono);font-size:1.15rem;width:8em;background:var(--bg);color:var(--ink);border:2px solid var(--orbit);border-radius:10px;padding:6px 10px;text-align:center}
+.num input.ok{border-color:var(--ok)} .num input.no{border-color:var(--bad)}
+.unit{font-family:var(--mono);color:var(--muted)}
+.hint2{margin:0;color:var(--muted);font-size:.8rem}
+.check{background:var(--sun);color:var(--sun-ink);border:0;border-radius:10px;padding:8px 18px;font-weight:700}
+.check:disabled{opacity:.5;cursor:default}
+.feedback{border-radius:12px;padding:12px 14px;background:var(--surface2);border-inline-start:4px solid var(--ok)}
+.feedback.no{border-inline-start-color:var(--bad)}
+.feedback b{display:block;margin-bottom:2px}
+.next{justify-self:start;background:var(--sun);color:var(--sun-ink);border:0;border-radius:12px;padding:10px 22px;font-weight:700}
+.diagram{width:100%;max-width:420px;justify-self:center;height:auto;direction:ltr}
+.diagram text{font-family:var(--mono);font-size:12px}
+/* boss */
+.launch{display:grid;grid-template-columns:70px 1fr;gap:14px;align-items:stretch}
+.sky{position:relative;border-radius:14px;background:linear-gradient(180deg,#05050F,#1B1440 70%,#243B6B);border:1px solid var(--line);min-height:210px;overflow:hidden}
+.sky .earth{position:absolute;bottom:-40px;left:50%;width:120px;height:70px;transform:translateX(-50%);border-radius:50% 50% 0 0;background:radial-gradient(circle at 50% 100%,#3E9BFF,#1E5AA8)}
+.sky .rocket{position:absolute;left:50%;transform:translateX(-50%);transition:bottom .8s cubic-bezier(.3,1.3,.5,1);font-size:0}
+.sky .orbitline{position:absolute;top:18px;left:6px;right:6px;border-top:2px dashed var(--orbit);opacity:.7}
+.timer{height:8px;border-radius:99px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
+.timer i{display:block;height:100%;background:var(--sun);transition:width 1s linear}
+.timer.low i{background:var(--bad)}
+.hearts{color:var(--bad);letter-spacing:3px}
+.hearts .off{color:var(--line)}
+.summary{text-align:center;justify-items:center;margin-top:18px}
+.big{font-size:2.4rem;letter-spacing:6px;color:var(--line)} .big .on{color:var(--sun)}
+.cert{border:2px solid var(--sun);border-radius:16px;padding:18px;display:grid;gap:4px;justify-items:center;text-align:center;background:linear-gradient(180deg,#2A1A0A,var(--surface))}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.lb{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px}
+.lb-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.lb-count,.lb-note{color:var(--muted);font-size:.85rem;margin:0}
+.lb-note.small{font-size:.75rem}
+.lb-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lb-list li{display:grid;grid-template-columns:2em 1fr auto 3.5em;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;background:var(--bg);font-variant-numeric:tabular-nums}
+.lb-list li:nth-child(-n+3) .rk{color:var(--sun);font-weight:700}
+.lb-list li.me{outline:2px solid var(--sun)}
+.lb-list .rk{text-align:center;color:var(--muted)}
+.lb-list .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-list .sr{color:var(--sun)}
+.lb-list .pt{text-align:end;color:var(--muted);font-size:.9rem}
+.foot{margin-top:26px;color:var(--muted);font-size:.8rem;text-align:center}
+@media (max-width:460px){.boss{grid-template-columns:1fr}.launch{grid-template-columns:54px 1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <span id="brand"><a href="../../" style="color:var(--sun);text-decoration:none;font-weight:700">→ العودة إلى مدار</a> · <b>مدار الفيزياء</b> · الصف الحادي عشر · الوحدة الرابعة: القوى</span>
+    <span class="chips"><span class="chip">النقاط <strong id="pts">0</strong></span><span class="chip">النجوم <strong id="sts">0</strong>/48</span></span>
+  </div>
+  <main id="app"></main>
+  <p class="foot">إعداد الأستاذ بدر السعيدي · مدار الفيزياء .. طريقك للتفوق</p>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const E=s=>`<span class="eq">${s}</span>`;
+const SUPD={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+/* x -> "6.67×10⁻¹¹" */
+function sci(x,sf=3){if(x===0)return'0';let e=Math.floor(Math.log10(Math.abs(x)));let ms=(x/Math.pow(10,e)).toPrecision(sf);
+  if(Math.abs(parseFloat(ms))>=10){e++;ms=(x/Math.pow(10,e)).toPrecision(sf)} if(e===0)return ms; return ms+'×10'+String(e).split('').map(c=>SUPD[c]).join('')}
+const r2=(x,sf=2)=>+x.toPrecision(sf);
+function parseNum(s){s=String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.').replace(/[−–]/g,'-').replace(/[^\d.\-]/g,'');return s===''||s==='.'||s==='-'?NaN:parseFloat(s)}
+
+/* ---------- state ---------- */
+const KEY='madar-g11u4';
+const S={name:'',points:0,stars:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const totalStars=()=>Object.values(S.stars).reduce((a,b)=>a+b,0);
+function hud(){$('#pts').textContent=S.points;$('#sts').textContent=totalStars()}
+const rankOf=n=>n>=36?T.ranks[2]:n>=15?T.ranks[1]:T.ranks[0];
+const starsHTML=(n,cls='stars')=>`<span class="${cls}" aria-label="${n} من 3">${[1,2,3].map(i=>`<span class="${i<=n?'on':''}">★</span>`).join('')}</span>`;
+const LB={game:'g11u4',api:'/api/scores'};
+
+/* الاسم إجباري قبل اللعب: اسمان على الأقل */
+function nameOk(){return (S.name||'').trim().split(/\s+/).filter(w=>w.length>=2).length>=2}
+function needName(){const i=document.getElementById('nm'),m=document.getElementById('nmErr');
+  if(m){m.hidden=false}
+  if(i){i.classList.add('need');i.scrollIntoView({block:'center',behavior:'smooth'});i.focus({preventScroll:true})}}
+function guard(fn){return ()=>{if(!nameOk())return needName();fn()}}
+
+/* ===== لوحة المتصدرين (تعمل على موقع مدار فقط) ===== */
+function playerId(){let id=null;try{id=localStorage.getItem('madar_player_id')}catch(e){}
+  if(!id){id=((window.crypto&&crypto.randomUUID)?crypto.randomUUID():('p'+Date.now()+Math.random().toString(36).slice(2))).replace(/[^A-Za-z0-9-]/g,'');try{localStorage.setItem('madar_player_id',id)}catch(e){}}return id}
+let lbPending=Promise.resolve(), lbDeb=null;
+function lbSubmit(){ if(!S.name||!(S.points>0)) return lbPending;
+  lbPending=fetch(LB.api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game:LB.game,pid:playerId(),name:S.name,stars:totalStars(),points:S.points})}).catch(()=>{});
+  return lbPending }
+function lbNameChanged(){clearTimeout(lbDeb);lbDeb=setTimeout(()=>{lbSubmit().then(lbRender)},1200)}
+async function lbRender(){
+  const box=document.getElementById('lb'); if(!box) return;
+  try{
+    await lbPending;
+    const r=await fetch(`${LB.api}?game=${LB.game}&pid=${encodeURIComponent(playerId())}`,{cache:'no-store'});
+    const d=await r.json(); if(!d.ok) throw 0;
+    const rows=d.rows||[];
+    box.innerHTML=`<div class="lb-head"><h2>لوحة المتصدرين</h2><span class="lb-count">${d.total} لاعب</span></div>
+      ${rows.length?`<ol class="lb-list">${rows.map((x,i)=>`<li class="${x.me?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(x.name)}${x.me?' (أنت)':''}</span><span class="sr">★ ${x.stars}</span><span class="pt">${x.points}</span></li>`).join('')}</ol>`:'<p class="lb-note">لا يوجد لاعبون بعد. كن الأول!</p>'}
+      ${d.mine&&!rows.some(x=>x.me)?`<p class="lb-note">ترتيبك: <b>${d.mine.rank}</b> من ${d.total} · ★ ${d.mine.stars} · ${d.mine.points} نقطة</p>`:''}
+      <p class="lb-note small">الترتيب حسب النجوم ثم النقاط.</p>`;
+    box.hidden=false;
+  }catch(e){ box.hidden=true }
+}
+
+const SRC={a1:'اختبار نهائي 2024/2025 · الدور الأول',a2:'اختبار نهائي 2024/2025 · الدور الثاني',b1:'اختبار نهائي 2023/2024 · الدور الأول',b2:'اختبار نهائي 2023/2024 · الدور الثاني',
+  c1:'اختبار نهائي 2025/2026 · الدور الأول',c2:'اختبار نهائي 2025/2026 · الدور الثاني',d1:'اختبار نهائي 2022/2023 · الدور الأول',d2:'اختبار نهائي 2022/2023 · الدور الثاني',x:'بنمط أسئلة الاختبارات النهائية'};
+const fx=(x,d=2)=>(+x.toFixed(d)).toString();
+const DEG=Math.PI/180, g=9.81;
+const GG=`${E('g = 9.81 m s⁻²')}`;
+/* مخطط قوى أفقي: يمين ويسار */
+function fbdSVG(R,L,lab){const arr=(x1,x2,y,t,c)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-width="3" marker-end="url(#fa)"/><text x="${(x1+x2)/2}" y="${y-8}" text-anchor="middle" fill="${c}">${t}</text>`;
+  let s='',y=70;R.forEach((f,i)=>{s+=arr(190,270,y+(i-(R.length-1)/2)*26,f+' N','var(--ok)')});L.forEach((f,i)=>{s+=arr(130,50,y+(i-(L.length-1)/2)*26,f+' N','var(--bad)')});
+  return `<svg class="diagram" viewBox="0 0 320 140" aria-hidden="true"><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+  <rect x="130" y="40" width="60" height="60" rx="6" fill="var(--surface2)" stroke="var(--ink)"/><text x="160" y="75" text-anchor="middle" fill="var(--ink)">${lab||''}</text>${s}</svg>`}
+
+/* ================= STATION 1: قانون نيوتن الثاني (1-4، 3-4) ================= */
+const S1B={
+ inertia:{kind:'mc',tag:'d2',q:'ما مقياس مدى صعوبة تغيير السرعة المتجهة لجسم ما؟',o:['القصور الذاتي','قوة المقاومة','قوة الاحتكاك','قوة التلامس العمودية'],a:0,sol:'الكتلة مقياس للقصور الذاتي.'},
+ dir:{kind:'mc',tag:'x',q:'ما العلاقة بين اتجاه التسارع واتجاه محصلة القوى المؤثرة على جسم؟',o:['لهما الاتجاه نفسه دائماً','متعاكسان دائماً','متعامدان','لا علاقة بينهما'],a:0,sol:`${E('F = ma')}: علاقة متجهة.`},
+ table:{kind:'mc',tag:'c1',q:'عند ثبات القوة المؤثرة، زادت كتلة الجسم من 2 kg إلى 4 kg ثم 6 kg، فقلّ التسارع. ما التفسير؟',o:['التسارع يتناسب عكسياً مع الكتلة عند ثبات القوة','التسارع يتناسب طردياً مع الكتلة','القوة تقل مع زيادة الكتلة','الاحتكاك يزداد'],a:0,sol:`${E('a = F/m')}`},
+ newton:{kind:'mc',tag:'x',q:'ما وحدة النيوتن بدلالة الوحدات الأساسية؟',o:['kg m s⁻²','kg m s⁻¹','kg m² s⁻²','kg s⁻²'],a:0,ltr:1,sol:`${E('F = ma ⇒ N = kg × m s⁻²')}`}
+};
+const gFma=()=>{const m=pick([1000,2100,1500,50,30]),a=pick([2,3,1.6,0.5,4]);const F=m*a;return pick([
+  {kind:'num',tag:'d1',q:`سُحبت سيارة بقوة أفقية ${E(F+' N')} فاكتسبت تسارعاً ${E(a+' m s⁻²')}. احسب كتلتها.`,ans:m,rel:.01,unit:'kg',sol:`${E(`m = F/a = ${F}/${a} = ${m} kg`)}`},
+  {kind:'num',tag:'d2',q:`تتباطأ سيارة كتلتها ${E(m+' kg')} بمقدار ${E(a+' m s⁻²')}. احسب القوة المحصلة المؤثرة عليها.`,ans:F,rel:.01,unit:'N',sol:`${E(`F = ma = ${m}×${a} = ${F} N`)}`},
+  {kind:'num',tag:'a2',q:`أثّرت قوة ${E(F+' N')} على عربة فأكسبتها تسارعاً ${E(a+' m s⁻²')}. احسب كتلة العربة.`,ans:m,rel:.01,unit:'kg',sol:`${E(`m = ${F}/${a} = ${m} kg`)}`}])};
+const gNet=()=>{for(;;){const R=[pick([120,25,15,30,200])],L=[pick([75,15,18,10,50])];if(Math.random()<.4)R.push(pick([8,10,5]));const m=pick([3,2,5,1,10]);const Fn=R.reduce((a,b)=>a+b,0)-L[0];if(Fn<=0)continue;
+  return{kind:'num',tag:pick(['b1','b2','c2']),svg:fbdSVG(R,L,m+' kg'),q:`يوضح الشكل القوى الأفقية المؤثرة على جسم كتلته ${E(m+' kg')}. احسب تسارعه.`,ans:Fn/m,rel:.02,unit:'m s⁻²',
+  sol:`${E(`F = ${R.join(' + ')} − ${L[0]} = ${Fn} N`)}<br>${E(`a = ${Fn}/${m} = ${fx(Fn/m)} m s⁻²`)}`}}};
+const gShip=()=>{const Fe=pick([600,500,800]),Fr=pick([300,200,400]),m=pick([30000,50000,20000]);const a=(Fe-Fr)*1000/m;return{kind:'num',tag:'d1',q:`سفينة كتلتها ${E(m+' kg')}، قوة محركها ${E(Fe+' kN')} للأمام، ومقاومة الماء ${E(Fr+' kN')}. احسب تسارعها.`,ans:a,rel:.01,unit:'m s⁻²',
+  sol:`${E(`a = (${Fe} − ${Fr})×10³ / ${m} = ${fx(a)} m s⁻²`)}`}};
+const gPlane=()=>{const v=pick([88,80,70]),t=pick([13,10,12]),F=pick([5.48e5,4.0e5,6.0e5]);const a=v/t,m=F/a;return{kind:'sci',tag:'a1',q:`طائرة تقلع بقوة دفع ${E(sci(F,3)+' N')} وتصل من السكون إلى ${E(v+' m s⁻¹')} خلال ${E(t+' s')}. احسب كتلتها.`,ans:m,unit:'kg',
+  sol:`${E(`a = ${v}/${t} = ${fx(a)} m s⁻²`)}<br>${E(`m = F/a = ${sci(m)} kg`)}`}};
+const gCart=()=>{const mc=pick([10,8]),m1=pick([5,4]),add=pick([15,12]),F=pick([15,12,18]);const a1=F/(mc+m1),a2=F/(mc+m1+add);return{kind:'num',tag:'c2',
+  q:`عربة تسوق كتلتها ${E(mc+' kg')} محملة بـ${E(m1+' kg')}، تُدفع بقوة ${E(F+' N')}. أُضيفت ${E(add+' kg')} من البضائع. احسب التسارع الجديد.`,ans:a2,rel:.02,unit:'m s⁻²',
+  sol:`${E(`a₁ = ${F}/${mc+m1} = ${fx(a1)}`)}<br>${E(`a₂ = ${F}/${mc+m1+add} = ${fx(a2)} m s⁻²`)} (الكتلة زادت ⇒ التسارع قل)`}};
+
+/* ================= STATION 2: أنواع القوى ومخططاتها (2-4، 3-4، 5-4) ================= */
+const S2B={
+ normal:{kind:'mc',tag:'b2',q:'ما اتجاه قوة التلامس العمودية على جسم ينزلق على سطح مائل؟',o:['عمودية على سطح الميل وبعيداً عنه','رأسية لأعلى دائماً','موازية لسطح الميل','رأسية لأسفل'],a:0,sol:'تكون دائماً عمودية على سطح التلامس.'},
+ sink:{kind:'mc',tag:'b1',q:'كرة تهبط داخل حوض ماء. القوة A لأعلى والقوة B لأسفل. أي الخيارات صحيح؟',o:['A: الطفو، B: الوزن، والكرة ستغرق','A: الوزن، B: الطفو، والكرة ستطفو','A: الطفو، B: الوزن، والكرة ستطفو','A: الوزن، B: الطفو، والكرة ستغرق'],a:0,sol:'الكرة تهبط ⇒ الوزن أكبر من الطفو.'},
+ boat:{kind:'mc',tag:'a2',q:'ما القوة التي تمنع القارب الساكن في البحر من الغرق؟',o:['قوة الطفو','قوة الاحتكاك','قوة الشد','قوة التلامس العمودية من القاع'],a:0,sol:'دفع الماء للأعلى.'},
+ mud:{kind:'mc',tag:'a2',q:'ما القوة التي تجعل حركة سيارة في طريق طيني صعبة؟',o:['قوة الاحتكاك','قوة الطفو','الوزن فقط','قوة الشد'],a:0,sol:'الاحتكاك يقاوم الحركة.'},
+ ramp:{kind:'mc',tag:'d1',q:'صندوق ينزلق إلى أسفل سطح مائل خشن. ما القوى المؤثرة عليه؟',o:['الوزن لأسفل، والتلامس العمودية عمودية على السطح، والاحتكاك إلى أعلى السطح','الوزن والاحتكاك إلى أسفل السطح فقط','الوزن والطفو','التلامس العمودية رأسياً لأعلى فقط'],a:0,sol:'الاحتكاك يعاكس اتجاه الحركة.'},
+ bubble:{kind:'mc',tag:'b2',q:'فقاعة صابون ترتفع داخل سائل. ما القوى الثلاث المؤثرة عليها؟',o:['الوزن لأسفل، والطفو لأعلى، ومقاومة السائل لأسفل','الوزن لأعلى والطفو لأسفل','الطفو لأعلى فقط','الوزن والاحتكاك لأعلى'],a:0,sol:'المقاومة تعاكس اتجاه الحركة (لأعلى) فتكون لأسفل.'},
+ plane:{kind:'mc',tag:'a1',q:'ما القوى الرأسية المؤثرة على طائرة ساكنة على المدرج (بإهمال مقاومة الهواء)؟',o:['الوزن لأسفل، وقوة التلامس العمودية لأعلى','قوة الدفع والوزن','الطفو والوزن','لا توجد قوى'],a:0,sol:'متساويتان مقداراً ومتعاكستان اتجاهاً.'}
+};
+const gNormal=()=>{const F=pick([20,30,12]),a=pick([8,6,4]);const m=F/a,N=m*g;return{kind:'num',tag:'d2',q:`سُحب صندوق أفقياً بقوة ${E(F+' N')} على سطح أملس فاكتسب تسارعاً ${E(a+' m s⁻²')}. احسب قوة التلامس العمودية عليه.`,given:GG,ans:N,rel:.02,unit:'N',
+  sol:`${E(`m = ${F}/${a} = ${fx(m)} kg`)}<br>${E(`N = mg = ${fx(N,1)} N`)}`}};
+const gSpring=()=>{const m=pick([90,70,60]),Fn=pick([200,100,150]);const W=m*g,N=W-Fn;return{kind:'num',tag:'c1',q:`شخص كتلته ${E(m+' kg')} يقف على زنبرك مضغوط، والقوة المحصلة عليه ${E(Fn+' N')} لأسفل. احسب قوة التلامس العمودية.`,given:GG,ans:N,rel:.02,unit:'N',
+  sol:`${E(`W = ${fx(W,1)} N`)}<br>${E(`W − N = ${Fn}`)} ⇒ ${E(`N = ${fx(N,1)} N`)}`}};
+const gFric=()=>{const R=[pick([5,8,10])],L=[pick([3,2,4])];const f=R[0]-L[0];return{kind:'num',tag:'d2',svg:fbdSVG(R,L,'2 kg'),q:'صندوق كتلته 2 kg يتحرك بسرعة ثابتة على سطح خشن تحت تأثير القوتين في الشكل. احسب قوة الاحتكاك.',ans:f,rel:.01,unit:'N',
+  sol:`سرعة ثابتة ⇒ المحصلة صفر: ${E(`f = ${R[0]} − ${L[0]} = ${f} N`)} عكس الحركة`}};
+const gTable=()=>{const N=pick([2,5,9.81,4]);return{kind:'num',tag:'d1',q:`صندوق متزن فوق طاولة، وقوة التلامس العمودية عليه ${E(N+' N')}. احسب كتلته.`,given:GG,ans:N/g,rel:.02,unit:'kg',sol:`${E(`mg = N`)} ⇒ ${E(`m = ${N}/9.81 = ${fx(N/g,3)} kg`)}`}};
+
+/* ================= STATION 3: الموائع والاحتكاك (4-4، 6-4) ================= */
+const S3B={
+ term:{kind:'mc',tag:'b1',q:'ما وصف تسارع المظلي وسرعته المتجهة عند وصوله للسرعة الحدية؟',o:['التسارع صفر، والسرعة ثابتة','التسارع ثابت، والسرعة ثابتة','التسارع ثابت، والسرعة صفر','التسارع صفر، والسرعة صفر'],a:0,sol:'مقاومة الهواء = الوزن ⇒ المحصلة صفر.'},
+ early:{kind:'mc',tag:'a1',q:'مظلي في بداية سقوطه، وزنه أكبر من مقاومة الهواء. ما حالته؟',o:['يهبط بسرعة متزايدة','يهبط بسرعة ثابتة','يتباطأ','ساكن'],a:0,sol:'المحصلة لأسفل ⇒ يتسارع حتى تتساوى القوتان.'},
+ area:{kind:'mc',tag:'c2',q:'طالب يختبر فرضية: كلما كبرت مساحة المظلة كان السقوط أبطأ. أي تعديل يجعل المظلة تسقط أسرع؟',o:['تقليل مساحة المظلة أو زيادة الكتلة المعلقة','زيادة مساحة المظلة','تقليل الكتلة المعلقة','استخدام خيوط أطول'],a:0,sol:'مساحة أقل ⇒ مقاومة هواء أقل.'},
+ drag:{kind:'mc',tag:'x',q:'كيف تتغير مقاومة الهواء لجسم يسقط كلما زادت سرعته؟',o:['تزداد','تقل','تبقى ثابتة','تصبح صفراً'],a:0,sol:'المقاومة تزداد بزيادة السرعة حتى تساوي الوزن.'}
+};
+const gTermF=()=>{const m=pick([65,80,70]);return{kind:'num',tag:'b2',q:`مظلي كتلته ${E(m+' kg')} وصل إلى سرعته الحدية. احسب قوة مقاومة الهواء المؤثرة عليه.`,given:GG,ans:m*g,rel:.02,unit:'N',sol:`السرعة الحدية ⇒ ${E(`F = W = ${m}×9.81 = ${fx(m*g,0)} N`)}`}};
+const gDragV=()=>{const v=pick([40,30,20]),k=0.2;return{kind:'num',tag:'c1',q:`مقاومة الهواء على مظلي تعطى بالعلاقة ${E('F = 0.2v²')}. إذا كانت سرعته الحدية ${E(v+' m s⁻¹')}، فما أقصى قوة مقاومة؟`,ans:k*v*v,rel:.01,unit:'N',sol:`${E(`F = 0.2 × ${v}² = ${k*v*v} N`)}`}};
+const gBall=()=>{const m=pick([0.5,0.4]),F=pick([2,1.5,1]);const a=(m*g-F)/m;return{kind:'num',tag:'d1',q:`أُسقطت كرة كتلتها ${E(m+' kg')} في سائل، وقوة مقاومة السائل لها ${E(F+' N')}. احسب مقدار تسارعها.`,given:GG,ans:a,rel:.02,unit:'m s⁻²',
+  sol:`${E(`ma = mg − F`)} ⇒ ${E(`a = (${fx(m*g,2)} − ${F})/${m} = ${fx(a,2)} m s⁻²`)}`}};
+const gBikeAir=()=>{const m=pick([100,80]),F=pick([200,240]),R=pick([50,40]);return{kind:'num',tag:'a2',q:`دراجة كتلتها ${E(m+' kg')} تؤثر عليها قوة دفع ${E(F+' N')}، ومقاومة الهواء ${E(R+' N')}. احسب تسارعها.`,ans:(F-R)/m,rel:.01,unit:'m s⁻²',sol:`${E(`a = (${F} − ${R})/${m} = ${fx((F-R)/m)} m s⁻²`)}`}};
+const gIncl=()=>{const th=pick([15,30,60]),m=pick([65,10,5]),R=pick([0,0,100,20]);const a=(m*g*Math.sin(th*DEG)-R)/m;if(a<=0)return gIncl();return{kind:'num',tag:R?'d1':'a1',
+  q:`ينزلق جسم كتلته ${E(m+' kg')} على منحدر ${R?'':'أملس '}يميل ${E(th+'°')} عن الأفقي${R?`، وتؤثر عليه قوة مقاومة ${E(R+' N')}`:''}. احسب تسارعه.`,given:GG,ans:a,rel:.02,unit:'m s⁻²',
+  sol:`${E(`ma = mg sinθ${R?' − '+R:''}`)}<br>${E(`a = ${fx(a,2)} m s⁻²`)}`}};
+
+/* ================= STATION 4: قوانين نيوتن والوحدات (6-4، 7-4) ================= */
+const S4B={
+ bus:{kind:'mc',tag:'b1',q:'انطلقت حافلة متوقفة فجأة للأمام. ماذا يحدث للطلاب داخلها، وما القانون المفسّر؟',o:['يندفعون للخلف؛ قانون نيوتن الأول (القصور الذاتي)','يندفعون للأمام؛ قانون نيوتن الثالث','لا يتحركون؛ قانون نيوتن الثاني','يندفعون للخلف؛ قانون نيوتن الثالث'],a:0,sol:'تميل الأجسام للبقاء في حالتها الحركية.'},
+ brake:{kind:'mc',tag:'a2',q:'أيٌّ من الحالات الآتية تمثّل خاصية القصور الذاتي؟',o:['اندفاع الراكب إلى الأمام عند الضغط على المكابح','سقوط كرة سقوطاً حراً','هبوط المظلي بتسارع','تباطؤ سيارة عند الإشارة'],a:0,sol:'الجسم يميل للاستمرار في حركته.'},
+ heavy:{kind:'mc',tag:'a1',q:'ما القانون الذي يفسّر صعوبة البدء بتحريك جسم ساكن كتلته كبيرة؟',o:['قانون نيوتن الأول','قانون نيوتن الثالث','قانون الجذب العام','قانون هوك'],a:0,sol:'القصور الذاتي.'},
+ bal:{kind:'mc',tag:'c1',q:'القوى المؤثرة على الجسم متزنة. أي قانون من قوانين نيوتن ينطبق؟',o:['الأول','الثاني','الثالث','لا ينطبق أي قانون'],a:0,sol:'ويُقبل: القصور الذاتي.'},
+ two:{kind:'mc',tag:'c2',q:'قوتان متساويتان ومتعاكستان تؤثران على جسمين مختلفين. أي قانون؟',o:['الثالث','الأول','الثاني','قانون حفظ الكتلة'],a:0,sol:'زوج فعل ورد فعل.'},
+ unbal:{kind:'mc',tag:'c2',q:'القوى المؤثرة على الجسم غير متزنة. أي قانون؟',o:['الثاني','الأول','الثالث','لا شيء'],a:0,sol:`${E('F = ma')}`},
+ homog:{kind:'mc',tag:'c1',q:'أي معادلة متجانسة بالوحدات الأساسية الدولية؟',o:['F = mΔv/Δt','F = Δv/Δt','F = mΔv','F = m/Δt'],a:0,ltr:1,sol:`${E('kg × m s⁻¹ / s = kg m s⁻² = N')}`},
+ v2:{kind:'mc',tag:'c2',q:`ما الوحدات الأساسية للكمية ${E('v² = u² + 2as')}؟`,o:['m² s⁻²','m s⁻¹','m s⁻²','m² s⁻¹'],a:0,ltr:1,sol:'وحدة السرعة مربعة.'},
+ pe:{kind:'mc',tag:'d1',q:`ما وحدة طاقة الوضع ${E('PE = mgh')} بالوحدات الأساسية؟`,o:['kg m² s⁻²','kg m s⁻²','kg m² s⁻¹','kg s⁻²'],a:0,ltr:1,sol:`${E('kg × m s⁻² × m')}`},
+ t:{kind:'mc',tag:'a1',q:`لإثبات تجانس ${E('t = s/v')}: وحدة الطرف الأيمن =`,o:['m ÷ m s⁻¹ = s','m × m s⁻¹ = m² s⁻¹','m s⁻²','kg m'],a:0,ltr:1,sol:'الطرفان بوحدة الثانية.'},
+ third:{kind:'mc',tag:'x',q:'كتاب موضوع على طاولة. ما رد فعل وزن الكتاب (جذب الأرض له)؟',o:['جذب الكتاب للأرض','قوة التلامس العمودية من الطاولة','وزن الطاولة','الاحتكاك'],a:0,sol:'زوج نيوتن الثالث من النوع نفسه ويؤثر على جسمين مختلفين.'}
+};
+
+/* ================= STATION 5: جمع القوى وتحليلها (8-4، 9-4) ================= */
+const gPerpF=()=>{const [a,b]=pick([[15,20],[12,10],[3,6],[80,120],[0.341,0.578]]);const R=Math.hypot(a,b);return{kind:'num',tag:pick(['d2','b2','a2']),q:`قوتان متعامدتان مقداراهما ${E(a+' N')} و${E(b+' N')} تؤثران على جسم. احسب مقدار المحصلة.`,ans:R,rel:.02,unit:'N',
+  sol:`${E(`F = √(${a}² + ${b}²) = ${fx(R,2)} N`)}`}};
+const gAngle=()=>{const [a,b]=pick([[12,10],[20,15],[80,120]]);const th=Math.atan2(b,a)/DEG;return{kind:'num',tag:'a1',q:`لجعل حلقة متزنة، يجب أن تكون قوة الشد في حبل ثالث مكافئة لقوتين متعامدتين ${E(a+' N')} (أفقية) و${E(b+' N')} (رأسية). احسب زاوية هذه القوة مع الأفقي.`,ans:th,rel:.02,unit:'°',
+  sol:`${E(`tanθ = ${b}/${a}`)} ⇒ ${E(`θ = ${fx(th,1)}°`)}`}};
+const gComp=()=>{const F=pick([80,50,100]),th=pick([30,40,60]);const fxv=F*Math.cos(th*DEG),fy=F*Math.sin(th*DEG);return pick([
+  {kind:'num',tag:'c1',q:`شخص يجر عربة بقوة ${E(F+' N')} بزاوية ${E(th+'°')} مع الأفقي. احسب المركبة الأفقية.`,ans:fxv,rel:.02,unit:'N',sol:`${E(`Fₓ = ${F} cos${th}° = ${fx(fxv,2)} N`)}`},
+  {kind:'num',tag:'c1',q:`شخص يجر عربة بقوة ${E(F+' N')} بزاوية ${E(th+'°')} مع الأفقي. احسب المركبة الرأسية.`,ans:fy,rel:.02,unit:'N',sol:`${E(`F_y = ${F} sin${th}° = ${fx(fy,2)} N`)}`}])};
+const gMissC=()=>{const [F,a]=pick([[10,6],[13,5],[25,7],[50,30]]);return{kind:'num',tag:'a1',q:`قوة مقدارها ${E(F+' N')} مركبتها الأفقية ${E(a+' N')}. احسب مركبتها الرأسية.`,ans:Math.sqrt(F*F-a*a),rel:.01,unit:'N',sol:`${E(`F_y = √(${F}² − ${a}²) = ${fx(Math.sqrt(F*F-a*a),1)} N`)}`}};
+const gTwoRopes=()=>{const m=pick([50,40,30]),th=pick([40,30,50]);const T=m*g/(2*Math.cos(th*DEG));return{kind:'num',tag:'a2',q:`جسم كتلته ${E(m+' kg')} معلّق بحبلين متماثلين، كل منهما يصنع زاوية ${E(th+'°')} مع الرأسي. احسب الشد في أحد الحبلين.`,given:GG,ans:T,rel:.02,unit:'N',
+  sol:`${E(`2T cos${th}° = mg`)} ⇒ ${E(`T = ${fx(m*g,1)} / (2 cos${th}°) = ${fx(T,1)} N`)}`}};
+const gSym=()=>{const F=pick([40,60,30]),th=pick([35,30,45]);const R=2*F*Math.cos(th*DEG);return{kind:'num',tag:'b2',q:`صندوق تسحبه قوتان مقدار كل منهما ${E(F+' N')}، إحداهما بزاوية ${E(th+'°')} أعلى الأفقي والأخرى ${E(th+'°')} أسفله. احسب مقدار المحصلة.`,ans:R,rel:.02,unit:'N',
+  sol:`المركبتان الرأسيتان تلغيان بعضهما: ${E(`F = 2 × ${F} cos${th}° = ${fx(R,2)} N`)} أفقياً`}};
+const gHang=()=>{const T1=pick([36,40,30]),th=30;const T2=T1/Math.cos(th*DEG),W=T2*Math.sin(th*DEG);return{kind:'num',tag:'d2',q:`أسطوانة معلقة بحبلين متزنة: الأول أفقي شدّه ${E(T1+' N')}، والثاني يصنع ${E('30°')} مع الأفقي. احسب وزن الأسطوانة.`,ans:W,rel:.02,unit:'N',
+  sol:`${E(`T₂ cos30° = ${T1}`)} ⇒ ${E(`T₂ = ${fx(T2,1)} N`)}<br>${E(`W = T₂ sin30° = ${fx(W,1)} N`)}`}};
+const gEq=()=>{const E1=pick([30,25]),W1=pick([17,12]),W2=pick([5,8]);const r=E1-W1-W2;if(r===0)return gEq();return{kind:'mc',tag:'d2',
+  q:`تؤثر على جسم القوى: ${E(E1+' N')} شرقاً، ${E(W1+' N')} و${E(W2+' N')} غرباً، و${E('10 N')} شمالاً و${E('10 N')} جنوباً. ما القوة اللازم إضافتها ليتزن؟`,
+  o:[`${Math.abs(r)} N ${r>0?'غرباً':'شرقاً'}`,`${Math.abs(r)} N ${r>0?'شرقاً':'غرباً'}`,`${E1+W1+W2} N غرباً`,'لا حاجة لأي قوة'],a:0,sol:`المحصلة ${E(`${E1} − ${W1+W2} = ${r} N`)}، فنضيف قوة مساوية ومعاكسة.`}};
+const S5B={
+ tri:{kind:'mc',tag:'x',q:'ثلاث قوى مستوية تؤثر على جسم متزن. كيف يبدو مثلث المتجهات لها؟',o:['مثلث مغلق (رأس الأخير عند ذيل الأول)','مثلث مفتوح','خط مستقيم دائماً','لا يمكن رسمه'],a:0,sol:'المحصلة صفر ⇒ المثلث مغلق.'},
+ man:{kind:'mc',tag:'c1',q:'شخص وزنه w معلق بحبلين، كل حبل يصنع 30° مع الأفقي. ما الشد T في كل حبل؟',o:['T = w','T = w/2','T = 2w','T = w/√3'],a:0,ltr:1,sol:`${E('w = 2T sin30° = T')}`},
+ incline:{kind:'mc',tag:'c2',q:'سيارة ألعاب على منحدر أملس. أي زاوية ميل تعطي أكبر مركبة للوزن موازية للمنحدر؟',o:['40°','30°','20°','10°'],a:0,ltr:1,sol:`${E('mg sinθ')} تزداد بزيادة θ.`}
+};
+
+/* ================= STATIONS ================= */
+const LV=['مبتدئ','متمكّن','خبير'];
+const STATIONS=[
+ {k:'s1',title:'محرّك نيوتن',sub:'قانون نيوتن الثاني والكتلة والقصور الذاتي',lessons:'الدرسان 1-4 و3-4',pc:'#FF7A59',
+  levels:[()=>shuffle([S1B.inertia,S1B.dir,S1B.table,S1B.newton,gFma()]),
+          ()=>[gFma(),gNet(),gFma(),gNet(),gShip()],
+          ()=>[gPlane(),gCart(),gNet(),gShip(),gPlane()]]},
+ {k:'s2',title:'خريطة القوى',sub:'أنواع القوى ومخططات الجسم الحر',lessons:'الدرسان 2-4 و5-4',pc:'#C58BFF',
+  levels:[()=>shuffle([S2B.normal,S2B.boat,S2B.mud,S2B.plane,S2B.sink]),
+          ()=>[S2B.ramp,gTable(),S2B.bubble,gFric(),gTable()],
+          ()=>[gNormal(),gSpring(),gFric(),gNormal(),gSpring()]]},
+ {k:'s3',title:'نفق الموائع',sub:'مقاومة الموائع والسرعة الحدية والاحتكاك',lessons:'الدرس 4-4',pc:'#4FA3FF',
+  levels:[()=>shuffle([S3B.term,S3B.early,S3B.area,S3B.drag,gTermF()]),
+          ()=>[gTermF(),gBikeAir(),gDragV(),gIncl(),gBikeAir()],
+          ()=>[gBall(),gIncl(),gDragV(),gIncl(),gBall()]]},
+ {k:'s4',title:'قاعة القوانين',sub:'قانونا نيوتن الأول والثالث وتجانس الوحدات',lessons:'الدرسان 6-4 و7-4',pc:'#5EDB9C',
+  levels:[()=>shuffle([S4B.bus,S4B.heavy,S4B.bal,S4B.two,S4B.unbal]),
+          ()=>shuffle([S4B.brake,S4B.third,S4B.homog,S4B.v2,S4B.bal]),
+          ()=>shuffle([S4B.pe,S4B.t,S4B.homog,S4B.v2,S4B.brake])]},
+ {k:'s5',title:'ميزان المتجهات',sub:'جمع القوى ومثلث المتجهات وتحليل القوى',lessons:'الدرسان 8-4 و9-4',pc:'#FFD166',
+  levels:[()=>[S5B.tri,gPerpF(),gMissC(),S5B.incline,gComp()],
+          ()=>[gPerpF(),gComp(),gEq(),S5B.man,gAngle()],
+          ()=>[gTwoRopes(),gSym(),gHang(),gAngle(),gTwoRopes()]]}
+];
+const bossSet=()=>shuffle([gFma(),gNet(),gShip(),gPlane(),gCart(),gNormal(),gSpring(),gTermF(),gBall(),gIncl(),gBikeAir(),gPerpF(),gComp(),gTwoRopes(),gSym(),gHang()]).slice(0,10);
+
+/* ================= THEME ================= */
+const T={h1:'حلبة <span>القوى</span>',
+  lead:'أنت مدرّب في حلبة القوى. حلّل القوى، وطبّق قوانين نيوتن، واجمع المتجهات في المحطات الخمس، ثم اسحب الحبل نحو الفوز في «شدّ الحبل الكبير». أرقام المسائل تتجدد في كل مرة تلعب.',
+  who:'اسم المدرّب',errMsg:'اكتب اسمك (الاسم الأول واسم العائلة على الأقل) لتبدأ المهمة.',hub:'غرفة المدرّب',
+  boss:'شدّ الحبل الكبير',bossSub:'10 مسائل مختلطة · 90 ثانية لكل مسألة · كل إجابة صحيحة تسحب الحبل نحو خط الفوز · 3 محاولات خاطئة فقط',meter:'السحب',
+  win:'فزت في شدّ الحبل!',lose:'خسرت الجولة',again:'جولة جديدة',fail:'خسرت الجولة',
+  cert:'شهادة بطل القوى',unit:'أتم الوحدة الرابعة: القوى',
+  ranks:['متدرّب قوى','محلّل قوى','بطل نيوتن']};
+const ART=`<svg class="orbit-art" viewBox="0 0 170 170" aria-hidden="true"><rect x="62" y="62" width="46" height="46" rx="6" fill="var(--surface2)" stroke="var(--ink)" stroke-width="2"/>
+  <path d="M108 85 H160" stroke="var(--ok)" stroke-width="5"/><path d="M150 76 L162 85 L150 94" fill="var(--ok)"/><path d="M62 85 H14" stroke="var(--bad)" stroke-width="5"/><path d="M22 76 L10 85 L22 94" fill="var(--bad)"/>
+  <path d="M85 62 V14" stroke="var(--orbit)" stroke-width="5"/><path d="M76 22 L85 10 L94 22" fill="var(--orbit)"/><path d="M85 108 V156" stroke="var(--sun)" stroke-width="5"/><path d="M76 148 L85 160 L94 148" fill="var(--sun)"/></svg>`;
+const BOSS_ICON=`<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M4 24 H44" stroke="var(--sun)" stroke-width="4"/><circle cx="10" cy="24" r="5" fill="var(--bad)"/><circle cx="38" cy="24" r="5" fill="var(--ok)"/><path d="M24 14 V34" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 3"/></svg>`;
+function bossVis(p){return `<div class="winl"></div><div class="rope"></div><div class="knot" id="rk" style="bottom:calc(10% + ${p*70}%)"></div>`}
+function bossUpd(p){const k=$('#rk');if(k)k.style.bottom=`calc(10% + ${p*70}%)`}
+const BOSS_CSS=`.sky .winl{position:absolute;top:14%;left:8px;right:8px;border-top:3px dashed var(--ok)}
+.sky .rope{position:absolute;top:4px;bottom:4px;left:50%;width:6px;margin-left:-3px;background:repeating-linear-gradient(0deg,#C9A06A 0 6px,#9C7648 6px 12px);border-radius:3px}
+.sky .knot{position:absolute;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--bad);box-shadow:0 0 10px var(--bad);transition:bottom .8s cubic-bezier(.3,1.3,.5,1)}`;
+
+document.head.insertAdjacentHTML('beforeend','<style>'+BOSS_CSS+'</style>');
+
+/* ================= HOME ================= */
+function home(){
+  hud();
+  app.innerHTML=`
+  <section class="hero">
+    <div>
+      <h1>${T.h1}</h1>
+      <p class="lead">${T.lead}</p>
+      <div class="id-row"><label for="nm">${T.who}</label><input id="nm" maxlength="30" placeholder="اسمك الثلاثي" value="${esc(S.name)}"><span class="rank">${rankOf(totalStars())}</span><p class="nm-err" id="nmErr" hidden>${T.errMsg}</p></div>
+    </div>
+    ${ART}
+  </section>
+  <div class="stations">
+   ${STATIONS.map((st,i)=>`<section class="st" aria-label="${st.title}">
+      <div class="st-head"><div class="planet ${st.ring?'ring':''}" style="--pc:${st.pc}"></div><div><h3>${st.title}</h3><p>${st.lessons} · ${st.sub}</p></div></div>
+      <div class="levels">${LV.map((l,j)=>`<button class="lv" data-s="${i}" data-l="${j}"><span class="n">المستوى ${j+1}</span><span class="dsc">${l} · ${(j+1)*10} نقاط</span>${starsHTML(S.stars[st.k+j]||0)}</button>`).join('')}</div>
+   </section>`).join('')}
+   <button class="boss" id="boss">
+     ${BOSS_ICON}
+     <span><h3>${T.boss}</h3><p>${T.bossSub}</p></span>
+     ${starsHTML(S.stars.boss||0)}
+   </button>
+  </div>
+  <section id="lb" class="lb" hidden></section>`;
+  $('#nm').addEventListener('input',e=>{S.name=e.target.value.trim();save();if(nameOk()){e.target.classList.remove('need');$('#nmErr').hidden=true}lbNameChanged()});
+  app.querySelectorAll('.lv').forEach(b=>b.onclick=guard(()=>play(+b.dataset.s,+b.dataset.l)));
+  $('#boss').onclick=guard(()=>play(-1,2));
+  lbRender();
+}
+
+/* ================= RUNNER ================= */
+let timerId=null;
+function rocketSVG(){return `<svg width="34" height="52" viewBox="0 0 34 52" aria-hidden="true"><path d="M17 2c7 7 9 18 6 30H11C8 20 10 9 17 2z" fill="#EEF0FF"/><circle cx="17" cy="17" r="4" fill="#6FD3FF"/><path d="M11 30l-7 9h8zM23 30l7 9h-8z" fill="#FF7A59"/><path d="M13 34h8l-4 14z" fill="#FFB547"/></svg>`}
+function play(si,li){
+  const boss=si<0, st=boss?null:STATIONS[si];
+  const items=boss?bossSet():st.levels[li]();
+  const pts=boss?30:(li+1)*10;
+  const R={i:0,correct:0,hearts:3};
+  const title=boss?T.boss:`${st.title} · المستوى ${li+1}`;
+  function render(){
+    clearInterval(timerId);
+    const Q=items[R.i];
+    const alt=Math.round(R.correct/items.length*100);
+    app.innerHTML=`<div class="bar"><button class="back" id="bk">→ ${T.hub}</button><h2>${title}</h2><span class="chip">${R.i+1} / ${items.length}</span></div>
+      <div class="progress"><i style="width:${R.i/items.length*100}%"></i></div>
+      ${boss?`<div class="bar" style="margin-top:-4px"><span class="hearts" aria-label="المحاولات المتبقية">${[1,2,3].map(i=>`<span class="${i<=R.hearts?'':'off'}">♥</span>`).join('')}</span><span class="chip">${T.meter} <strong>${alt}%</strong></span><span class="chip" id="tl">90</span></div><div class="timer" id="tm"><i style="width:100%"></i></div>
+        <div class="launch" style="margin-top:12px"><div class="sky">${bossVis(R.correct/items.length)}</div><div class="card" id="card"></div></div>`
+      :`<div class="card" id="card"></div>`}`;
+    $('#bk').onclick=()=>{clearInterval(timerId);home()};
+    const card=$('#card');
+    let finished=false;
+    const done=(ok)=>{
+      if(finished)return;finished=true;clearInterval(timerId);
+      if(ok){R.correct++;S.points+=pts;save();hud();bossUpd(R.correct/items.length)} else if(boss){R.hearts--}
+      const fb=document.createElement('div');fb.className='feedback'+(ok?'':' no');
+      fb.innerHTML=`<b>${ok?`إجابة صحيحة! +${pts}`:'ليست الإجابة الصحيحة'}</b><div>${Q.sol||''}</div>`;
+      card.appendChild(fb);
+      const nx=document.createElement('button');nx.className='next';
+      const over=boss&&R.hearts<=0, last=R.i+1>=items.length;
+      nx.textContent=over?T.fail:last?'إنهاء':'التالي ←';
+      nx.onclick=()=>{ if(over) return lose(); R.i++; if(R.i>=items.length) return finish(); render(); };
+      card.appendChild(nx);nx.focus({preventScroll:true});
+    };
+    renderQ(card,Q,done);
+    if(boss){let t=90;timerId=setInterval(()=>{t--;const tl=$('#tl'),tm=$('#tm');if(!tl){clearInterval(timerId);return}
+      tl.textContent=t;tm.querySelector('i').style.width=(t/90*100)+'%';tm.classList.toggle('low',t<=20);
+      if(t<=0){card.querySelectorAll('button,input').forEach(x=>x.disabled=true);done(false)}},1000)}
+  }
+  function finish(){
+    const pct=R.correct/items.length;
+    const stars=boss?(R.hearts>=3?3:R.hearts===2?2:1):(pct>=.9?3:pct>=.6?2:1);
+    const key=boss?'boss':st.k+li;
+    S.stars[key]=Math.max(S.stars[key]||0,stars);save();hud();lbSubmit();
+    app.innerHTML=`<div class="card summary">
+      <h2>${boss?T.win:'أنهيت المهمة'}</h2>${starsHTML(stars,'big')}
+      <p style="margin:0;color:var(--muted)">أجبت ${R.correct} من ${items.length} إجابة صحيحة.</p>
+      ${boss?`<div class="cert"><span style="color:var(--muted);font-size:.85rem">${T.cert}</span><h2>${esc(S.name||'')}</h2><span>${T.unit} · ${S.points} نقطة · الرتبة: ${rankOf(totalStars())}</span><span style="color:var(--muted);font-size:.85rem">الأستاذ بدر السعيدي · مدار الفيزياء</span></div>`:''}
+      <div class="btns"><button class="next" id="h">${T.hub}</button><button class="back" id="ag">${boss?T.again:'أعد المستوى بأرقام جديدة'}</button>
+      ${!boss&&li<2?`<button class="back" id="nl">المستوى ${li+2} ←</button>`:''}</div></div>`;
+    $('#h').onclick=home;$('#ag').onclick=()=>play(si,li);
+    const nl=$('#nl');if(nl)nl.onclick=()=>play(si,li+1);
+  }
+  function lose(){
+    app.innerHTML=`<div class="card summary"><h2>${T.lose}</h2><p style="margin:0;color:var(--muted)">راجع خطوات الحل وحاول مرة أخرى، ستتغير الأرقام.</p>
+    <div class="btns"><button class="next" id="ag">${T.again}</button><button class="back" id="h">${T.hub}</button></div></div>`;
+    $('#h').onclick=home;$('#ag').onclick=()=>play(si,li);
+  }
+  render();
+}
+
+/* ================= RENDERERS ================= */
+function renderQ(card,Q,done){
+  card.innerHTML=`<div class="meta"><span class="tag ${Q.tag&&Q.tag!=='x'?'ex':''}">${SRC[Q.tag]||SRC.x}</span></div><p class="q">${Q.q}</p>`+(Q.svg||'')+(Q.given?`<p class="given">معطيات: ${Q.given}</p>`:'');
+  if(Q.kind==='mc'){
+    const order=shuffle(Q.o.map((_,i)=>i));
+    card.insertAdjacentHTML('beforeend',`<div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${Q.ltr?E(Q.o[i]):Q.o[i]}</button>`).join('')}</div>`);
+    card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const p=+b.dataset.i;card.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===Q.a)x.classList.add('right')});if(p!==Q.a)b.classList.add('wrong');done(p===Q.a)});
+  }
+  else if(Q.kind==='sci'){
+    card.insertAdjacentHTML('beforeend',`<div class="ans"><span class="sci"><input class="man" id="man" inputmode="decimal" autocomplete="off" aria-label="الرقم"><span class="x">×</span><span class="ten">10</span><input class="exp" id="exp" inputmode="numeric" autocomplete="off" aria-label="الأُس"><span class="unit">${Q.unit}</span></span><button class="check" id="ck">تحقّق</button></div>
+      <p class="hint2">اكتب الناتج بالصيغة العلمية: الرقم في الخانة الزرقاء والأُس في الخانة الصغيرة. للأُس السالب اكتب إشارة −. استخدم الإشارة السالبة في الرقم إن كان الناتج سالباً.</p>`);
+    const m=$('#man'),e=$('#exp'),ck=$('#ck');
+    const go=()=>{const a=parseNum(m.value);let b=parseNum(e.value);if(isNaN(a)){m.focus();return}if(isNaN(b))b=0;
+      const v=a*Math.pow(10,b),ok=Math.abs(v-Q.ans)<=Math.abs(Q.ans)*(Q.rel||.03);
+      [m,e].forEach(x=>{x.classList.add(ok?'ok':'no');x.disabled=true});ck.disabled=true;
+      if(!ok)Q.sol=`الإجابة الصحيحة: ${E(sci(Q.ans,2)+' '+Q.unit)}<br>`+Q.sol;done(ok)};
+    ck.onclick=go;[m,e].forEach(x=>x.addEventListener('keydown',ev=>{if(ev.key==='Enter')go()}));m.focus({preventScroll:true});
+  }
+  else if(Q.kind==='num'){
+    card.insertAdjacentHTML('beforeend',`<div class="ans num"><input id="in" inputmode="decimal" dir="ltr" autocomplete="off" aria-label="الإجابة"><span class="unit">${Q.unit}</span><button class="check" id="ck">تحقّق</button></div>`);
+    const inp=$('#in'),ck=$('#ck');
+    const go=()=>{const v=parseNum(inp.value);if(isNaN(v)){inp.focus();return}
+      const ok=Math.abs(v-Q.ans)<=Math.abs(Q.ans)*(Q.rel||.02);inp.classList.add(ok?'ok':'no');inp.disabled=ck.disabled=true;
+      if(!ok)Q.sol=`الإجابة الصحيحة: ${E(Q.ans.toPrecision(3)+' '+Q.unit)}<br>`+Q.sol;done(ok)};
+    ck.onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});inp.focus({preventScroll:true});
+  }
+}
+
+home();
+})();
+</script>
+
+
+<!--mp-rights-v1-->
+<style>.mp-rights{clear:both;direction:rtl;text-align:center;font:600 12.5px/1.9 Tahoma,Arial,sans-serif;color:#5d6778;padding:14px 16px 22px;margin:18px auto 0;border-top:1px solid rgba(120,130,150,.35);max-width:900px}.mp-rights b{color:#1f2d4d;font-weight:800}.mp-rights .mp-ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}.mp-wm{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22260%22%3E%3Ctext%20x%3D%22210%22%20y%3D%22130%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(-24%20210%20130)%22%20font-family%3D%22Tahoma%2CArial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%237a8599%22%20fill-opacity%3D%220.16%22%3E%D8%A3.%20%D8%A8%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B3%D8%B9%D9%8A%D8%AF%D9%8A%20%C2%B7%20mr.baderalsaidi%3C%2Ftext%3E%3C%2Fsvg%3E") repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}@media print{.mp-rights{color:#000;border-top:1px solid #000}}</style><div class="mp-wm" aria-hidden="true"></div><div class="mp-rights" role="contentinfo">© 2026 <b>أ. بدر السعيدي</b> — جميع الحقوق محفوظة · <span class="mp-ltr">93669399</span> · <span class="mp-ltr">mr.baderalsaidi</span><br>يُمنع نسخ هذا المحتوى أو تعديله أو إعادة نشره أو بيعه بأي شكل دون إذن كتابي من المعلّم.</div>
+</html>

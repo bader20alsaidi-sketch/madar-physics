@@ -1,0 +1,353 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta name="author" content="أ. بدر السعيدي"><meta name="copyright" content="© 2026 أ. بدر السعيدي — جميع الحقوق محفوظة"><meta name="author" content="أ. بدر السعيدي"><meta name="copyright" content="© 2026 أ. بدر السعيدي — جميع الحقوق محفوظة"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مختبر الشغل والقدرة — الصف العاشر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#edf1f4;--surface:#fbfcfd;--raised:#ffffff;--ink:#14223a;--muted:#56677c;--line:#d2dbe4;--grid:#e1e8ef;--chip:#e9eef3;
+  --accent:#b9581a;--on-accent:#fff;--ok:#1b7a43;--ok-bg:#e1f2e7;--bad:#b8372d;--bad-bg:#f8e3e1;--warn-bg:#fff1dc;
+  --f-display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;--f-body:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e151f;--surface:#141e2b;--raised:#1a2636;--ink:#e4ebf3;--muted:#93a3b7;--line:#283a50;--grid:#1a2738;--chip:#1f2d3f;--accent:#f08b3f;--on-accent:#1b0e04;--ok:#52c784;--ok-bg:#16301f;--bad:#f06c61;--bad-bg:#3a1a18;--warn-bg:#3a2a12}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e151f;--surface:#141e2b;--raised:#1a2636;--ink:#e4ebf3;--muted:#93a3b7;--line:#283a50;--grid:#1a2738;--chip:#1f2d3f;--accent:#f08b3f;--on-accent:#1b0e04;--ok:#52c784;--ok-bg:#16301f;--bad:#f06c61;--bad-bg:#3a1a18;--warn-bg:#3a2a12}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65}
+.app{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:16px}
+h1{font-family:var(--f-display);font-weight:700;font-size:1.75rem;line-height:1.2;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+.credit{font-size:.8rem;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tabs button{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);padding:8px 16px;border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.ctrl{display:flex;flex-direction:column;gap:16px}
+.gt{font-size:.78rem;font-weight:700;color:var(--muted);margin:0 0 6px}
+.seg{display:flex;flex-wrap:wrap;background:var(--chip);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;font:inherit;font-weight:600;border:0;background:transparent;color:var(--muted);padding:7px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--raised);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.14)}
+.field{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:4px 10px;align-items:center;margin-bottom:10px}
+.field label{grid-column:1/-1;font-weight:600;font-size:.92rem}
+.field input[type=range]{width:100%;accent-color:var(--accent);direction:ltr}
+.field output{font:700 13px var(--f-mono);direction:ltr;text-align:center;background:var(--chip);border-radius:7px;padding:4px 2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.small{padding:5px 10px;font-size:.85rem}
+.chk{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}
+.chk input{accent-color:var(--accent);width:18px;height:18px}
+select{font:inherit;padding:7px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);width:100%}
+.stage{display:flex;flex-direction:column;gap:14px;min-width:0}
+.board{background-color:var(--surface);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.board svg{display:block;width:100%;height:auto;color:var(--ink)}
+svg text{font-family:var(--f-body)}
+.num{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.chip{background:var(--chip);border-radius:10px;padding:9px 12px}
+.chip .k{font-size:.78rem;color:var(--muted)}
+.chip .v{font:700 1.1rem var(--f-mono);direction:ltr;text-align:right}
+.say{margin:12px 0 0;padding:12px 14px;border-radius:10px;background:var(--warn-bg);font-weight:600}
+.say.ok{background:var(--ok-bg);color:var(--ok)}
+.rule{margin:12px 0 0;padding:10px 14px;border-radius:10px;border:1.5px dashed var(--accent);font-size:.92rem}
+.rule b{color:var(--accent)}
+.steps{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.steps li{background:var(--chip);border-radius:9px;padding:8px 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.card{border-radius:10px;padding:10px 12px;font-size:.92rem}
+.card.good{background:var(--ok-bg)} .card.bad{background:var(--bad-bg)}
+.card b{display:block;margin-bottom:2px}
+details.talk{padding:0}
+details.talk summary{cursor:pointer;font-weight:700;padding:12px 16px}
+details.talk ul{margin:0;padding:0 34px 14px 16px}
+details.talk li{margin:5px 0}
+.q-text{font-size:1.05rem;font-weight:600;margin:0 0 12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.opt{font:inherit;font-weight:600;text-align:center;border:1.5px solid var(--line);background:var(--raised);color:var(--ink);padding:10px;border-radius:10px;cursor:pointer}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt:disabled{cursor:default}
+.why{margin:12px 0 0;padding:10px 14px;border-radius:10px;background:var(--chip)}
+@media (max-width:860px){.layout{display:flex;flex-direction:column;gap:14px}.stage{display:contents}.board{order:1}.ctrl{order:2}#info{order:3}#talkBox{order:4}h1{font-size:1.45rem}#info,#talkBox,.board,.ctrl{min-width:0;max-width:100%}}
+.btns{flex-wrap:wrap}.btn[aria-pressed=true]{outline:3px solid var(--accent,#e07b1a)}
+</style></head><body>
+<div class="app">
+  <header>
+    <div><h1>مختبر الشغل والقدرة</h1><p class="sub">الوحدة السادسة: الشغل والقدرة — الشغل المبذول، حسابه، طاقة وضع الجاذبية، القدرة والواط</p></div>
+    <div class="credit">إعداد: أ. بدر السعيدي | 93669399 | mr.baderalsaidi</div>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="أقسام المحاكي"></nav>
+  <div class="layout">
+    <aside class="panel ctrl" id="ctrl" aria-label="التحكم"></aside>
+    <section class="stage">
+      <div class="board"><svg id="svg" viewBox="0 0 700 360" role="img" aria-label="مشهد المحاكاة"></svg></div>
+      <div class="panel" id="info"></div>
+      <details class="panel talk" id="talkBox"><summary>نقاط الشرح للمعلم (اضغط للفتح)</summary><ul id="talk"></ul></details>
+    </section>
+  </div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const svg=$('svg'),ctrl=$('ctrl'),info=$('info'),talk=$('talk');
+const reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const GREEN='#2e9e5b',RED='#d9483b',ORANGE='#e07b1a',BLUE='#3b7ddd',GRAY='#8a97a8';
+const f1=x=>String(+x.toFixed(1)),f0=x=>String(Math.round(x));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const num=s=>`<span class="num">${s}</span>`;
+function arr(x1,y1,x2,y2,col,w=5){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<3)return'';const ux=dx/L,uy=dy/L,hl=Math.min(16,L*.55),bx=x2-ux*hl,by=y2-uy*hl;
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${x2},${y2} ${bx-uy*hl*.55},${by+ux*hl*.55} ${bx+uy*hl*.55},${by-ux*hl*.55}" fill="${col}"/>`}
+const LTR=t=>String(t).replace(/([0-9A-Za-zΔ½²³⁻₀-₉][0-9A-Za-zΔ½ .,+-−×÷=/%²³⁻¹₀-₉()|]*[0-9A-Za-z%²³¹₀-₉)]|[0-9A-Za-zΔ½²³])/g,'⁦$1⁩');
+const tx=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${(o.s||15)*1.28}" font-weight="${o.w||600}" fill="${o.f||'currentColor'}" text-anchor="${o.a==='start'?'end':o.a==='end'?'start':'middle'}">${LTR(t)}</text>`; // the page is RTL: SVG start/end are mirrored, so swap them (a:'start' = text extends to the right of x)
+const carSvg=(x,y,sc=1,col='#4e86d6')=>`<g transform="translate(${x} ${y}) scale(${-sc} ${sc})"><path d="M-62 0 L-62 -22 Q-60 -30 -48 -31 L-30 -31 L-18 -50 Q-14 -54 -6 -54 L28 -54 Q36 -54 40 -48 L52 -31 L60 -29 Q66 -26 66 -18 L66 0 Z" fill="${col}" stroke="#1a1a1a" stroke-width="2.4"/><path d="M-14 -31 L-4 -48 L24 -48 L36 -31 Z" fill="#e8f4fb" stroke="#1a1a1a" stroke-width="1.8"/><circle cx="-34" cy="2" r="14" fill="#333"/><circle cx="-34" cy="2" r="6" fill="#bbb"/><circle cx="38" cy="2" r="14" fill="#333"/><circle cx="38" cy="2" r="6" fill="#bbb"/></g>`;
+const groundMarks=(off,y,col)=>{let s='';for(let x=-((off%80)+80)%80-80;x<780;x+=80)s+=`<line x1="${x}" y1="${y}" x2="${x+38}" y2="${y}" stroke="${col}" stroke-width="4"/>`;return s};
+
+/* ---------- UI helpers ---------- */
+function slider(id,label,min,max,step,val,unit){return `<div class="field"><label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><output id="${id}_o">${val} ${unit}</output></div>`}
+function bindSlider(id,unit,fn){const el=$(id),o=$(id+'_o');const upd=()=>{o.textContent=el.value+' '+unit;fn(parseFloat(el.value))};el.addEventListener('input',upd);return {set(v){el.value=v;o.textContent=el.value+' '+unit}}}
+function seg(id,items,cur){return `<div class="seg" id="${id}" role="group">${items.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===cur}">${t}</button>`).join('')}</div>`}
+function bindSeg(id,fn){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.k)})}
+
+/* ---------- engine: one active tab at a time ---------- */
+let tick=null,raf=0,lastT=0,curTab='work';
+function loop(t){const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;if(tick)tick(dt);raf=requestAnimationFrame(loop)}
+function startLoop(){cancelAnimationFrame(raf);lastT=performance.now();raf=requestAnimationFrame(loop)}
+function setTalk(list){talk.innerHTML=list.map(t=>`<li>${t}</li>`).join('')}
+
+const TABS=[['work','الشغل المبذول'],['lift','الرفع والمنحدر'],['zero','قوى لا تبذل شغلًا'],['power','القدرة'],['watt','الواط والأجهزة'],['quiz','اختبر نفسك']];
+$('tabs').innerHTML=TABS.map(([k,t])=>`<button data-k="${k}" aria-pressed="${k===curTab}">${t}</button>`).join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;openTab(b.dataset.k)});
+function openTab(k){curTab=k;tick=null;$('tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));({work:tabWork,lift:tabLift,zero:tabZero,power:tabPower,watt:tabWatt,quiz:tabQuiz})[k]();startLoop()}
+
+const QB=[{"q":"تبذل القوة شغلًا على جسم عندما يتحرك الجسم:","opts":["في اتجاه القوة","عموديًا على اتجاه القوة","دون أن يتحرك","بعكس أي قوة تؤثر عليه"],"ans":0,"why":"لكي تبذل القوة شغلًا يجب أن يتحرك الجسم مسافة في اتجاه هذه القوة."},{"q":"وحدة قياس الشغل في النظام الدولي للوحدات هي:","opts":["W","N","J","kg"],"ans":2,"why":"يقاس الشغل بوحدة الجول (J)، وهي وحدة الطاقة نفسها."},{"q":"ما الوحدة المكافئة لوحدة قياس القدرة؟","opts":["J s","J/s","J/s²","J s²"],"ans":1,"why":"القدرة = الشغل ÷ الزمن، فوحدتها J/s، والواط الواحد يساوي جولًا واحدًا في الثانية."},{"q":"محطة توليد قدرتها (50 MW). ما قدرتها بالواط؟","opts":["50 000 W","500 000 W","5 000 000 W","50 000 000 W"],"ans":3,"why":"الميجا تعني مليونًا: 1 MW = 1 000 000 W، إذن 50 MW = 50 000 000 W."},{"q":"قدرة سخان ماء (2.5 kW). ما قدرته بالواط؟","opts":["25 W","250 W","2500 W","2 500 000 W"],"ans":2,"why":"الكيلو يعني ألفًا: 1 kW = 1000 W، إذن 2.5 kW = 2500 W."},{"q":"في أي الحالات الآتية لا تبذل القوة شغلًا على الجسم؟","opts":["دفع عربة فتتحرك للأمام","سقوط تفاحة من شجرة","حمل حقيبة والوقوف بها ثابتًا","رفع صندوق إلى رف"],"ans":2,"why":"الحقيبة لا تتحرك، فالمسافة صفر والشغل W = F × 0 = 0 رغم وجود القوة."},{"q":"يبذل محرك شغلًا مقداره (8000 J) في (4 s). ما قدرته؟","opts":["32 000 W","8004 W","7996 W","2000 W"],"ans":3,"why":"P = W / t = 8000 / 4 = 2000 W."},{"q":"إذا ضوعفت القوة المؤثرة على جسم وضوعفت المسافة التي يتحركها في اتجاهها، فإن الشغل المبذول:","opts":["يتضاعف مرتين","يصبح أربعة أمثاله","يبقى ثابتًا","يقل إلى النصف"],"ans":1,"why":"W = F × d، فإذا ضُربت F في 2 وضُربت d في 2 يُضرب الشغل في 4."},{"q":"جهاز ينقل طاقة (E) خلال زمن (t) فتكون قدرته (P). إذا نقل جهاز آخر طاقة (2E) خلال زمن (t/2) فإن قدرته تساوي:","opts":["P","2P","4P","P/4"],"ans":2,"why":"P = E ÷ t، فمضاعفة الطاقة تضاعف القدرة، وتنصيف الزمن يضاعفها مرة أخرى: 2 × 2 = 4P."},{"q":"يرفع عامل صندوقًا إلى ارتفاع (h) خلال زمن (t)، ويرفع عامل آخر الصندوق نفسه إلى الارتفاع نفسه خلال زمن (3t). أي العبارات الآتية صحيحة؟","opts":["شغل العامل الأول أكبر","شغل العامل الأول أقل","قدرة العامل الأول ثلاثة أمثال قدرة الثاني","قدرة العامل الأول ثلث قدرة الثاني"],"ans":2,"why":"الشغل متساوٍ (الصندوق نفسه والارتفاع نفسه)، والأول أنجزه في ثلث الزمن فقدرته ثلاثة أمثال قدرة الثاني."}];
+const f2=x=>String(+(+x).toFixed(2)).replace('-','−'),f1b=x=>String(+(+x).toFixed(1)).replace('-','−'),f0b=x=>String(Math.round(x)).replace('-','−');
+const grp=x=>{const s=String(Math.round(x));return Math.abs(x)<10000?s:s.replace(/\B(?=(\d{3})+(?!\d))/g,' ')};
+const chip=(k,v)=>`<div class="chip"><div class="k">${k}</div><div class="v">${fixN(v)}</div></div>`;
+const WOOD='#d9a75f',WOOD2='#8b5e2b',SKIN='#f1c9a5',SHIRT='#f2c230';
+const fixN=t=>String(t).replace(/([0-9A-Za-zΔ][0-9A-Za-zΔ .×÷=+−\/]*[0-9A-Za-z]|[0-9A-Za-z])/g,'<span class="num">$1</span>');
+const rule=t=>`<p class="rule"><b>اربط بالدرس:</b> ${fixN(t)}</p>`;
+const say=(t,ok)=>`<p class="say${ok?' ok':''}">${fixN(t)}</p>`;
+const crate=(x,y,w=70,h=58)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${WOOD}" stroke="${WOOD2}" stroke-width="2.4"/><line x1="${x+4}" y1="${y+h/2}" x2="${x+w-4}" y2="${y+h/2}" stroke="${WOOD2}" stroke-width="1.6"/><line x1="${x+w/2}" y1="${y+3}" x2="${x+w/2}" y2="${y+h-3}" stroke="${WOOD2}" stroke-width="1.6"/>`;
+const floor=(y)=>`<rect x="0" y="${y}" width="700" height="14" fill="#cfd6dc"/><line x1="0" y1="${y}" x2="700" y2="${y}" stroke="${GRAY}" stroke-width="3"/>`;
+const person=(x,y,s=1,shirt=SHIRT,hands)=>{const sh=y-118*s,hip=y-62*s;let g=`<line x1="${x}" y1="${hip}" x2="${x-14*s}" y2="${y}" stroke="${BLUE}" stroke-width="${7*s}" stroke-linecap="round"/><line x1="${x}" y1="${hip}" x2="${x+14*s}" y2="${y}" stroke="${BLUE}" stroke-width="${7*s}" stroke-linecap="round"/><rect x="${x-15*s}" y="${sh-4*s}" width="${30*s}" height="${hip-sh+6*s}" rx="${8*s}" fill="${shirt}" stroke="#1a1a1a" stroke-width="1.5"/>`;
+  (hands||[[x-26*s,sh+40*s],[x+26*s,sh+40*s]]).forEach(([hx,hy])=>g+=`<line x1="${x}" y1="${sh+6*s}" x2="${hx}" y2="${hy}" stroke="${SKIN}" stroke-width="${6*s}" stroke-linecap="round"/>`);
+  return g+`<circle cx="${x}" cy="${y-150*s}" r="${17*s}" fill="${SKIN}" stroke="#1a1a1a" stroke-width="1.5"/>`};
+const meter=(x,y,w,h,frac,col,label,val)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" stroke="${GRAY}" stroke-width="1.6"/><rect x="${x}" y="${y}" width="${Math.max(0,Math.min(1,frac))*w}" height="${h}" rx="6" fill="${col}" opacity=".85"/>`+tx(x-8,y+h-3,label,{s:12,a:'end'})+tx(x+w+8,y+h-3,val,{s:12,a:'start'});
+const playBtn=(id,t)=>`<button class="btn primary" id="${id}" aria-pressed="false">${t}</button>`;
+const presetBtns=list=>`<div class="btns">${list.map(([id,t])=>`<button class="btn" id="${id}">${t}</button>`).join('')}</div>`;
+
+/* =====================================================================
+   1) الشغل المبذول: قوة تحرك صندوقًا مسافة باتجاهها
+   ===================================================================== */
+function tabWork(){
+  const W={F:50,d:8,x:0,go:false},X0=60,SC=52;
+  ctrl.innerHTML=slider('F','القوة F',1,100,1,W.F,'N')+slider('d','المسافة باتجاه القوة d',1,10,1,W.d,'m')+`<div class="btns">${playBtn('go','حرّك الصندوق')}<button class="btn" id="rst">إعادة</button></div>`+presetBtns([['p1','1 N لمسافة 1 m'],['p2','مثال: 50 N و 8 m'],['p3','ضاعف القوة']])+'<p class="gt">الشغل يتراكم أثناء الحركة: W = F × المسافة المقطوعة.</p>';
+  setTalk(['حرّك الصندوق وأوقفه في منتصف الطريق: الشغل حتى الآن = القوة × المسافة المقطوعة فقط.','اضغط «1 N لمسافة 1 m» واسأل: ما معنى 1 J؟','قارن: ضاعف القوة مع المسافة نفسها فيتضاعف الشغل.','اربط بالطاقة: الشغل المبذول يساوي الطاقة المنقولة إلى الصندوق.','اطلب إعادة ترتيب القانون: d = W ÷ F و F = W ÷ d.']);
+  const sF=bindSlider('F','N',v=>{W.F=v;W.x=Math.min(W.x,W.d);render()}),sd=bindSlider('d','m',v=>{W.d=v;W.x=Math.min(W.x,v);render()});
+  const g=$('go'),stop=()=>{W.go=false;g.setAttribute('aria-pressed','false');g.textContent='حرّك الصندوق'};
+  g.onclick=()=>{if(W.x>=W.d)W.x=0;W.go=!W.go;g.setAttribute('aria-pressed',W.go);g.textContent=W.go?'أوقف':'حرّك الصندوق'};
+  $('rst').onclick=()=>{W.x=0;stop();render()};
+  const set=(F,d)=>{W.F=F;W.d=d;W.x=0;sF.set(F);sd.set(d);stop();render()};
+  $('p1').onclick=()=>set(1,1);$('p2').onclick=()=>set(50,8);$('p3').onclick=()=>set(Math.min(100,W.F*2),W.d);
+  tick=dt=>{if(W.go){W.x+=(reduceMotion?W.d:1.6*dt);if(W.x>=W.d){W.x=W.d;stop()}}render()};
+  function render(){
+    const bx=X0+W.x*SC,Wn=W.F*W.x,Wt=W.F*W.d,done=W.x>=W.d-1e-9;
+    let s=floor(250)+crate(bx,192)+`<rect x="${X0+W.d*SC}" y="192" width="70" height="58" rx="4" fill="none" stroke="${WOOD2}" stroke-width="2" stroke-dasharray="7 6"/>`;
+    const L=24+W.F*1.1;s+=arr(bx+72,221,bx+72+L,221,GREEN,6)+tx(bx+72+L/2,205,'F = '+W.F+' N',{s:13,f:GREEN});
+    s+=`<line x1="${X0}" y1="285" x2="${X0+W.d*SC}" y2="285" stroke="${GRAY}" stroke-width="2" stroke-dasharray="5 5"/>`+arr(X0,285,Math.max(X0+4,bx),285,BLUE,3)+tx((X0+bx)/2+18,305,f1b(W.x)+' m',{s:13,f:BLUE});
+    for(let k=0;k<=W.d;k++)s+=`<line x1="${X0+k*SC}" y1="278" x2="${X0+k*SC}" y2="292" stroke="${GRAY}" stroke-width="1.4"/>`;
+    s+=meter(170,40,380,20,Wn/1000,ORANGE,'الشغل المبذول',grp(Wn)+' J');
+    s+=tx(360,100,'W = F × d',{s:20,f:RED});
+    svg.innerHTML=s;
+    info.innerHTML=`<div class="chips">${chip('القوة F',W.F+' N')}${chip('المسافة المطلوبة d',W.d+' m')}${chip('المسافة المقطوعة',f1b(W.x)+' m')}${chip('الشغل حتى الآن',grp(Wn)+' J')}</div>`+
+      (done?say(`انتهت الحركة: W = F × d = ${W.F} × ${W.d} = ${grp(Wt)} J، وانتقلت إلى الصندوق طاقة ${grp(Wt)} J.`,true):W.x>0?say(`القوة تبذل شغلًا أثناء الحركة: W = ${W.F} × ${f1b(W.x)} = ${grp(Wn)} J حتى الآن.`):say(`اضغط «حرّك الصندوق»: سيُبذل شغل ${grp(Wt)} J عند قطع ${W.d} m.`))+
+      rule('الشغل المبذول: الطاقة المنقولة عندما تحرك قوة جسمًا مسافة باتجاهها. W = F × d = ΔE، ووحدته الجول: 1 J = 1 N m.');
+  }
+  render();
+}
+
+/* =====================================================================
+   2) الرفع والمنحدر: الشغل وطاقة وضع الجاذبية
+   ===================================================================== */
+function tabLift(){
+  const W={mode:'up',wt:500,h:6,F:300,L:6,u:0,go:false};
+  ctrl.innerHTML=seg('md',[['up','رفع رأسي'],['ramp','منحدر']],W.mode)+'<div id="sl"></div>'+`<div class="btns">${playBtn('go','ابدأ الرفع')}<button class="btn" id="rst">إعادة</button></div>`+presetBtns([['p1','مثال الرافعة 5000 N و 20 m'],['p2','مثال المنحدر 200 N و 400 N'],['p3','سؤال الاحتكاك 300 N و 6.0 m']]);
+  setTalk(['في الرفع الرأسي: القوة تساوي الوزن، والمسافة هي الارتفاع، فالشغل = الوزن × Δh وهو طاقة وضع الجاذبية المكتسبة.','انتقل إلى المنحدر: قوة الدفع تُضرب في طول المنحدر، والوزن يُضرب في الارتفاع الرأسي فقط.','اضغط «سؤال الاحتكاك»: الشغل الكلي 1800 J، منه 1200 J ضد الجاذبية و600 J ضد الاحتكاك.','اسأل: لماذا لا نضرب الوزن في طول المنحدر؟ لأن الوزن قوة رأسية.']);
+  const sliders=()=>{ $('sl').innerHTML=(W.mode==='up'?slider('wt','الوزن mg',100,6000,100,W.wt,'N')+slider('h','الارتفاع Δh',1,20,1,W.h,'m'):slider('F','قوة الدفع على طول المنحدر',50,500,10,W.F,'N')+slider('wt','وزن الصندوق',100,800,50,W.wt,'N')+slider('L','طول المنحدر',1,8,0.5,W.L,'m')+slider('h','الارتفاع الرأسي h',0.25,4,0.25,W.h,'m'));
+    bindSlider('wt','N',v=>{W.wt=v;W.u=0;render()});bindSlider('h','m',v=>{W.h=v;W.u=0;render()});
+    if(W.mode==='ramp'){bindSlider('F','N',v=>{W.F=v;W.u=0;render()});bindSlider('L','m',v=>{W.L=v;W.u=0;render()})} };
+  const g=$('go'),stop=()=>{W.go=false;g.setAttribute('aria-pressed','false');g.textContent='ابدأ الرفع'};
+  bindSeg('md',k=>{W.mode=k;if(k==='ramp'){W.h=Math.min(W.h,4);W.wt=Math.min(W.wt,800)}W.u=0;stop();sliders();render()});
+  g.onclick=()=>{if(W.u>=1)W.u=0;W.go=!W.go;g.setAttribute('aria-pressed',W.go);g.textContent=W.go?'أوقف':'ابدأ الرفع'};
+  $('rst').onclick=()=>{W.u=0;stop();render()};
+  const pre=(mode,o)=>{Object.assign(W,o);W.mode=mode;W.u=0;stop();$('md').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===mode));sliders();render()};
+  $('p1').onclick=()=>pre('up',{wt:5000,h:20});$('p2').onclick=()=>pre('ramp',{F:200,wt:400,L:2.5,h:0.75});$('p3').onclick=()=>pre('ramp',{F:300,wt:400,L:6,h:3});
+  tick=dt=>{if(W.go){W.u+=reduceMotion?1:0.35*dt;if(W.u>=1){W.u=1;stop()}}render()};
+  function render(){
+    let s=floor(300),chips='',txt='',ok=false;
+    if(W.mode==='up'){
+      const sc=220/20,y=300-58-W.u*W.h*sc,Wg=W.wt*W.h;
+      s+=`<rect x="170" y="40" width="22" height="260" fill="none" stroke="${ORANGE}" stroke-width="4"/><rect x="150" y="30" width="330" height="14" fill="${ORANGE}"/><line x1="420" y1="44" x2="420" y2="${y}" stroke="#1a1a1a" stroke-width="3"/>`;
+      s+=crate(385,y)+`<rect x="385" y="242" width="70" height="58" rx="4" fill="none" stroke="${WOOD2}" stroke-width="2" stroke-dasharray="7 6"/>`;
+      s+=arr(420,y+56,420,y+8,GREEN,6)+tx(470,y+30,'F = '+grp(W.wt)+' N',{s:13,f:GREEN,a:'start'});
+      s+=`<line x1="330" y1="300" x2="330" y2="${300-W.h*sc}" stroke="${BLUE}" stroke-width="2.4"/>`+tx(318,300-W.h*sc/2,'Δh = '+W.h+' m',{s:13,f:BLUE,a:'end'});
+      s+=meter(200,330,300,16,W.u*Wg/120000,BLUE,'طاقة وضع الجاذبية',grp(W.u*Wg)+' J');
+      chips=chip('القوة = الوزن',grp(W.wt)+' N')+chip('الارتفاع Δh',W.h+' m')+chip('الشغل المبذول',grp(Wg)+' J')+chip('طاقة الوضع المكتسبة',grp(W.u*Wg)+' J');
+      txt=W.u>=1?`W = mg × Δh = ${grp(W.wt)} × ${W.h} = ${grp(Wg)} J، وهي طاقة وضع الجاذبية التي اكتسبها الصندوق.`:'القوة اللازمة لرفع الصندوق تساوي وزنه، والمسافة باتجاهها هي الارتفاع Δh.';ok=W.u>=1;
+    }else{
+      const x0=70,y0=300,x1=600,y1=300-Math.min(220,W.h/4*220),ang=Math.atan2(y0-y1,x1-x0),ca=Math.cos(ang),sa=Math.sin(ang);
+      const Wt=W.F*W.L,Wg=W.wt*W.h,Wf=Wt-Wg,can=Wf>=0;
+      s+=`<polygon points="${x0},${y0} ${x1},${y0} ${x1},${y1}" fill="#e4e8ec" stroke="#1a1a1a" stroke-width="2.4"/>`;
+      const p=0.12+0.62*W.u,bx=x0+p*(x1-x0),by=y0-p*(y0-y1),deg=-ang*180/Math.PI;
+      s+=`<g transform="rotate(${deg} ${bx} ${by})">${crate(bx,by-50,62,50)}</g>`;
+      const cx=bx+31*ca+25*sa,cy=by-31*sa-25*ca;
+      s+=arr(cx+40*ca,cy-40*sa,cx+40*ca+(50+W.F*0.25)*ca,cy-40*sa-(50+W.F*0.25)*sa,GREEN,6)+tx(cx+90*ca,cy-90*sa-22,W.F+' N',{s:13,f:GREEN});
+      s+=arr(cx,cy,cx,cy+60+W.wt*0.06,RED,5)+tx(cx+10,cy+70+W.wt*0.06,W.wt+' N',{s:13,f:RED,a:'start'});
+      s+=tx((x0+x1)/2-20,(y0+y1)/2-30,'L = '+W.L+' m',{s:13,f:BLUE});
+      s+=`<line x1="${x1+24}" y1="${y0}" x2="${x1+24}" y2="${y1}" stroke="${BLUE}" stroke-width="2.4"/>`+tx(x1+30,(y0+y1)/2,'h = '+W.h+' m',{s:13,f:BLUE,a:'start'});
+      const u=W.u,tot=Math.max(Wt,1);
+      s+=`<rect x="150" y="330" width="400" height="16" rx="6" fill="none" stroke="${GRAY}"/>`;
+      if(can)s+=`<rect x="150" y="330" width="${400*u*Wg/tot}" height="16" fill="${BLUE}" opacity=".85"/><rect x="${150+400*u*Wg/tot}" y="330" width="${400*u*Wf/tot}" height="16" fill="${RED}" opacity=".75"/>`;
+      s+=tx(142,344,'الشغل الكلي',{s:12,a:'end'})+tx(558,344,grp(u*Wt)+' J',{s:12,a:'start'});
+      chips=chip('الشغل الكلي F × L',grp(Wt)+' J')+chip('ضد الجاذبية: الوزن × h',grp(Wg)+' J')+chip('ضد الاحتكاك',can?grp(Wf)+' J':'—');
+      txt=!can?'قوة الدفع لا تكفي: الشغل الكلي أصغر من الشغل اللازم ضد الجاذبية. زد القوة أو قلّل الارتفاع.':`الشغل الكلي = ${W.F} × ${W.L} = ${grp(Wt)} J، منه ${grp(Wg)} J ضد الجاذبية (الأزرق) و ${grp(Wf)} J ضد الاحتكاك (الأحمر).`;ok=can&&W.u>=1;
+    }
+    svg.innerHTML=s;
+    info.innerHTML=`<div class="chips">${chips}</div>`+say(txt,ok)+rule(W.mode==='up'?'الشغل لرفع جسم = الوزن × التغيّر في الارتفاع: W = mg × Δh، ويكتسب الجسم طاقة وضع جاذبية بالمقدار نفسه.':'قوة الدفع مع طول المنحدر، والوزن مع الارتفاع الرأسي. الشغل الكلي = الشغل ضد الجاذبية + الشغل ضد الاحتكاك.');
+  }
+  sliders();render();
+}
+
+/* =====================================================================
+   3) قوى لا تبذل شغلًا
+   ===================================================================== */
+function tabZero(){
+  const W={c:'push',t:0,x:0};
+  const C={push:['دفع عربة','100 N','4 m','400 J'],carry:['حمل صندوق والسير أفقيًا','80 N إلى أعلى','0 m','0 J'],hold:['رفع ثقل والثبات به','600 N','0 m','0 J'],wall:['دفع جدار','300 N','0 m','0 J'],chair:['الجلوس على كرسي','الوزن وقوة التلامس','0 m','0 J']};
+  ctrl.innerHTML=seg('cs',[['push','دفع عربة'],['carry','حمل أفقي'],['hold','ثبات الثقل'],['wall','دفع جدار'],['chair','الجلوس']],W.c)+'<p class="gt">في كل حالة: هل يتحرك الجسم باتجاه القوة؟</p>';
+  setTalk(['ابدأ بدفع العربة: تتحرك باتجاه القوة فيُبذل شغل.','حمل الصندوق والسير أفقيًا: القوة رأسية والحركة أفقية فالشغل صفر رغم التعب.','الثبات بالثقل ودفع الجدار: المسافة صفر فالشغل صفر مهما طال الزمن.','الجلوس على الكرسي: الوزن وقوة التلامس لا تحرّكانك فلا تبذل أي منهما شغلًا.','القاعدة: الحركة يجب أن تكون باتجاه القوة لكي تبذل شغلًا.']);
+  bindSeg('cs',k=>{W.c=k;W.t=0;W.x=0;render()});
+  tick=dt=>{W.t+=dt;if(W.c==='push'||W.c==='carry'){W.x=(W.x+(reduceMotion?0:60*dt))%360}render()};
+  function render(){
+    let s=floor(290),c=W.c;
+    if(c==='push'){const x=120+W.x;s+=`<rect x="${x}" y="200" width="120" height="70" rx="8" fill="#dde7ef" stroke="#1a1a1a" stroke-width="2.4"/><circle cx="${x+22}" cy="280" r="10" fill="#1a1a1a"/><circle cx="${x+98}" cy="280" r="10" fill="#1a1a1a"/>`+person(x-30,290,0.8,SHIRT,[[x,236],[x,246]])+arr(x+124,235,x+190,235,GREEN,6)+tx(x+160,220,'F',{s:14,f:GREEN})+arr(300,80,420,80,BLUE,3)+tx(360,66,'اتجاه الحركة',{s:12,f:BLUE})}
+    if(c==='carry'){const x=150+W.x;s+=crate(x-33,120,66,50)+person(x,290,0.85,SHIRT,[[x-30,170],[x+30,170]])+arr(x-48,170,x-48,100,GREEN,6)+tx(x-62,130,'F',{s:14,f:GREEN,a:'end'})+arr(300,60,420,60,BLUE,3)+tx(360,46,'اتجاه الحركة',{s:12,f:BLUE})}
+    if(c==='hold'){s+=`<line x1="250" y1="110" x2="450" y2="110" stroke="#1a1a1a" stroke-width="7"/><rect x="236" y="88" width="22" height="44" fill="#555"/><rect x="442" y="88" width="22" height="44" fill="#555"/>`+person(350,290,0.9,SHIRT,[[310,110],[390,110]])+arr(480,150,480,90,GREEN,6)+tx(495,124,'F',{s:14,f:GREEN,a:'start'})}
+    if(c==='wall'){s+=`<rect x="430" y="60" width="60" height="230" fill="#b9a58a" stroke="#1a1a1a" stroke-width="2"/>`+person(360,290,0.9,SHIRT,[[428,170],[428,182]])+arr(370,140,426,140,GREEN,6)+tx(398,126,'F',{s:14,f:GREEN})}
+    if(c==='chair'){s+=`<line x1="300" y1="160" x2="300" y2="290" stroke="${WOOD2}" stroke-width="7"/><line x1="300" y1="215" x2="400" y2="215" stroke="${WOOD2}" stroke-width="8"/><line x1="400" y1="215" x2="400" y2="290" stroke="${WOOD2}" stroke-width="7"/><rect x="320" y="150" width="64" height="62" rx="8" fill="${SHIRT}" stroke="#1a1a1a"/><circle cx="352" cy="128" r="19" fill="${SKIN}" stroke="#1a1a1a"/>`+arr(450,170,450,280,RED,5)+tx(462,240,'mg',{s:13,f:RED,a:'start'})+arr(250,280,250,170,GREEN,5)+tx(250,158,'قوة التلامس',{s:12,f:GREEN})}
+    s+=tx(560,40,'الزمن: '+f0b(W.t)+' s',{s:13,f:GRAY});
+    svg.innerHTML=s;const d=C[c],pos=c==='push';
+    info.innerHTML=`<div class="chips">${chip('الحالة',d[0])}${chip('القوة',d[1])}${chip('المسافة باتجاه القوة',d[2])}${chip('الشغل',d[3])}</div>`+
+      say(pos?'العربة تتحرك باتجاه قوة الدفع، فالقوة تبذل شغلًا: W = 100 × 4 = 400 J.':c==='carry'?'القوة رأسية إلى أعلى والحركة أفقية: الصندوق لا يتحرك باتجاه القوة، فالشغل صفر.':c==='chair'?'لا تتحرك على الكرسي، فلا يبذل الوزن ولا قوة التلامس أي شغل عليك.':'الجسم لا يتحرك، فالمسافة صفر: W = F × 0 = 0 J مهما طال الزمن.',pos)+
+      rule('تذكّر: الحركة يجب أن تكون باتجاه القوة إذا كانت القوة تبذل شغلًا. الشغل صفر إذا لم يتحرك الجسم أو تحرك عموديًا على القوة.');
+  }
+  render();
+}
+
+/* =====================================================================
+   4) القدرة: طالبان على الدرج نفسه
+   ===================================================================== */
+function tabPower(){
+  const W={m:60,h:6,t1:15,t2:25,clock:0,go:false},SPD=4;
+  ctrl.innerHTML=slider('m','كتلة كل طالب',30,90,5,W.m,'kg')+slider('h','ارتفاع الدرج',2,10,1,W.h,'m')+slider('t1','زمن الطالب الأول',2,30,1,W.t1,'s')+slider('t2','زمن الطالب الثاني',2,30,1,W.t2,'s')+`<div class="btns">${playBtn('go','ابدأ السباق')}<button class="btn" id="rst">إعادة</button></div>`+presetBtns([['p1','الطالبان: 15 s و 25 s'],['p2','مثال: 60 kg و 5 m و 4 s'],['p3','العامل: t و 2t']])+'<p class="gt">g = 10 N/kg، والزمن يمر أسرع من الحقيقة.</p>';
+  setTalk(['شغّل السباق: الطالبان بالكتلة نفسها والارتفاع نفسه، فالشغل متساوٍ مهما اختلف الزمن.','الأسرع وصولًا قدرته أكبر: القدرة = الشغل ÷ الزمن.','اضغط «t و 2t»: الزمن الضعف يعني نصف القدرة.','اطلب حساب القدرة بالخطوات: الوزن = m × g ثم W = الوزن × Δh ثم P = W ÷ t.']);
+  const S={};['m','h','t1','t2'].forEach(k=>S[k]=bindSlider(k,k==='m'?'kg':k==='h'?'m':'s',v=>{W[k]=v;W.clock=0;render()}));
+  const g=$('go'),stop=()=>{W.go=false;g.setAttribute('aria-pressed','false');g.textContent='ابدأ السباق'};
+  g.onclick=()=>{if(W.clock>=Math.max(W.t1,W.t2))W.clock=0;W.go=!W.go;g.setAttribute('aria-pressed',W.go);g.textContent=W.go?'أوقف':'ابدأ السباق'};
+  $('rst').onclick=()=>{W.clock=0;stop();render()};
+  const pre=o=>{Object.assign(W,o);W.clock=0;stop();Object.keys(o).forEach(k=>S[k].set(o[k]));render()};
+  $('p1').onclick=()=>pre({m:50,h:6,t1:15,t2:25});$('p2').onclick=()=>pre({m:60,h:5,t1:4,t2:8});$('p3').onclick=()=>pre({m:70,h:4,t1:6,t2:12});
+  tick=dt=>{if(W.go){W.clock+=reduceMotion?99:SPD*dt;if(W.clock>=Math.max(W.t1,W.t2)){W.clock=Math.max(W.t1,W.t2);stop()}}render()};
+  const stairs=(x0,col,name,frac,lbl)=>{let p=`M${x0} 290`;for(let k=0;k<6;k++)p+=` L${x0+k*44} ${290-k*36} L${x0+44+k*44} ${290-k*36}`;let s=`<path d="${p} L${x0+264} 290 Z" fill="#e4e8ec" stroke="#1a1a1a" stroke-width="2"/>`;
+    const f=Math.min(1,frac),k=Math.min(5,Math.floor(f*6)),px=x0+22+f*230,py=290-Math.min(5,f*6)*36;
+    return s+person(px,py,0.42,col)+tx(x0+132,40,name,{s:14,f:col===SHIRT?ORANGE:BLUE})+tx(x0+132,62,lbl,{s:12})};
+  function render(){
+    const wt=W.m*10,Wk=wt*W.h,P1=Wk/W.t1,P2=Wk/W.t2;
+    let s=floor(290)+stairs(40,'#7fb3e0','الطالب الأول',W.clock/W.t1,'t = '+W.t1+' s')+stairs(380,SHIRT,'الطالب الثاني',W.clock/W.t2,'t = '+W.t2+' s');
+    s+=meter(120,318,170,14,P1/3000,BLUE,'',grp(P1)+' W')+meter(460,318,170,14,P2/3000,ORANGE,'',grp(P2)+' W');
+    s+=tx(350,345,'الزمن: '+f1b(W.clock)+' s',{s:12,f:GRAY});
+    svg.innerHTML=s;
+    const same=W.t1===W.t2,first=W.t1<W.t2;
+    info.innerHTML=`<div class="chips">${chip('الوزن = m × g',wt+' N')}${chip('شغل كل طالب',grp(Wk)+' J')}${chip('قدرة الأول',f1b(P1)+' W')}${chip('قدرة الثاني',f1b(P2)+' W')}</div>`+
+      say(same?`الزمنان متساويان فالقدرتان متساويتان: P = ${grp(Wk)} ÷ ${W.t1} = ${f1b(P1)} W.`:`الشغل متساوٍ (${grp(Wk)} J)، لكن ${first?'الأول':'الثاني'} أنجزه في زمن أقل فقدرته أكبر: P = ${grp(Wk)} ÷ ${Math.min(W.t1,W.t2)} = ${f1b(Math.max(P1,P2))} W.`,true)+
+      rule('القدرة: معدل بذل الشغل أو معدل نقل الطاقة. P = W ÷ t = ΔE ÷ t، ووحدتها الواط W.');
+  }
+  render();
+}
+
+/* =====================================================================
+   5) الواط والأجهزة الكهربائية: الطاقة = القدرة × الزمن
+   ===================================================================== */
+function tabWatt(){
+  const DEV={lamp:['مصباح',60],dryer:['مجفف شعر',600],heater:['جهاز كهربائي',1500],kettle:['غلاية',2200],motor:['محرك كبير',6000]};
+  const W={dv:'dryer',min:1,clock:0,go:false};
+  ctrl.innerHTML=seg('dv',Object.entries(DEV).map(([k,v])=>[k,v[0]]),W.dv)+slider('mn','زمن التشغيل',0.5,30,0.5,W.min,'min')+`<div class="btns">${playBtn('go','شغّل الجهاز')}<button class="btn" id="rst">إعادة</button></div>`+presetBtns([['p1','مجفف 600 W دقيقة واحدة'],['p2','6000 W لمدة 30 min'],['p3','1500 W لمدة 20 min']]);
+  setTalk(['الواط: جول واحد كل ثانية. المصباح 60 W يحوّل 60 J كل ثانية.','حوّل الدقائق إلى ثوانٍ قبل الضرب: الدقيقة 60 s.','الطاقة = القدرة × الزمن، ثم عبّر عنها بـ kJ أو MJ.','الكيلو ألف والميجا مليون: 2200 W = 2.2 kW.','نبّه: W المائلة للشغل و W المعتدلة لوحدة الواط.']);
+  const sm=bindSlider('mn','min',v=>{W.min=v;W.clock=0;render()});
+  bindSeg('dv',k=>{W.dv=k;W.clock=0;render()});
+  const g=$('go'),stop=()=>{W.go=false;g.setAttribute('aria-pressed','false');g.textContent='شغّل الجهاز'};
+  g.onclick=()=>{if(W.clock>=1)W.clock=0;W.go=!W.go;g.setAttribute('aria-pressed',W.go);g.textContent=W.go?'أوقف':'شغّل الجهاز'};
+  $('rst').onclick=()=>{W.clock=0;stop();render()};
+  const pre=(dv,mn)=>{W.dv=dv;W.min=mn;W.clock=0;stop();sm.set(mn);$('dv').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===dv));render()};
+  $('p1').onclick=()=>pre('dryer',1);$('p2').onclick=()=>pre('motor',30);$('p3').onclick=()=>pre('heater',20);
+  tick=dt=>{if(W.go){W.clock+=reduceMotion?1:0.25*dt;if(W.clock>=1){W.clock=1;stop()}}render()};
+  function render(){
+    const [nm,P]=DEV[W.dv],t=W.min*60,E=P*t,e=E*W.clock,pk=P>=1000?f2(P/1000)+' kW':'';
+    let s=`<rect x="60" y="70" width="200" height="190" rx="16" fill="none" stroke="currentColor" stroke-width="2.4"/>`+tx(160,110,nm,{s:16})+tx(160,150,P+' W',{s:20,f:RED})+(pk?tx(160,180,pk,{s:14,f:GRAY}):'')+tx(160,215,'ينقل كل ثانية',{s:12,f:GRAY})+tx(160,242,P+' J',{s:14,f:ORANGE});
+    const n=Math.round(6*W.clock*10)%6;for(let k=0;k<5;k++)s+=`<circle cx="${290+k*40+(W.go?n*6:0)}" cy="155" r="7" fill="${ORANGE}" opacity="${W.go?0.9:0.3}"/>`;
+    s+=arr(280,190,500,190,ORANGE,3);
+    s+=`<rect x="520" y="60" width="90" height="220" rx="10" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="520" y="${60+220*(1-W.clock)}" width="90" height="${220*W.clock}" rx="10" fill="${GREEN}" opacity=".8"/>`+tx(565,300,'الطاقة المنقولة',{s:12});
+    s+=tx(350,330,'الزمن: '+f1b(W.clock*W.min)+' min = '+grp(W.clock*t)+' s',{s:13,f:GRAY});
+    svg.innerHTML=s;
+    const mj=E>=1e6?' = '+f2(E/1e6)+' MJ':E>=1000?' = '+f2(E/1000)+' kJ':'';
+    info.innerHTML=`<div class="chips">${chip('القدرة P',P+' W')}${chip('الزمن t',grp(t)+' s')}${chip('الطاقة حتى الآن',grp(e)+' J')}${chip('الطاقة الكلية',grp(E)+' J')}</div>`+
+      say(`t = ${W.min} × 60 = ${grp(t)} s، ثم ΔE = P × t = ${P} × ${grp(t)} = ${grp(E)} J${mj}.`,W.clock>=1)+
+      rule('الواط الواحد: القدرة عند بذل شغل 1 J في 1 s، أي 1 W = 1 J/s. والكيلو ألف: 1 kW = 1000 W، والميجا مليون: 1 MW = 1 000 000 W.');
+  }
+  render();
+}
+
+/* =====================================================================
+   6) اختبر نفسك
+   ===================================================================== */
+function tabQuiz(){
+  const Q={n:0,ok:0,cur:null,done:false};
+  ctrl.innerHTML=`<div class="chips"><div class="chip"><div class="k">الأسئلة</div><div class="v" id="qn">0</div></div><div class="chip"><div class="k">الصحيحة</div><div class="v" id="qk">0</div></div></div><div class="btns"><button class="btn primary" id="nq">سؤال جديد</button><button class="btn" id="rs">صفّر النتيجة</button></div><p class="gt">أسئلة حسابية متجددة وأسئلة مفاهيم من بنك الدرس. g = 10 N/kg.</p>`;
+  setTalk(['اطلب من الطالب كتابة القانون قبل اختيار الإجابة.','ركّز على تحويل الوحدات: الدقائق إلى ثوانٍ، و kN إلى N، و kg إلى وزن.','البدائل الخاطئة تأتي من القسمة بدل الضرب أو من نسيان التحويل.','كرّر حتى يتقن الطالب الأنواع كلها.']);
+  const pick=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]),uniq=a=>[...new Set(a)];
+  const numOpts=(c,w,unit)=>{let o=uniq([c,...w].map(x=>+(+x).toFixed(2)).filter(x=>x>0));let i=1;while(o.length<4){o.push(+(c*(1+i*0.5)).toFixed(2));o=uniq(o);i++}return o.slice(0,4).map(x=>grpD(x)+' '+unit)};
+  const grpD=x=>Number.isInteger(x)?grp(x):f2(x);
+  const GEN=[
+    ()=>{const F=pick([20,40,50,150,200]),d=pick([3,4,6,7,8]);return {q:`تؤثر قوة مقدارها ${F} N على صندوق فيتحرك ${d} m في اتجاهها. ما الشغل المبذول؟`,c:F*d,w:[F/d,F+d,F-d],unit:'J',why:`W = F × d = ${F} × ${d} = ${grp(F*d)} J.`}},
+    ()=>{const F=pick([25,50,125,150]),d=pick([2,4,6,8]);return {q:`بُذل شغل مقداره ${grp(F*d)} J بقوة ${F} N. ما المسافة التي تحركها الجسم في اتجاه القوة؟`,c:d,w:[F*d*F,F/d,F*d-F],unit:'m',why:`d = W ÷ F = ${grp(F*d)} ÷ ${F} = ${d} m.`}},
+    ()=>{const m=pick([50,60,65,70]),h=pick([3,4,5,6]),t=pick([2,3,4,5]);const W=m*10*h;return {q:`يصعد شخص كتلته ${m} kg درجًا ارتفاعه ${h} m خلال ${t} s. ما قدرته؟`,c:+(W/t).toFixed(2),w:[m*h/t,W*t,W],unit:'W',why:`الوزن = ${m} × 10 = ${m*10} N، و W = ${m*10} × ${h} = ${grp(W)} J، و P = ${grp(W)} ÷ ${t} = ${f2(W/t)} W.`}},
+    ()=>{const P=pick([600,800,1500,2000]),mn=pick([1,2,3,5]);return {q:`جهاز قدرته ${P} W يعمل ${mn} دقيقة. ما الطاقة التي ينقلها؟`,c:P*mn*60,w:[P*mn,P/mn,P*mn*60/1000],unit:'J',why:`t = ${mn} × 60 = ${mn*60} s، و ΔE = P × t = ${P} × ${mn*60} = ${grp(P*mn*60)} J.`}},
+    ()=>{const F=pick([30,35,40,60]),d=pick([4,5,6]),half=pick([0.5,1]);const t=half*60,W=F*d;return {q:`سُحب ثقل بقوة ${F} N مسافة ${d} m خلال ${half===0.5?'نصف دقيقة':'دقيقة واحدة'}. ما القدرة؟`,c:+(W/t).toFixed(2),w:[W/half,W*t,W],unit:'W',why:`W = ${F} × ${d} = ${W} J، و t = ${t} s، و P = ${W} ÷ ${t} = ${f2(W/t)} W.`}},
+    ()=>{const k=pick([1.5,2.2,2.5,3]);return {q:`قدرة جهاز ${k} kW. ما قدرته بالواط؟`,c:k*1000,w:[k*100,k*10,k*1e6],unit:'W',why:`الكيلو تعني ألفًا: ${k} × 1000 = ${grp(k*1000)} W.`}},
+    ()=>{const F=pick([250,300,400]),L=pick([4,5,6]),wt=pick([400,500,600]),h=pick([1,2,3]);const Wt=F*L,Wg=wt*h;if(Wt<=Wg)return GEN[0]();return {q:`يدفع شخص صندوقًا وزنه ${wt} N بقوة ${F} N مسافة ${L} m على منحدر ارتفاعه ${h} m. ما الشغل المبذول ضد الاحتكاك؟`,c:Wt-Wg,w:[Wt,Wg,Wt+Wg],unit:'J',why:`الكلي = ${F} × ${L} = ${grp(Wt)} J، وضد الجاذبية = ${wt} × ${h} = ${grp(Wg)} J، فضد الاحتكاك = ${grp(Wt-Wg)} J.`}},
+    ()=>pick(QB),()=>pick(QB),()=>pick(QB)
+  ];
+  function next(){
+    const g=GEN[Math.floor(Math.random()*GEN.length)]();
+    let opts,ans;
+    if(g.opts){const idx=shuf(g.opts.map((o,i)=>i));opts=idx.map(i=>g.opts[i]);ans=idx.indexOf(g.ans)}else{const o=numOpts(g.c,g.w,g.unit),right=grpD(+(+g.c).toFixed(2))+' '+g.unit,sh=shuf(o);opts=sh;ans=sh.indexOf(right);if(ans<0){sh[0]=right;ans=0}}
+    Q.cur={...g,opts,ans};Q.done=false;
+    svg.innerHTML=tx(350,190,'السؤال '+(Q.n+1),{s:34,f:GRAY});
+    info.innerHTML=`<p class="q-text">${fixN(Q.cur.q)}</p><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${fixN(o)}</button>`).join('')}</div><div id="why"></div>`;
+    info.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(Q.done)return;Q.done=true;Q.n++;const i=+b.dataset.i,right=i===Q.cur.ans;if(right)Q.ok++;
+      info.querySelectorAll('.opt').forEach((x,k)=>{x.disabled=true;if(k===Q.cur.ans)x.classList.add('right');else if(k===i)x.classList.add('wrong')});
+      $('why').innerHTML=`<p class="why"><b>${right?'إجابة صحيحة. ':'إجابة غير صحيحة. '}</b>${fixN(Q.cur.why)}</p>`;
+      $('qn').textContent=Q.n;$('qk').textContent=Q.ok});
+  }
+  $('nq').onclick=next;$('rs').onclick=()=>{Q.n=0;Q.ok=0;$('qn').textContent=0;$('qk').textContent=0;next()};
+  next();
+}
+
+openTab('work');
+</script>
+
+<!--mp-rights-v1-->
+<style>.mp-rights{clear:both;direction:rtl;text-align:center;font:600 12.5px/1.9 Tahoma,Arial,sans-serif;color:#5d6778;padding:14px 16px 22px;margin:18px auto 0;border-top:1px solid rgba(120,130,150,.35);max-width:900px}.mp-rights b{color:#1f2d4d;font-weight:800}.mp-rights .mp-ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}.mp-wm{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22260%22%3E%3Ctext%20x%3D%22210%22%20y%3D%22130%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(-24%20210%20130)%22%20font-family%3D%22Tahoma%2CArial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%237a8599%22%20fill-opacity%3D%220.16%22%3E%D8%A3.%20%D8%A8%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B3%D8%B9%D9%8A%D8%AF%D9%8A%20%C2%B7%20mr.baderalsaidi%3C%2Ftext%3E%3C%2Fsvg%3E") repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}@media print{.mp-rights{color:#000;border-top:1px solid #000}}</style><div class="mp-wm" aria-hidden="true"></div><div class="mp-rights" role="contentinfo">© 2026 <b>أ. بدر السعيدي</b> — جميع الحقوق محفوظة · <span class="mp-ltr">93669399</span> · <span class="mp-ltr">mr.baderalsaidi</span><br>يُمنع نسخ هذا المحتوى أو تعديله أو إعادة نشره أو بيعه بأي شكل دون إذن كتابي من المعلّم.</div>
+</body></html>

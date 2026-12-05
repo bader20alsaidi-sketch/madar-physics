@@ -602,7 +602,9 @@ const unitsData = {
       {id:'6-2', title:'طرح المتّجهات', page:52},
       {id:'7-2', title:'أمثلة أخرى للكمّيات العددية والكمّيات المتّجهة', page:54},
     ]},
-    { id:'u3', title:'الوحدة الثالثة: الحركة المتسارعة', lessons:[
+    { id:'u3', title:'الوحدة الثالثة: الحركة المتسارعة',
+      game:{title:'مختبر الإطلاق', sub:'لعبة الوحدة الثالثة · 5 محطات × 3 مستويات + الرمية الكبرى', url:'games/g11/unit3-launch.html'},
+      lessons:[
       {id:'1-3', title:'معنى التسارع', page:60},
       {id:'2-3', title:'وحدات قياس التسارع', page:61},
       {id:'3-3', title:'استنتاج التسارع', page:61},
@@ -616,7 +618,9 @@ const unitsData = {
       {id:'11-3', title:'تحديد تسارع السقوط الحرّ (g)', page:75},
       {id:'12-3', title:'الحركة في بُعدَين: المقذوفات وفهمها', page:78},
     ]},
-    { id:'u4', title:'الوحدة الرابعة: القوى', lessons:[
+    { id:'u4', title:'الوحدة الرابعة: القوى',
+      game:{title:'حلبة القوى', sub:'لعبة الوحدة الرابعة · 5 محطات × 3 مستويات + شدّ الحبل الكبير', url:'games/g11/unit4-forces.html'},
+      lessons:[
       {id:'1-4', title:'قانون نيوتن الثاني للحركة', page:94},
       {id:'2-4', title:'التعرّف على أنواع القوى', page:95},
       {id:'3-4', title:'الكتلة والقصور الذاتي', page:97},
@@ -655,7 +659,9 @@ const unitsData = {
       {id:'4-3', title:'قانونا كيرشوف', page:92},
       {id:'5-3', title:'الدوائر العملية', page:98},
     ]},
-    { id:'u4', title:'الوحدة الرابعة: المكثفات', lessons:[
+    { id:'u4', title:'الوحدة الرابعة: المكثفات',
+      game:{title:'محطة المكثّفات', sub:'لعبة الوحدة الرابعة · 5 محطات × 3 مستويات + الشحنة الكاملة', url:'games/g12/unit4-capacitors.html'},
+      lessons:[
       {id:'1-4', title:'التعرف على المكثفات', page:111},
       {id:'2-4', title:'الطاقة المخزنة في مكثف', page:116},
       {id:'3-4', title:'توصيل المكثفات على التوازي', page:122},
@@ -663,7 +669,9 @@ const unitsData = {
       {id:'5-4', title:'شبكات المكثفات', page:131},
       {id:'6-4', title:'شحن المكثفات وتفريغها', page:130},
     ]},
-    { id:'u5', title:'الوحدة الخامسة: المغناطيسية والحث الكهرومغناطيسي', lessons:[
+    { id:'u5', title:'الوحدة الخامسة: المغناطيسية والحث الكهرومغناطيسي',
+      game:{title:'مولّد مدار', sub:'لعبة الوحدة الخامسة · 5 محطات × 3 مستويات + تشغيل المولّد', url:'games/g12/unit5-induction.html'},
+      lessons:[
       {id:'1-5', title:'توليد المجالات المغناطيسية وتمثيلها', page:142},
       {id:'2-5', title:'القوة المغناطيسية', page:146},
       {id:'3-5', title:'كثافة الفيض المغناطيسي', page:149},
@@ -935,7 +943,7 @@ let items = [
 
   {id:1001, grade:'12', cat:'short', type:'quiz', title:'أسئلة قصيرة: القوة المغناطيسية', lesson:'2-5',
    questions:[
-     {q:'لتحديد اتجاه القوة المغناطيسية المؤثرة على موصل حامل لتيار داخل مجال مغناطيسي، تُستخدم:', opts:['قاعدة اليد اليمنى (قاعدة الكف الأيمن)','قانون كولوم','قانون أوم'], correct:0},
+     {q:'لتحديد اتجاه القوة المغناطيسية المؤثرة على موصل حامل لتيار داخل مجال مغناطيسي، تُستخدم:', opts:['قاعدة فلمنج لليد اليسرى','قانون كولوم','قانون أوم'], correct:0},
      {q:'صح أم خطأ: تنعدم القوة المغناطيسية المؤثرة على موصل حامل لتيار إذا كان اتجاه التيار موازياً لخطوط المجال المغناطيسي تماماً.', opts:['صح','خطأ'], correct:0},
      {q:'تعتمد القوة المغناطيسية المؤثرة على موصل حامل لتيار داخل مجال مغناطيسي (F = BIL) على:', opts:['كثافة الفيض وشدة التيار وطول الموصل فقط','لون الموصل ودرجة حرارته','مقاومة الموصل النوعية فقط'], correct:0},
      {q:'عند عكس اتجاه التيار في موصل موضوع داخل مجال مغناطيسي ثابت، فإن اتجاه القوة المؤثرة عليه:', opts:['يبقى كما هو','ينعكس أيضاً','تنعدم القوة تماماً'], correct:1},
@@ -1303,10 +1311,22 @@ let items = [
   {id:1030, grade:'11', cat:'simulator', type:'simpage', title:'مختبر أنواع القوى وقانون نيوتن الأول: الوزن والتلامس العمودية والاحتكاك والطفو والشد ومخطط القوى', lesson:'2-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g11/forces_first_law_lab.html', free:true},
   {id:1031, grade:'11', cat:'simulator', type:'simpage', title:'مختبر الكتلة والقصور الذاتي وقانون نيوتن الأول: الحافلة والراكب والعربة ومحصلة القوى صفر', lesson:'3-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g11/forces_first_law_lab.html', free:true},
   {id:1032, grade:'11', cat:'simulator', type:'simpage', title:'مختبر السرعة المتجهة الحدية: مقاومة الهواء والوزن وفتح المظلة والحشرة والإنسان', lesson:'4-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g11/forces_first_law_lab.html', free:true},
+  {id:1038, grade:'11', cat:'simulator', type:'simpage', title:'محاكي قانون نيوتن الثاني: F = ma والتسارع مع القوة المحصلة والكتلة والعلاقات البيانية واختبر نفسك', lesson:'1-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g11/newton2_lab.html', free:true},
+  {id:1039, grade:'11', cat:'simulator', type:'simpage', title:'محاكي الوحدات الأساسية وتجانس المعادلات: النيوتن = kg m s⁻² وتحليل وحدات المعادلات', lesson:'7-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g11/newton2_lab.html', free:true},
+  {id:1040, grade:'10', cat:'simulator', type:'simpage', title:'مختبر الشغل والقدرة: الشغل المبذول W = F × d والجول وقوى لا تبذل شغلًا', lesson:'1-6', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g10/work_power_lab.html', free:true},
+  {id:1041, grade:'10', cat:'simulator', type:'simpage', title:'مختبر الشغل والقدرة: الرفع وطاقة وضع الجاذبية والمنحدر والاحتكاك', lesson:'2-6', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g10/work_power_lab.html', free:true},
+  {id:1042, grade:'10', cat:'simulator', type:'simpage', title:'مختبر الشغل والقدرة: القدرة P = W ÷ t والواط والكيلو والميجا', lesson:'3-6', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g10/work_power_lab.html', free:true},
   {id:1033, grade:'12', cat:'simulator', type:'simpage', title:'محاكي توصيل المكثفات على التوازي: فرق الجهد الواحد وتوزع الشحنة والسعة المكافئة C_T = C1 + C2', lesson:'3-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g12/capacitor_networks_lab.html', free:true},
   {id:1034, grade:'12', cat:'simulator', type:'simpage', title:'محاكي توصيل المكثفات على التوالي: الشحنة الواحدة وتوزع فرق الجهد والسعة المكافئة وجهد كل مكثف', lesson:'4-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g12/capacitor_networks_lab.html', free:true},
   {id:1035, grade:'12', cat:'simulator', type:'simpage', title:'محاكي شبكات المكثفات: السعة المكافئة والشحنة وفرق الجهد والطاقة لكل مكثف وتوصيل مكثف مشحون وتصميم الدائرة', lesson:'5-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g12/capacitor_networks_lab.html', free:true},
   {id:1036, grade:'12', cat:'simulator', type:'simpage', title:'محاكي شحن المكثفات وتفريغها: منحنيات الجهد والتيار والشحنة والثابت الزمني τ = RC وزمن النصف وإيجاد الزمن', lesson:'6-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g12/rc_discharge_lab.html', free:true},
+  {id:1043, grade:'12', cat:'simulator', type:'simpage', title:'مختبر المجال المغناطيسي: خطوط المجال للمغناطيس والسلك المستقيم والملف الحلزوني وقاعدة قبضة اليد اليمنى', lesson:'1-5', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g12/magnetism_lab.html', free:true},
+  {id:1044, grade:'12', cat:'simulator', type:'simpage', title:'مختبر القوة المغناطيسية: قاعدة فلمنج لليد اليسرى ومقدار القوة F = BIL sin θ', lesson:'2-5', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g12/magnetism_lab.html', free:true},
+  {id:1045, grade:'12', cat:'simulator', type:'simpage', title:'مختبر كثافة الفيض المغناطيسي: تعريف B وقياسها بالميزان الإلكتروني', lesson:'3-5', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g12/flux_density_lab.html', free:true},
+  {id:1046, grade:'12', cat:'simulator', type:'simpage', title:'مختبر القوى على الموصلات: F = BIL sin θ ومركبتا كثافة الفيض وعزم ملف المحرك', lesson:'4-5', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g12/flux_density_lab.html', free:true},
+  {id:1047, grade:'11', cat:'simulator', type:'simpage', title:'مختبر الحركة في الموائع: السرعة الحدية لمظلّيين وحجران يسقطان في الهواء والفراغ', lesson:'4-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g11/newton3_fluids_lab.html', free:true},
+  {id:1048, grade:'11', cat:'simulator', type:'simpage', title:'مختبر قوة الطفو: الوزن والطفو وفرق الضغط وطفو الجسم وغرقه', lesson:'5-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g11/newton3_fluids_lab.html', free:true},
+  {id:1049, grade:'11', cat:'simulator', type:'simpage', title:'مختبر قانون نيوتن الثالث: أزواج القوى وخصائصها والقوتان المتساويتان والتسارعان المختلفان', lesson:'6-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g11/newton3_fluids_lab.html', free:true},
   {id:508, grade:'10', cat:'simulator', type:'simlink', title:'محاكاة الدرس: القوى المؤثّرة على قطار الملاهي', lesson:'1-4', source:'PhET — Forces and Motion: Basics', url:'https://phet.colorado.edu/en/simulations/forces-and-motion-basics'},
   {id:509, grade:'10', cat:'simulator', type:'simlink', title:'محاكاة الدرس: القوى المؤثّرة على المركبة الفضائية', lesson:'2-4', source:'PhET — Forces and Motion: Basics', url:'https://phet.colorado.edu/en/simulations/forces-and-motion-basics'},
   {id:510, grade:'10', cat:'simulator', type:'simlink', title:'محاكاة الدرس: القوّة والكتلة والتسارع', lesson:'3-4', source:'PhET — Forces and Motion: Basics', url:'https://phet.colorado.edu/en/simulations/forces-and-motion-basics'},
