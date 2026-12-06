@@ -207,6 +207,53 @@ async function lbRender(){
   }catch(e){ box.hidden=true }
 }
 
+/* ================= مكتبة الرسوم التوضيحية للأسئلة ================= */
+const FZ=`<defs><marker id="fz" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+<pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--muted)" stroke-width="1.5"/></pattern></defs>`;
+const fig=(w,h,body)=>`<svg class="diagram" viewBox="0 0 ${w} ${h}" aria-hidden="true">${FZ}${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=2,dash)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const ar=(x1,y1,x2,y2,c='var(--orbit)',w=3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" marker-end="url(#fz)"/>`;
+const tx=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>`<text x="${x}" y="${y}" text-anchor="${anc}" fill="${c}" font-size="${sz}"${wt?` font-weight="${wt}"`:''} paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round">${s}</text>`;
+/* خط أبعاد بسهمين مع تسمية */
+const dim=(x1,y1,x2,y2,lab,c='var(--muted)',off=0)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x2-x1)<Math.abs(y2-y1);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.5" marker-start="url(#fz)" marker-end="url(#fz)"/>`+
+  (vert?tx(mx+(off||8),my+4,lab,c,off<0?'end':'start'):tx(mx,my+(off||-7),lab,c))};
+const ground=(x1,x2,y)=>`<rect x="${x1}" y="${y}" width="${x2-x1}" height="9" fill="url(#hz)"/>`+ln(x1,y,x2,y,'var(--ink)',2);
+const ball=(x,y,r=7,c='var(--sun)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+/* قوس زاوية: الزوايا بالدرجات من +x عكس عقارب الساعة (المحور y للأعلى) */
+const angArc=(cx,cy,r,a1,a2,lab,c='var(--sun)')=>{const P=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];const [x1,y1]=P(a1),[x2,y2]=P(a2),sw=a2>a1?0:1,lg=Math.abs(a2-a1)>180?1:0;
+  const [lx,ly]=P((a1+a2)/2).map((v,i)=>i?cy+(v-cy)*1.55+4:cx+(v-cx)*1.55);
+  return `<path d="M${x1} ${y1}A${r} ${r} 0 ${lg} ${sw} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="1.5"/>`+(lab?tx(lx,ly,lab,c):'')};
+/* سهم من نقطة بزاوية وطول */
+const arA=(x,y,deg,len,c,w)=>ar(x,y,x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180),c,w);
+const endA=(x,y,deg,len)=>[x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180)];
+/* رموز التيار/المجال: خارج الصفحة ⊙ وداخلها ⊗ */
+const dotO=(x,y,r=8,c='var(--orbit)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r/3.2}" fill="${c}"/>`;
+const crsI=(x,y,r=8,c='var(--orbit)')=>{const k=r*.62;return `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/>`+ln(x-k,y-k,x+k,y+k,c,2)+ln(x-k,y+k,x+k,y-k,c,2)};
+const fdot=(x,y,c='var(--muted)')=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/>`;
+const fx2=(x,y,c='var(--muted)')=>ln(x-3.5,y-3.5,x+3.5,y+3.5,c,1.6)+ln(x-3.5,y+3.5,x+3.5,y-3.5,c,1.6);
+/* منطقة مجال منتظم: dir = R|L|U|D|O|I */
+function fieldReg(x,y,w,h,dir,c='var(--muted)',step=26){let s='';
+  if(dir==='O'||dir==='I'){for(let i=x+step/2;i<x+w;i+=step)for(let j=y+step/2;j<y+h;j+=step)s+=dir==='O'?fdot(i,j,c):fx2(i,j,c)}
+  else if(dir==='R'||dir==='L'){for(let j=y+step/2;j<y+h;j+=step)s+=dir==='R'?ar(x+4,j,x+w-4,j,c,1.4):ar(x+w-4,j,x+4,j,c,1.4)}
+  else{for(let i=x+step/2;i<x+w;i+=step)s+=dir==='U'?ar(i,y+h-4,i,y+4,c,1.4):ar(i,y+4,i,y+h-4,c,1.4)}
+  return s}
+/* مكعب/صندوق */
+const box=(x,y,w,h,lab='',c='var(--ink)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--surface2)" stroke="${c}" stroke-width="2"/>`+(lab?tx(x+w/2,y+h/2+4,lab):'');
+/* أسهم القوى على صندوق مركزه (cx,cy): {r:[lab],l:[lab],u:lab,d:lab} */
+function forcesBox(f,lab,o={}){const cx=160,cy=o.cy||95,hw=32;let s=box(cx-hw,cy-hw,2*hw,2*hw,lab);
+  const RR=f.r||[],LL=f.l||[];
+  RR.forEach((t,i)=>{const y=cy+(i-(RR.length-1)/2)*24;s+=ar(cx+hw,y,cx+hw+70,y,'var(--ok)')+tx(cx+hw+38,y-7,t,'var(--ok)')});
+  LL.forEach((t,i)=>{const y=cy+(i-(LL.length-1)/2)*24;s+=ar(cx-hw,y,cx-hw-70,y,'var(--bad)')+tx(cx-hw-38,y-7,t,'var(--bad)')});
+  if(f.u)s+=ar(cx,cy-hw,cx,cy-hw-50,'var(--orbit)')+tx(cx+8,cy-hw-34,f.u,'var(--orbit)','start');
+  const dx=o.spring?-46:0;if(f.d)s+=ar(cx+dx,cy+(o.spring?0:hw),cx+dx,cy+hw+50,'var(--sun)')+tx(cx+dx+(o.spring?-8:8),cy+hw+44,f.d,'var(--sun)',o.spring?'end':'start');
+  if(o.spring){let z=`M${cx} ${cy+hw}`;for(let i=1;i<=8;i++)z+=` L${cx+(i%2?14:-14)} ${cy+hw+i*6}`;z+=` L${cx} ${cy+hw+54}`;s+=`<path d="${z}" fill="none" stroke="var(--muted)" stroke-width="2"/>`+ground(80,240,cy+hw+54)}
+  if(o.floor)s+=ground(60,260,cy+hw);
+  return fig(320,o.h||190,s)}
+/* نص فوق خلفية معتمة */
+const tb=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>{const w=String(s).replace(/<[^>]+>/g,'').length*sz*.62+8,x0=anc==='middle'?x-w/2:anc==='end'?x-w+4:x-4;
+  return `<rect x="${x0}" y="${y-sz+1}" width="${w}" height="${sz+5}" rx="3" fill="var(--bg)" opacity=".9"/>`+tx(x,y,s,c,anc,sz,wt)};
+
 const SRC={a1:'اختبار نهائي 2024/2025 · الدور الأول',a2:'اختبار نهائي 2024/2025 · الدور الثاني',b1:'اختبار نهائي 2023/2024 · الدور الأول',b2:'اختبار نهائي 2023/2024 · الدور الثاني',
   t:'الاختبار التجريبي 2023/2024',c1:'اختبار نهائي 2025/2026 · الدور الأول',x:'بنمط أسئلة الاختبارات النهائية'};
 const fx=(x,d=2)=>(+x.toFixed(d)).toString();
@@ -220,11 +267,68 @@ const keyOf=v=>Object.keys(DIRS).find(k=>DIRS[k].every((c,i)=>c===v[i]));
 function perpPair(){for(;;){const a=pick(Object.keys(DIRS)),b=pick(Object.keys(DIRS));const c=cross(DIRS[a],DIRS[b]);if(c.some(x=>x))return[a,b,keyOf(c)]}}
 const opt4=(ans)=>{const all=Object.keys(DN).filter(k=>k!==ans);return [DN[ans],...shuffle(all).slice(0,3).map(k=>DN[k])]};
 
+/* ===== رسوم المغناطيسية والحث ===== */
+const VEC={R:[1,0],L:[-1,0],U:[0,-1],D:[0,1]};
+const bLegend=(d,x=24,y=182)=>tb(x,y,'B '+({R:'→',L:'←',U:'↑',D:'↓',O:'⊙',I:'⊗'}[d]),'var(--muted)','start',12,700);
+/* موصل في مجال: cur=اتجاه التيار أو null(مجهول على محور ax)، extra={k:'F'|'v',d,lab} */
+function dirSVG(cur,fld,extra,ax){const cx=160,cy=92;let s=`<rect x="14" y="12" width="292" height="158" rx="8" fill="none" stroke="var(--line)"/>`+fieldReg(14,12,292,158,fld,'var(--muted)',30);
+  const a=cur||ax;
+  if(a==='O'||a==='I'){s+=`<circle cx="${cx}" cy="${cy}" r="17" fill="var(--bg)"/>`+(cur?(cur==='O'?dotO(cx,cy,15,'var(--sun)'):crsI(cx,cy,15,'var(--sun)')):`<circle cx="${cx}" cy="${cy}" r="15" fill="none" stroke="var(--sun)" stroke-width="2"/>`+tb(cx,cy+5,'?','var(--sun)','middle',15,700))+tb(cx+22,cy+30,cur?'I':'I = ?','var(--sun)','start');}
+  else{const [vx,vy]=VEC[a];s+=ln(cx-vx*120,cy-vy*72,cx+vx*120,cy+vy*72,'var(--sun)',6);
+    const lx=vx?cx-112:cx+14,ly=vx?cy-14:cy+72;
+    if(cur)s+=ar(cx-vx*30+vy*16,cy-vy*30-vx*16,cx+vx*34+vy*16,cy+vy*34-vx*16,'var(--sun)',3)+tb(lx,ly,'I','var(--sun)','start',13,700);
+    else s+=tb(lx,ly,'I = ?','var(--sun)','start',13,700);}
+  if(extra){const c=extra.k==='F'?'var(--planet)':'var(--ok)',px=extra.d==='O'||extra.d==='I';
+    if(px)s+=`<circle cx="60" cy="44" r="13" fill="var(--bg)"/>`+(extra.d==='O'?dotO(60,44,11,c):crsI(60,44,11,c))+tb(82,49,extra.lab,c,'start',13,700);
+    else{const [vx,vy]=VEC[extra.d],ox=(a==='R'||a==='L')?40:0,oy=(a==='U'||a==='D')?0:0;const sx=cx+(vx?0:46)+ox*0,sy=cy+(vy?0:-46);
+      const bx=(a==='O'||a==='I')?cx+vx*20:(vx?cx:cx+46),by=(a==='O'||a==='I')?cy+vy*20:(vy?cy:cy-46);
+      s+=`<line x1="${bx}" y1="${by}" x2="${bx+vx*60}" y2="${by+vy*60}" stroke="${c}" stroke-width="4" marker-end="url(#fz)"/>`+tb(bx+vx*66+(vy?10:0),by+vy*66+(vx?-8:6),extra.lab,c,vx<0?'end':'start',12,700);}}
+  return fig(320,192,s+bLegend(fld))}
+/* سلك يصنع زاوية مع مجال أفقي */
+function angWireSVG(th,lab){const cx=160,cy=92;let s=fieldReg(14,12,292,158,'R','var(--muted)',30);const [x1,y1]=endA(cx,cy,180+th,110),[x2,y2]=endA(cx,cy,th,110);
+  s+=ln(x1,y1,x2,y2,'var(--sun)',6)+ar(...endA(cx,cy,th+90,0).map((v,i)=>v+(i?-Math.cos(th*DEG)*16:-Math.sin(th*DEG)*16)),...endA(cx-Math.sin(th*DEG)*16,cy-Math.cos(th*DEG)*16,th,50),'var(--sun)',3)+angArc(cx,cy,36,0,th,th+'°','var(--orbit)')+tb(x2,y2-10,lab,'var(--sun)');
+  return fig(320,192,s+bLegend('R'))}
+function balSVG(m0,I){let s=`<rect x="60" y="150" width="200" height="26" rx="5" fill="var(--surface2)" stroke="var(--ink)" stroke-width="2"/><rect x="190" y="155" width="60" height="16" fill="var(--bg)"/>`+tb(220,168,m0+' g','var(--ok)','middle',11);
+  s+=`<path d="M90 150 V70 H130 V150 Z M190 150 V70 H230 V150 Z" fill="var(--planet)" opacity=".8"/><rect x="90" y="132" width="140" height="18" fill="var(--planet)" opacity=".8"/>`+tb(110,90,'N','var(--ink)','middle',14,700)+tb(210,90,'S','var(--ink)','middle',14,700);
+  s+=fieldReg(130,70,60,60,'R','var(--muted)',22)+ln(160,20,160,100,'var(--ink)',2)+`<circle cx="160" cy="100" r="9" fill="var(--bg)"/>`+crsI(160,100,8,'var(--sun)')+tb(176,44,I+' A','var(--sun)','start')+ln(40,20,280,20,'var(--muted)',3);
+  return fig(320,190,s)}
+/* ملف (منظر جانبي) مستواه يصنع زاوية plane مع المجال */
+function coilSVG(plane,lab,turn){const cx=160,cy=95;let s=fieldReg(14,12,292,166,'R','var(--muted)',30);const [x1,y1]=endA(cx,cy,180+plane,62),[x2,y2]=endA(cx,cy,plane,62);
+  s+=`<ellipse cx="${cx}" cy="${cy}" rx="62" ry="12" transform="rotate(${-plane} ${cx} ${cy})" fill="none" stroke="var(--sun)" stroke-width="5"/>`;
+  if(turn)s+=`<ellipse cx="${cx}" cy="${cy}" rx="62" ry="12" fill="none" stroke="var(--sun)" stroke-width="2" stroke-dasharray="5 4" opacity=".7"/><path d="M${cx+40} ${cy-70} A70 70 0 0 1 ${cx+70} ${cy-30}" fill="none" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#fz)"/>`+tb(cx+78,cy-58,'Δt','var(--ok)','start');
+  else s+=angArc(cx,cy,40,0,plane,plane+'°','var(--orbit)');
+  s+=tb(24,30,lab,'var(--ink)','start',12);return fig(320,192,s+bLegend('R'))}
+/* إطار مستطيل/مثلث في مجال عمودي */
+function frameSVG(a,b,fld,o={}){let s=`<rect x="14" y="12" width="${o.out?190:292}" height="166" fill="none" stroke="var(--line)"/>`+fieldReg(14,12,o.out?190:292,166,fld,'var(--muted)',26);
+  if(o.tri)s+=`<polygon points="70,150 190,150 130,50" fill="none" stroke="var(--sun)" stroke-width="4"/>`+dim(70,166,190,166,a,'var(--ink)',-6)+dim(200,50,200,150,b,'var(--ink)');
+  else s+=`<rect x="80" y="40" width="${o.w||140}" height="100" fill="none" stroke="var(--sun)" stroke-width="5"/>`+(a?dim(80,160,80+(o.w||140),160,a,'var(--ink)',-6)+dim(66,40,66,140,b,'var(--ink)',-8):'');
+  if(o.out)s+=ar(220,95,290,95,'var(--ok)',3)+tb(255,85,o.out,'var(--ok)');
+  if(o.lab)s+=tb(80+(o.w||140)/2,98,o.lab,'var(--sun)','middle',14,700);
+  return fig(320,190,s+bLegend(fld,24,186))}
+/* ساق يتحرك في مجال */
+function rodSVG(L,v,d){let s=`<rect x="14" y="12" width="292" height="160" fill="none" stroke="var(--line)"/>`+fieldReg(14,12,292,160,'I','var(--muted)',26);
+  s+=ln(110,34,110,150,'var(--sun)',7)+dim(84,34,84,150,L,'var(--ink)',-8);
+  if(d)s+=ln(220,34,220,150,'var(--sun)',3,'6 5')+dim(110,164,220,164,d,'var(--ink)',-6)+ar(130,92,200,92,'var(--ok)')+tb(165,82,v,'var(--ok)');
+  else s+=ar(118,92,200,92,'var(--ok)')+tb(160,82,v,'var(--ok)');
+  return fig(320,190,s+bLegend('I',24,186))}
+/* مغناطيس يقترب/يبتعد/ساكن من ملف */
+function magCoilSVG(mode){let s='';const mx=mode==='still'?150:mode==='away'?40:70;
+  for(let i=0;i<7;i++)s+=`<ellipse cx="${170+i*14}" cy="80" rx="7" ry="36" fill="none" stroke="var(--sun)" stroke-width="3"/>`;
+  s+=ln(254,80,280,80,'var(--ink)')+ln(280,80,280,160)+ln(160,160,280,160)+ln(160,80,160,160)+`<circle cx="220" cy="160" r="16" fill="var(--surface2)" stroke="var(--ink)" stroke-width="2"/>`+tb(220,165,'G','var(--ink)','middle',13,700);
+  s+=`<rect x="${mx}" y="68" width="44" height="24" fill="#5B8CFF"/><rect x="${mx+44}" y="68" width="44" height="24" fill="var(--planet)"/>`+tb(mx+22,85,'S','var(--ink)','middle',13,700)+tb(mx+66,85,'N','var(--ink)','middle',13,700)+tb(166,32,'?','var(--orbit)','middle',16,700);
+  if(mode==='approach')s+=ar(mx+20,112,mx+80,112,'var(--ok)')+tb(mx+50,130,'يقترب','var(--ok)');
+  if(mode==='away')s+=ar(mx+80,112,mx+20,112,'var(--ok)')+tb(mx+50,130,'يبتعد','var(--ok)');
+  if(mode==='still')s+=tb(mx+44,120,'ساكن','var(--muted)');
+  return fig(320,185,s)}
+function solSVG(){let s='';for(let i=0;i<9;i++){const x=80+i*20;s+=`<path d="M${x} 50 Q${x+14} 95 ${x} 140" fill="none" stroke="var(--sun)" stroke-width="3"/><path d="M${x} 140 Q${x-8} 95 ${x+20} 50" fill="none" stroke="var(--sun)" stroke-width="1.5" opacity=".5"/>`}
+  s+=ln(80,140,50,170,'var(--sun)',3)+ln(260,50,290,20,'var(--sun)',3)+ar(56,164,72,148,'var(--sun)',2.5)+tb(46,164,'I','var(--sun)','end',13,700)+tb(40,100,'?','var(--orbit)','middle',18,700)+tb(290,100,'?','var(--orbit)','middle',18,700);
+  return fig(330,185,s)}
+
 /* ================= STATION 1: توليد المجال وتمثيله (1-5) ================= */
 const S1B={
  wire:{kind:'mc',tag:'x',q:'ما شكل خطوط المجال المغناطيسي حول سلك مستقيم طويل يحمل تياراً؟',o:['دوائر متحدة المركز حول السلك في مستوى عمودي عليه','خطوط مستقيمة موازية للسلك','خطوط شعاعية خارجة من السلك','لا يوجد مجال حول السلك'],a:0,sol:'ويحدَّد اتجاهها بقاعدة قبضة اليد اليمنى.'},
  grip:{kind:'mc',tag:'x',q:'في قاعدة قبضة اليد اليمنى لسلك مستقيم، إذا أشار الإبهام إلى اتجاه التيار، فإلامَ تشير الأصابع الملتفّة؟',o:['اتجاه خطوط المجال المغناطيسي حول السلك','اتجاه القوة','اتجاه حركة الإلكترونات','القطب الشمالي'],a:0,sol:'الأصابع تلتف في اتجاه المجال.'},
- solN:{kind:'mc',tag:'a2',q:'في ملف حلزوني يمر به تيار، تُلَفّ أصابع اليد اليمنى في اتجاه التيار في اللفات. إلامَ يشير الإبهام؟',o:['القطب الشمالي للملف واتجاه المجال داخله','القطب الجنوبي','اتجاه القوة على الملف','اتجاه التيار'],a:0,sol:'داخل الملف يتجه المجال من S إلى N.'},
+ solN:{kind:'mc',tag:'a2',svg:solSVG(),q:'في ملف حلزوني يمر به تيار، تُلَفّ أصابع اليد اليمنى في اتجاه التيار في اللفات. إلامَ يشير الإبهام؟',o:['القطب الشمالي للملف واتجاه المجال داخله','القطب الجنوبي','اتجاه القوة على الملف','اتجاه التيار'],a:0,sol:'داخل الملف يتجه المجال من S إلى N.'},
  inside:{kind:'mc',tag:'b2',q:'كيف يكون اتجاه المجال المغناطيسي داخل ملف حلزوني مقارنة باتجاهه خارجه (فوق اللفات)؟',o:['متعاكسان','في الاتجاه نفسه','المجال داخل الملف صفر','المجال خارجه أقوى ومنتظم'],a:0,sol:'داخل الملف من S إلى N، وخارجه من N إلى S.'},
  uniform:{kind:'mc',tag:'x',q:'ما وصف المجال المغناطيسي داخل ملف حلزوني طويل؟',o:['منتظم تقريباً: خطوط مستقيمة متوازية متساوية التباعد','شعاعي','دوائر حول المحور','معدوم'],a:0,sol:'يشبه مجال مغناطيس مستقيم من الخارج.'},
  magnets:{kind:'mc',tag:'c1',q:'كيف تتجه خطوط المجال المغناطيسي خارج مغناطيس مستقيم؟',o:['من القطب الشمالي إلى القطب الجنوبي','من الجنوبي إلى الشمالي','من الوسط إلى الأطراف','عشوائياً'],a:0,sol:'وتشير البوصلة (قطبها الشمالي) في اتجاه المجال.'},
@@ -232,9 +336,9 @@ const S1B={
 };
 
 /* ================= STATION 2: القوة واتجاهها (2-5) ================= */
-const gFdir=()=>{const [i,b,f]=perpPair();return{kind:'mc',tag:pick(['x','a2']),q:`سلك يمر به تيار ${DN[i]}، في مجال مغناطيسي ${DN[b]}. ما اتجاه القوة المغناطيسية على السلك؟`,o:opt4(f),a:0,
+const gFdir=()=>{const [i,b,f]=perpPair();return{kind:'mc',tag:pick(['x','a2']),svg:dirSVG(i,b,null),q:`سلك يمر به تيار ${DN[i]}، في مجال مغناطيسي ${DN[b]}. ما اتجاه القوة المغناطيسية على السلك؟`,o:opt4(f),a:0,
   sol:`قاعدة فلمنج لليد اليسرى: السبابة = المجال، الوسطى = التيار، الإبهام = القوة ⇒ القوة ${DN[f]}.`}};
-const gIdir=()=>{const [i,b,f]=perpPair();return{kind:'mc',tag:'b2',q:`في مجال مغناطيسي ${DN[b]}، تؤثر على سلك قوة ${DN[f]}. ما اتجاه التيار في السلك؟`,o:opt4(i),a:0,sol:`بقاعدة فلمنج لليد اليسرى يكون التيار ${DN[i]}.`}};
+const gIdir=()=>{const [i,b,f]=perpPair();return{kind:'mc',tag:'b2',svg:dirSVG(null,b,{k:'F',d:f,lab:'F'},i==='L'?'R':i==='D'?'U':i==='I'?'O':i),q:`في مجال مغناطيسي ${DN[b]}، تؤثر على سلك قوة ${DN[f]}. ما اتجاه التيار في السلك؟`,o:opt4(i),a:0,sol:`بقاعدة فلمنج لليد اليسرى يكون التيار ${DN[i]}.`}};
 const S2B={
  finger:{kind:'mc',tag:'a1',q:'في قاعدة فلمنج لليد اليسرى، إلامَ يشير إصبع السبابة؟',o:['اتجاه المجال المغناطيسي','اتجاه التيار','اتجاه القوة (الحركة)','القطب الجنوبي'],a:0,sol:'الإبهام: القوة، السبابة: المجال، الوسطى: التيار.'},
  parallel:{kind:'mc',tag:'a2',q:'ما القوة المغناطيسية على سلك يحمل تياراً موضوع موازياً لخطوط المجال المغناطيسي؟',o:['صفر','أكبر قيمة','BIL','نصف BIL'],a:0,sol:`${E('F = BIL sin0° = 0')}`},
@@ -246,14 +350,14 @@ const S2B={
 const S3B={
  Bdef:{kind:'mc',tag:'x',q:'ما تعريف كثافة الفيض المغناطيسي B؟',o:['القوة لكل وحدة تيار لكل وحدة طول على سلك عمودي على المجال','القوة على وحدة الشحنات الساكنة','الفيض لكل وحدة زمن','عدد خطوط المجال الكلي'],a:0,sol:`${E('B = F/(IL)')}، ووحدتها التسلا ${E('T = N A⁻¹ m⁻¹')}`},
  tesla:{kind:'mc',tag:'x',q:'التسلا (T) يكافئ:',o:['N A⁻¹ m⁻¹','N A m','Wb m','A m⁻¹'],a:0,ltr:1,sol:`${E('B = F/(IL)')}`},
- ratio:{kind:'mc',tag:'b1',q:'سلك في مجال منتظم: القوة عليه F_X عندما يكون عمودياً على المجال، وF_Y عندما يصنع 60° معه. ما النسبة F_X/F_Y؟',o:['2/√3','√3/2','2','1/2'],a:0,ltr:1,sol:`${E('F_X/F_Y = 1/sin60° = 2/√3')}`}
+ ratio:{kind:'mc',tag:'b1',svg:angWireSVG(60,'Y'),q:'سلك في مجال منتظم: القوة عليه F_X عندما يكون عمودياً على المجال، وF_Y عندما يصنع 60° معه. ما النسبة F_X/F_Y؟',o:['2/√3','√3/2','2','1/2'],a:0,ltr:1,sol:`${E('F_X/F_Y = 1/sin60° = 2/√3')}`}
 };
-const gF=()=>{const B=pick([0.20,0.40,0.15,0.077]),I=pick([4,2,0.32,6]),L=pick([0.5,0.3,0.05,0.625]),th=pick([90,90,30,50]);const F=B*I*L*Math.sin(th*DEG);return pick([
+const gF=()=>{const B=pick([0.20,0.40,0.15,0.077]),I=pick([4,2,0.32,6]),L=pick([0.5,0.3,0.05,0.625]),th=pick([90,90,30,50]);const F=B*I*L*Math.sin(th*DEG);return Object.assign({svg:angWireSVG(th,'I = '+I+' A')},pick([
   {kind:'num',tag:'a2',q:`سلك طوله ${E(L+' m')} يحمل تياراً ${E(I+' A')} في مجال ${E(B+' T')} بزاوية ${E(th+'°')} مع المجال. احسب القوة المغناطيسية عليه.`,ans:F,rel:.02,unit:'N',sol:`${E(`F = BIL sinθ = ${B}×${I}×${L}×sin${th}° = ${fx(F,4)} N`)}`},
-  {kind:'num',tag:'b2',q:`سلك يحمل تياراً ${E(I+' A')} عمودياً على مجال ${E(B+' T')}، وتؤثر عليه قوة ${E(fx(B*I*L,4)+' N')}. احسب طول السلك داخل المجال.`,ans:L,rel:.02,unit:'m',sol:`${E(`L = F/(BI) = ${fx(B*I*L,4)}/(${B}×${I}) = ${L} m`)}`}])};
-const gI=()=>{const F=pick([4e-3,8e-3,0.02]),B=pick([0.15,0.2,0.3]),L=pick([0.05,0.1]),th=pick([50,90,30]);const I=F/(B*L*Math.sin(th*DEG));return{kind:'num',tag:'b1',
+  {kind:'num',tag:'b2',svg:angWireSVG(90,'I = '+I+' A'),q:`سلك يحمل تياراً ${E(I+' A')} عمودياً على مجال ${E(B+' T')}، وتؤثر عليه قوة ${E(fx(B*I*L,4)+' N')}. احسب طول السلك داخل المجال.`,ans:L,rel:.02,unit:'m',sol:`${E(`L = F/(BI) = ${fx(B*I*L,4)}/(${B}×${I}) = ${L} m`)}`}]))};
+const gI=()=>{const F=pick([4e-3,8e-3,0.02]),B=pick([0.15,0.2,0.3]),L=pick([0.05,0.1]),th=pick([50,90,30]);const I=F/(B*L*Math.sin(th*DEG));return{kind:'num',tag:'b1',svg:angWireSVG(th,'I = ?'),
   q:`سلك طوله ${E(L+' m')} في مجال ${E(B+' T')} ويصنع زاوية ${E(th+'°')} مع المجال، تؤثر عليه قوة ${E(sci(F,2)+' N')}. احسب التيار المار فيه.`,ans:I,rel:.03,unit:'A',sol:`${E(`I = F/(BL sinθ) = ${fx(I,3)} A`)}`}};
-const gBal=()=>{const m0=pick([252.3,272.5,240.0]),dm=pick([2.5,2.3,2.4]),I=pick([6,4,5.6]),L=pick([0.30,0.064,0.10]);const F=dm*1e-3*g,B=F/(I*L);return{kind:'num',tag:pick(['a1','c1']),
+const gBal=()=>{const m0=pick([252.3,272.5,240.0]),dm=pick([2.5,2.3,2.4]),I=pick([6,4,5.6]),L=pick([0.30,0.064,0.10]);const F=dm*1e-3*g,B=F/(I*L);return{kind:'num',tag:pick(['a1','c1']),svg:balSVG(m0,I),
   q:`سلك أفقي ثابت بين قطبي مغناطيس موضوع على ميزان. قراءة الميزان ${E(m0+' g')} دون تيار، و${E(fx(m0+dm,1)+' g')} عند مرور تيار ${E(I+' A')}. طول السلك داخل المجال ${E(L+' m')}. احسب B.`,ans:B,rel:.03,unit:'T',
   sol:`${E(`F = Δm g = ${dm}×10⁻³ × 9.81 = ${fx(F,4)} N`)}<br>${E(`B = F/(IL) = ${fx(B,4)} T`)}`}};
 
@@ -265,10 +369,10 @@ const S4B={
  root2:{kind:'mc',tag:'x',q:'الفيض الأقصى عبر ملف φ. بأي زاوية بين العمودي على الملف والمجال يصبح الفيض φ/√2؟',o:['45°','30°','60°','90°'],a:0,ltr:1,sol:`${E('cosθ = 1/√2')}`},
  widthX:{kind:'mc',tag:'x',q:'إطاران X وY لهما الطول نفسه، وعرض Y ضعف عرض X، في المجال نفسه وبالاتجاه نفسه. ما العلاقة بين فيضيهما؟',o:['φY = 2φX','φY = φX','φY = 4φX','φY = ½φX'],a:0,ltr:1,sol:'الفيض يتناسب طردياً مع المساحة.'}
 };
-const gPhi=()=>{const N=pick([470,500,100,25]),r=pick([0.12,0.47,0.25]),B=pick([0.09,0.045,0.3]),plane=pick([60,45,90]);const th=90-plane;const A=Math.PI*r*r,F=N*B*A*Math.cos(th*DEG);return{kind:'num',tag:pick(['a1','b2']),
+const gPhi=()=>{const N=pick([470,500,100,25]),r=pick([0.12,0.47,0.25]),B=pick([0.09,0.045,0.3]),plane=pick([60,45,90]);const th=90-plane;const A=Math.PI*r*r,F=N*B*A*Math.cos(th*DEG);return{kind:'num',tag:pick(['a1','b2']),svg:coilSVG(plane,'N = '+N+' · r = '+r+' m'),
   q:`ملف دائري عدد لفاته ${E(N)} ونصف قطره ${E(r+' m')}، مستواه يصنع زاوية ${E(plane+'°')} مع مجال ${E(B+' T')}. احسب الفيض الكلي ${E('Nφ')}.`,ans:F,rel:.03,unit:'Wb',
   sol:`${E(`A = πr² = ${fx(A,4)} m²`)}، الزاوية مع العمودي ${E(`θ = ${th}°`)}<br>${E(`Nφ = NBA cosθ = ${fx(F,3)} Wb`)}`}};
-const gPhiRect=()=>{const a=pick([0.85,0.5]),b=pick([0.6,0.4]),B=pick([1.8e-4,2e-3,0.05]);const p=a*b*B;return{kind:'sci',tag:'a1',q:`إطار نافذة مستطيل أبعاده ${E(a+' m')} × ${E(b+' m')}، ومركبة المجال العمودية عليه ${E(sci(B,2)+' T')}. احسب الفيض عبره.`,ans:p,unit:'Wb',sol:`${E(`φ = BA = ${sci(B,2)} × ${fx(a*b,3)} = ${sci(p)} Wb`)}`}};
+const gPhiRect=()=>{const a=pick([0.85,0.5]),b=pick([0.6,0.4]),B=pick([1.8e-4,2e-3,0.05]);const p=a*b*B;return{kind:'sci',tag:'a1',svg:frameSVG(a+' m',b+' m','O'),q:`إطار نافذة مستطيل أبعاده ${E(a+' m')} × ${E(b+' m')}، ومركبة المجال العمودية عليه ${E(sci(B,2)+' T')}. احسب الفيض عبره.`,ans:p,unit:'Wb',sol:`${E(`φ = BA = ${sci(B,2)} × ${fx(a*b,3)} = ${sci(p)} Wb`)}`}};
 
 /* ================= STATION 5: فاراداي ولنز (5-5 إلى 8-5) ================= */
 const S5B={
@@ -277,26 +381,26 @@ const S5B={
  halfN:{kind:'mc',tag:'x',q:'ماذا يحدث للقوة الدافعة المستحثة إذا قلّ عدد لفات الملف إلى النصف (مع ثبات معدل تغير الفيض لكل لفة)؟',o:['تقل إلى النصف','تتضاعف','لا تتغير','تقل إلى الربع'],a:0,sol:`${E('ε ∝ N')}`},
  speed:{kind:'mc',tag:'x',q:'موصل يتحرك عمودياً على مجال مغناطيسي. ماذا يحدث للقوة الدافعة المستحثة عند زيادة سرعته؟',o:['تزيد','تقل','لا تتغير','تنعدم'],a:0,sol:`${E('ε = BLv')}`},
  rot:{kind:'mc',tag:'x',q:'لماذا تُستحث قوة دافعة كهربائية في ملف يدور داخل مجال مغناطيسي؟',o:['لأن الفيض المغناطيسي عبر الملف يتغير مع الدوران','لأن المجال يصبح أقوى','لأن مقاومة الملف تتغير','لأن الملف يُشحن'],a:0,sol:'التغير في الفيض الكلي يولّد قوة دافعة.'},
- approach:{kind:'mc',tag:'b1',q:'يُقرَّب القطب الشمالي لمغناطيس من طرف ملف. ما نوع القطب المتكوّن عند هذا الطرف؟',o:['شمالي، ليتنافر مع المغناطيس ويعاكس الاقتراب','جنوبي','لا يتكون قطب','يتغير عشوائياً'],a:0,sol:'قانون لنز: يعاكس التغير (الاقتراب) بالتنافر.'},
- away:{kind:'mc',tag:'x',q:'يُبعَد القطب الشمالي لمغناطيس عن طرف ملف. ما القطب المتكوّن عند هذا الطرف؟',o:['جنوبي، ليجذب المغناطيس ويعاكس الابتعاد','شمالي','لا يتكون قطب','قطبان معاً'],a:0,sol:'يعاكس التغير (الابتعاد) بالتجاذب.'},
- still:{kind:'mc',tag:'x',q:'مغناطيس ساكن داخل ملف متصل بجلفانوميتر. ما قراءة الجلفانوميتر؟',o:['صفر، لأن الفيض لا يتغير','قراءة ثابتة كبيرة','تتذبذب','تزداد مع الزمن'],a:0,sol:'لا حث دون تغير في الفيض.'},
+ approach:{kind:'mc',tag:'b1',svg:magCoilSVG('approach'),q:'يُقرَّب القطب الشمالي لمغناطيس من طرف ملف. ما نوع القطب المتكوّن عند هذا الطرف؟',o:['شمالي، ليتنافر مع المغناطيس ويعاكس الاقتراب','جنوبي','لا يتكون قطب','يتغير عشوائياً'],a:0,sol:'قانون لنز: يعاكس التغير (الاقتراب) بالتنافر.'},
+ away:{kind:'mc',tag:'x',svg:magCoilSVG('away'),q:'يُبعَد القطب الشمالي لمغناطيس عن طرف ملف. ما القطب المتكوّن عند هذا الطرف؟',o:['جنوبي، ليجذب المغناطيس ويعاكس الابتعاد','شمالي','لا يتكون قطب','قطبان معاً'],a:0,sol:'يعاكس التغير (الابتعاد) بالتجاذب.'},
+ still:{kind:'mc',tag:'x',svg:magCoilSVG('still'),q:'مغناطيس ساكن داخل ملف متصل بجلفانوميتر. ما قراءة الجلفانوميتر؟',o:['صفر، لأن الفيض لا يتغير','قراءة ثابتة كبيرة','تتذبذب','تزداد مع الزمن'],a:0,sol:'لا حث دون تغير في الفيض.'},
  slope:{kind:'mc',tag:'b2',q:'في تمثيل بياني لكثافة الفيض B مقابل الزمن t عبر ملف، متى تكون القوة الدافعة المستحثة صفراً؟',o:['في الفترة التي يكون فيها B ثابتاً (المنحنى أفقي)','عندما يكون B أكبر ما يمكن','عندما يكون الميل أكبر','دائماً'],a:0,sol:'ε تتناسب مع ميل منحنى (B – t).'},
  brake:{kind:'mc',tag:'x',q:'سلكان نحاسيان متماثلان يسقطان من الارتفاع نفسه، أحدهما يمر عبر مجال مغناطيسي. أيهما يصل الأرض أولاً؟',o:['السلك الذي لا يمر بالمجال','السلك الذي يمر بالمجال','يصلان معاً','لا يمكن التحديد'],a:0,sol:'التيار المستحث في السلك المار بالمجال يولّد قوة تعاكس حركته (كبح مغناطيسي).'}
 };
-const gEmfDir=()=>{const [v,b,i]=perpPair();return{kind:'mc',tag:'x',q:`موصل يتحرك ${DN[v]} داخل مجال مغناطيسي ${DN[b]}. ما اتجاه التيار المستحث فيه؟`,o:opt4(i),a:0,sol:`قاعدة فلمنج لليد اليمنى: الإبهام = الحركة، السبابة = المجال، الوسطى = التيار ⇒ ${DN[i]}.`}};
-const gBLv=()=>{const B=pick([0.25,0.5,0.88]),L=pick([0.4,0.07,0.2]),v=pick([8,3,5]);const e=B*L*v;return{kind:'num',tag:pick(['b1','x']),q:`موصل طوله ${E(L+' m')} يتحرك بسرعة ${E(v+' m s⁻¹')} عمودياً على مجال ${E(B+' T')}. احسب القوة الدافعة المستحثة.`,ans:e,rel:.02,unit:'V',
+const gEmfDir=()=>{const [v,b,i]=perpPair();return{kind:'mc',tag:'x',svg:dirSVG(null,b,{k:'v',d:v,lab:'v'},i==='L'?'R':i==='D'?'U':i==='I'?'O':i),q:`موصل يتحرك ${DN[v]} داخل مجال مغناطيسي ${DN[b]}. ما اتجاه التيار المستحث فيه؟`,o:opt4(i),a:0,sol:`قاعدة فلمنج لليد اليمنى: الإبهام = الحركة، السبابة = المجال، الوسطى = التيار ⇒ ${DN[i]}.`}};
+const gBLv=()=>{const B=pick([0.25,0.5,0.88]),L=pick([0.4,0.07,0.2]),v=pick([8,3,5]);const e=B*L*v;return{kind:'num',tag:pick(['b1','x']),svg:rodSVG(L+' m',v+' m s⁻¹'),q:`موصل طوله ${E(L+' m')} يتحرك بسرعة ${E(v+' m s⁻¹')} عمودياً على مجال ${E(B+' T')}. احسب القوة الدافعة المستحثة.`,ans:e,rel:.02,unit:'V',
   sol:`${E(`ε = BLv = ${B}×${L}×${v} = ${fx(e,3)} V`)}`}};
-const gSweep=()=>{const L=pick([0.07,0.1]),d=pick([0.15,0.2]),B=pick([0.88,0.5]),t=pick([0.05,0.1]);const e=B*L*d/t;return{kind:'num',tag:'a2',q:`سلك طوله ${E(L+' m')} يتحرك عمودياً على مجال ${E(B+' T')} مسافة ${E(d+' m')} خلال ${E(t+' s')}. احسب القوة الدافعة المستحثة.`,ans:e,rel:.02,unit:'V',
+const gSweep=()=>{const L=pick([0.07,0.1]),d=pick([0.15,0.2]),B=pick([0.88,0.5]),t=pick([0.05,0.1]);const e=B*L*d/t;return{kind:'num',tag:'a2',svg:rodSVG(L+' m','v',d+' m'),q:`سلك طوله ${E(L+' m')} يتحرك عمودياً على مجال ${E(B+' T')} مسافة ${E(d+' m')} خلال ${E(t+' s')}. احسب القوة الدافعة المستحثة.`,ans:e,rel:.02,unit:'V',
   sol:`${E(`Δφ = BLd = ${sci(B*L*d,3)} Wb`)}<br>${E(`ε = Δφ/Δt = ${fx(e,3)} V`)}`}};
-const gCoilTurn=()=>{const N=pick([25,60,100]),B=pick([0.3,0.25]),r=pick([0.25,0.1]),t=pick([2,0.3,0.5]);const A=Math.PI*r*r,e=N*B*A/t;return{kind:'num',tag:'a1',
+const gCoilTurn=()=>{const N=pick([25,60,100]),B=pick([0.3,0.25]),r=pick([0.25,0.1]),t=pick([2,0.3,0.5]);const A=Math.PI*r*r,e=N*B*A/t;return{kind:'num',tag:'a1',svg:coilSVG(90,'N = '+N+' · r = '+r+' m',1),
   q:`ملف دائري ${E(N)} لفة نصف قطره ${E(r+' m')} عمودي على مجال ${E(B+' T')}، دار حتى أصبح موازياً للمجال خلال ${E(t+' s')}. احسب متوسط القوة الدافعة المستحثة.`,ans:e,rel:.03,unit:'V',
   sol:`${E(`Nφ₁ = NBA = ${fx(N*B*A,3)} Wb`)}، ${E('Nφ₂ = 0')}<br>${E(`ε = Δ(Nφ)/Δt = ${fx(e,3)} V`)}`}};
-const gTri=()=>{const b=pick([0.6,0.4]),h=pick([0.2,0.3]),B=pick([8e-3,5e-3]),N=pick([100,200]),t=pick([0.1,0.2]);const A=b*h/2,e=N*A*B/t;return{kind:'num',tag:'a1',
+const gTri=()=>{const b=pick([0.6,0.4]),h=pick([0.2,0.3]),B=pick([8e-3,5e-3]),N=pick([100,200]),t=pick([0.1,0.2]);const A=b*h/2,e=N*A*B/t;return{kind:'num',tag:'a1',svg:frameSVG(b+' m',h+' m','I',{tri:1,out:t+' s'}),
   q:`ملف مثلثي قاعدته ${E(b+' m')} وارتفاعه ${E(h+' m')} وعدد لفاته ${E(N)}، يُسحب كاملاً من مجال ${E(sci(B,1)+' T')} عمودي عليه خلال ${E(t+' s')}. احسب متوسط القوة الدافعة.`,ans:e,rel:.03,unit:'V',
   sol:`${E(`A = ½×${b}×${h} = ${fx(A,3)} m²`)}<br>${E(`ε = NBA/Δt = ${fx(e,3)} V`)}`}};
-const gTime=()=>{const N=pick([200,100]),B=pick([0.09,0.05]),A=pick([1.6e-3,2e-3]),e=pick([15,10]);const t=N*B*A/e;return{kind:'sci',tag:'b2',
+const gTime=()=>{const N=pick([200,100]),B=pick([0.09,0.05]),A=pick([1.6e-3,2e-3]),e=pick([15,10]);const t=N*B*A/e;return{kind:'sci',tag:'b2',svg:frameSVG('','','I',{w:100,out:'Δt = ?',lab:'N = '+N}),
   q:`ملف ${E(N)} لفة مساحته ${E(sci(A,2)+' m²')} يخرج كاملاً من مجال ${E(B+' T')} عمودي عليه، فتتولد قوة دافعة متوسطها ${E(e+' V')}. احسب زمن خروجه.`,ans:t,unit:'s',sol:`${E(`Δt = NBA/ε = ${sci(t)} s`)}`}};
-const gWindow=()=>{const a=0.85,b=0.6,B=1.8e-4,t=pick([0.2,0.1,0.5]);const e=a*b*B/t;return{kind:'sci',tag:'b2',
+const gWindow=()=>{const a=0.85,b=0.6,B=1.8e-4,t=pick([0.2,0.1,0.5]);const e=a*b*B/t;return{kind:'sci',tag:'b2',svg:frameSVG('0.85 m','0.60 m','O'),
   q:`إطار نافذة من الألمنيوم ${E('0.85 m × 0.60 m')}، ومركبة المجال الأرضي العمودية عليه ${E('1.8×10⁻⁴ T')}. فُتحت النافذة فأصبح الفيض عبرها صفراً خلال ${E(t+' s')}. احسب متوسط القوة الدافعة المستحثة.`,ans:e,unit:'V',
   sol:`${E(`φ = ${sci(a*b*B,3)} Wb`)}<br>${E(`ε = φ/Δt = ${sci(e)} V`)}`}};
 

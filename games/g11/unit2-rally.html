@@ -207,6 +207,53 @@ async function lbRender(){
   }catch(e){ box.hidden=true }
 }
 
+/* ================= مكتبة الرسوم التوضيحية للأسئلة ================= */
+const FZ=`<defs><marker id="fz" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+<pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--muted)" stroke-width="1.5"/></pattern></defs>`;
+const fig=(w,h,body)=>`<svg class="diagram" viewBox="0 0 ${w} ${h}" aria-hidden="true">${FZ}${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=2,dash)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const ar=(x1,y1,x2,y2,c='var(--orbit)',w=3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" marker-end="url(#fz)"/>`;
+const tx=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>`<text x="${x}" y="${y}" text-anchor="${anc}" fill="${c}" font-size="${sz}"${wt?` font-weight="${wt}"`:''} paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round">${s}</text>`;
+/* خط أبعاد بسهمين مع تسمية */
+const dim=(x1,y1,x2,y2,lab,c='var(--muted)',off=0)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x2-x1)<Math.abs(y2-y1);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.5" marker-start="url(#fz)" marker-end="url(#fz)"/>`+
+  (vert?tx(mx+(off||8),my+4,lab,c,off<0?'end':'start'):tx(mx,my+(off||-7),lab,c))};
+const ground=(x1,x2,y)=>`<rect x="${x1}" y="${y}" width="${x2-x1}" height="9" fill="url(#hz)"/>`+ln(x1,y,x2,y,'var(--ink)',2);
+const ball=(x,y,r=7,c='var(--sun)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+/* قوس زاوية: الزوايا بالدرجات من +x عكس عقارب الساعة (المحور y للأعلى) */
+const angArc=(cx,cy,r,a1,a2,lab,c='var(--sun)')=>{const P=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];const [x1,y1]=P(a1),[x2,y2]=P(a2),sw=a2>a1?0:1,lg=Math.abs(a2-a1)>180?1:0;
+  const [lx,ly]=P((a1+a2)/2).map((v,i)=>i?cy+(v-cy)*1.55+4:cx+(v-cx)*1.55);
+  return `<path d="M${x1} ${y1}A${r} ${r} 0 ${lg} ${sw} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="1.5"/>`+(lab?tx(lx,ly,lab,c):'')};
+/* سهم من نقطة بزاوية وطول */
+const arA=(x,y,deg,len,c,w)=>ar(x,y,x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180),c,w);
+const endA=(x,y,deg,len)=>[x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180)];
+/* رموز التيار/المجال: خارج الصفحة ⊙ وداخلها ⊗ */
+const dotO=(x,y,r=8,c='var(--orbit)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r/3.2}" fill="${c}"/>`;
+const crsI=(x,y,r=8,c='var(--orbit)')=>{const k=r*.62;return `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/>`+ln(x-k,y-k,x+k,y+k,c,2)+ln(x-k,y+k,x+k,y-k,c,2)};
+const fdot=(x,y,c='var(--muted)')=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/>`;
+const fx2=(x,y,c='var(--muted)')=>ln(x-3.5,y-3.5,x+3.5,y+3.5,c,1.6)+ln(x-3.5,y+3.5,x+3.5,y-3.5,c,1.6);
+/* منطقة مجال منتظم: dir = R|L|U|D|O|I */
+function fieldReg(x,y,w,h,dir,c='var(--muted)',step=26){let s='';
+  if(dir==='O'||dir==='I'){for(let i=x+step/2;i<x+w;i+=step)for(let j=y+step/2;j<y+h;j+=step)s+=dir==='O'?fdot(i,j,c):fx2(i,j,c)}
+  else if(dir==='R'||dir==='L'){for(let j=y+step/2;j<y+h;j+=step)s+=dir==='R'?ar(x+4,j,x+w-4,j,c,1.4):ar(x+w-4,j,x+4,j,c,1.4)}
+  else{for(let i=x+step/2;i<x+w;i+=step)s+=dir==='U'?ar(i,y+h-4,i,y+4,c,1.4):ar(i,y+4,i,y+h-4,c,1.4)}
+  return s}
+/* مكعب/صندوق */
+const box=(x,y,w,h,lab='',c='var(--ink)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--surface2)" stroke="${c}" stroke-width="2"/>`+(lab?tx(x+w/2,y+h/2+4,lab):'');
+/* أسهم القوى على صندوق مركزه (cx,cy): {r:[lab],l:[lab],u:lab,d:lab} */
+function forcesBox(f,lab,o={}){const cx=160,cy=o.cy||95,hw=32;let s=box(cx-hw,cy-hw,2*hw,2*hw,lab);
+  const RR=f.r||[],LL=f.l||[];
+  RR.forEach((t,i)=>{const y=cy+(i-(RR.length-1)/2)*24;s+=ar(cx+hw,y,cx+hw+70,y,'var(--ok)')+tx(cx+hw+38,y-7,t,'var(--ok)')});
+  LL.forEach((t,i)=>{const y=cy+(i-(LL.length-1)/2)*24;s+=ar(cx-hw,y,cx-hw-70,y,'var(--bad)')+tx(cx-hw-38,y-7,t,'var(--bad)')});
+  if(f.u)s+=ar(cx,cy-hw,cx,cy-hw-50,'var(--orbit)')+tx(cx+8,cy-hw-34,f.u,'var(--orbit)','start');
+  const dx=o.spring?-46:0;if(f.d)s+=ar(cx+dx,cy+(o.spring?0:hw),cx+dx,cy+hw+50,'var(--sun)')+tx(cx+dx+(o.spring?-8:8),cy+hw+44,f.d,'var(--sun)',o.spring?'end':'start');
+  if(o.spring){let z=`M${cx} ${cy+hw}`;for(let i=1;i<=8;i++)z+=` L${cx+(i%2?14:-14)} ${cy+hw+i*6}`;z+=` L${cx} ${cy+hw+54}`;s+=`<path d="${z}" fill="none" stroke="var(--muted)" stroke-width="2"/>`+ground(80,240,cy+hw+54)}
+  if(o.floor)s+=ground(60,260,cy+hw);
+  return fig(320,o.h||190,s)}
+/* نص فوق خلفية معتمة */
+const tb=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>{const w=String(s).replace(/<[^>]+>/g,'').length*sz*.62+8,x0=anc==='middle'?x-w/2:anc==='end'?x-w+4:x-4;
+  return `<rect x="${x0}" y="${y-sz+1}" width="${w}" height="${sz+5}" rx="3" fill="var(--bg)" opacity=".9"/>`+tx(x,y,s,c,anc,sz,wt)};
+
 const SRC={a1:'اختبار نهائي 2024/2025 · الدور الأول',a2:'اختبار نهائي 2024/2025 · الدور الثاني',b1:'اختبار نهائي 2023/2024 · الدور الأول',b2:'اختبار نهائي 2023/2024 · الدور الثاني',
   c1:'اختبار نهائي 2025/2026 · الدور الأول',c2:'اختبار نهائي 2025/2026 · الدور الثاني',d1:'اختبار نهائي 2022/2023 · الدور الأول',d2:'اختبار نهائي 2022/2023 · الدور الثاني',x:'بنمط أسئلة الاختبارات النهائية'};
 const fx=(x,d=2)=>(+x.toFixed(d)).toString();
@@ -241,7 +288,7 @@ const gBack=()=>{const a=pick([200,150,80,50]),b=pick([150,60,30,40]);if(a===b)r
   {kind:'num',tag:'x',q:`تحركت دراجة ${E(a+' m')} نحو ${dirs[0]}، ثم عادت ${E(b+' m')} نحو ${dirs[1]}. احسب المسافة الكلية.`,ans:a+b,rel:.001,unit:'m',sol:`${E(`${a} + ${b} = ${a+b} m`)}`},
   {kind:'num',tag:'x',q:`تحركت دراجة ${E(a+' m')} نحو ${dirs[0]}، ثم عادت ${E(b+' m')} نحو ${dirs[1]}. احسب مقدار الإزاحة النهائية.`,ans:Math.abs(a-b)||1e-9,rel:.001,unit:'m',sol:`${E(`(+${a}) + (−${b}) = ${a-b} m`)}${a===b?' (عاد لنقطة البداية)':` نحو ${a>b?dirs[0]:dirs[1]}`}`}])};
 const PY=[[3,4],[6,8],[5,12],[8,15],[80,60],[300,400],[4,5],[9,12],[7,24]];
-const gPerpDist=()=>{const [a,b]=pick(PY);const u=pick(['m','km']);const R=Math.hypot(a,b);return{kind:'num',tag:pick(['c2','x']),q:`سار شخص ${E(a+' '+u)} نحو الشرق، ثم ${E(b+' '+u)} نحو الشمال. احسب مقدار إزاحته الكلية.`,ans:R,rel:.01,unit:u,
+const gPerpDist=()=>{const [a,b]=pick(PY);const u=pick(['m','km']);const R=Math.hypot(a,b);return{kind:'num',tag:pick(['c2','x']),svg:vecSVG([[a,0,a+' '+u],[b,90,b+' '+u]],'s = ?'),q:`سار شخص ${E(a+' '+u)} نحو الشرق، ثم ${E(b+' '+u)} نحو الشمال. احسب مقدار إزاحته الكلية.`,ans:R,rel:.01,unit:u,
   sol:`المساران متعامدان: ${E(`s = √(${a}² + ${b}²) = ${fx(R,2)} ${u}`)}<br>(المسافة الكلية ${E(a+b+' '+u)})`}};
 
 /* ================= STATION 3: السرعة والسرعة المتجهة (2.1، 2.4) ================= */
@@ -308,23 +355,36 @@ const S4B={
 };
 
 /* ================= STATION 5: جمع المتجهات (2.7) ================= */
+/* ===== رسم المتجهات (ذيل-رأس) ===== */
+/* segs: [[طول, زاوية من الشرق نحو الشمال, تسمية]]، res: تسمية المحصلة، o.ang: تسمية زاوية المحصلة */
+function vecSVG(segs,res,o={}){let x=0,y=0;const P=[[0,0]];segs.forEach(([L,a])=>{x+=L*Math.cos(a*DEG);y+=L*Math.sin(a*DEG);P.push([x,y])});
+  const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),mnx=Math.min(...xs),mxx=Math.max(...xs),mny=Math.min(...ys),mxy=Math.max(...ys);
+  const sc=Math.min(170/((mxx-mnx)||1),130/((mxy-mny)||1));const X=v=>90+(v-mnx)*sc,Y=v=>165-(v-mny)*sc;
+  let s=ar(292,60,292,22,'var(--muted)',2)+tx(292,16,'N','var(--muted)','middle',12,700)+ar(270,70,304,70,'var(--muted)',2)+tx(312,74,'E','var(--muted)','start',12,700);
+  const cols=['var(--sun)','var(--planet)','var(--ok)'];
+  segs.forEach(([L,a,lab],i)=>{const [x1,y1]=P[i],[x2,y2]=P[i+1];const mx=(X(x1)+X(x2))/2,my=(Y(y1)+Y(y2))/2,nx=-Math.sin(a*DEG),ny=-Math.cos(a*DEG);
+    const hz=Math.abs(Math.sin(a*DEG))<.2,vt=Math.abs(Math.cos(a*DEG))<.2;s+=ar(X(x1),Y(y1),X(x2),Y(y2),cols[i%3],3.5)+(hz?tb(mx,my+20,lab,cols[i%3]):vt?tb(mx+10,my+4,lab,cols[i%3],'start'):tb(mx+Math.sin(a*DEG)*14,my+Math.cos(a*DEG)*14+6,lab,cols[i%3],'start'))});
+  if(res){const [ex,ey]=P[P.length-1];s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(ex)}" y2="${Y(ey)}" stroke="var(--orbit)" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#fz)"/>`+tb((X(0)+X(ex))/2-12,(Y(0)+Y(ey))/2-6,res,'var(--orbit)','end');
+    if(o.ang)s+=angArc(X(0),Y(0),30,0,Math.atan2(ey,ex)/DEG,o.ang,'var(--orbit)');}
+  s+=`<circle cx="${X(0)}" cy="${Y(0)}" r="4" fill="var(--ink)"/>`;
+  return fig(320,190,s)}
 const gPerpV=()=>{const [a,b]=pick([[8,6],[10,5],[12,5],[4,3],[20,15]]);const R=Math.hypot(a,b),th=Math.atan2(b,a)/DEG;return pick([
-  {kind:'num',tag:pick(['c1','a1']),q:`سفينة تبحر بسرعة ${E(a+' m s⁻¹')} شرقاً، وتهب رياح سرعتها ${E(b+' m s⁻¹')} شمالاً. احسب مقدار السرعة المحصّلة.`,ans:R,rel:.01,unit:'m s⁻¹',sol:`${E(`v = √(${a}² + ${b}²) = ${fx(R,2)} m s⁻¹`)}`},
-  {kind:'num',tag:'c1',q:`سفينة تبحر بسرعة ${E(a+' m s⁻¹')} شرقاً، وتهب رياح سرعتها ${E(b+' m s⁻¹')} شمالاً. احسب زاوية اتجاه السرعة المحصّلة شمال الشرق (بالدرجات).`,ans:th,rel:.02,unit:'°',sol:`${E(`tanθ = ${b}/${a}`)} ⇒ ${E(`θ = ${fx(th,1)}°`)} شمال الشرق`}])};
-const gDispAngle=()=>{const [a,b]=pick([[300,400],[3,4],[4,5],[80,60]]);const th=Math.atan2(b,a)/DEG;return{kind:'num',tag:'c2',q:`طائرة شراعية تطير ${E(a+' m')} شرقاً ثم ${E(b+' m')} شمالاً. احسب زاوية اتجاه الإزاحة الكلية شمال الشرق (بالدرجات).`,ans:th,rel:.02,unit:'°',
+  {kind:'num',tag:pick(['c1','a1']),svg:vecSVG([[a,0,a+' m s⁻¹'],[b,90,b+' m s⁻¹']],'v = ?'),q:`سفينة تبحر بسرعة ${E(a+' m s⁻¹')} شرقاً، وتهب رياح سرعتها ${E(b+' m s⁻¹')} شمالاً. احسب مقدار السرعة المحصّلة.`,ans:R,rel:.01,unit:'m s⁻¹',sol:`${E(`v = √(${a}² + ${b}²) = ${fx(R,2)} m s⁻¹`)}`},
+  {kind:'num',tag:'c1',svg:vecSVG([[a,0,a+' m s⁻¹'],[b,90,b+' m s⁻¹']],'v',{ang:'θ = ?'}),q:`سفينة تبحر بسرعة ${E(a+' m s⁻¹')} شرقاً، وتهب رياح سرعتها ${E(b+' m s⁻¹')} شمالاً. احسب زاوية اتجاه السرعة المحصّلة شمال الشرق (بالدرجات).`,ans:th,rel:.02,unit:'°',sol:`${E(`tanθ = ${b}/${a}`)} ⇒ ${E(`θ = ${fx(th,1)}°`)} شمال الشرق`}])};
+const gDispAngle=()=>{const [a,b]=pick([[300,400],[3,4],[4,5],[80,60]]);const th=Math.atan2(b,a)/DEG;return{kind:'num',tag:'c2',svg:vecSVG([[a,0,a+' m'],[b,90,b+' m']],'s',{ang:'θ = ?'}),q:`طائرة شراعية تطير ${E(a+' m')} شرقاً ثم ${E(b+' m')} شمالاً. احسب زاوية اتجاه الإزاحة الكلية شمال الشرق (بالدرجات).`,ans:th,rel:.02,unit:'°',
   sol:`${E(`s = √(${a}² + ${b}²) = ${fx(Math.hypot(a,b),2)} m`)}<br>${E(`tanθ = ${b}/${a}`)} ⇒ ${E(`θ = ${fx(th,1)}°`)}`}};
 const gLineV=()=>{const A=pick([10,12,8,15]),B=pick([5,6,4,3]);const same=Math.random()<.5;return{kind:'num',tag:same?'b1':'a2',
   q:`المتجه A مقداره ${E(A+' m s⁻¹')} نحو الشرق، والمتجه B مقداره ${E(B+' m s⁻¹')} نحو ${same?'الشرق':'الغرب'}. احسب مقدار ${same?E('A − B'):'محصلة A و B'}.`,ans:A-B,rel:.001,unit:'m s⁻¹',
   sol:`على خط واحد: ${E(`${A} − ${B} = ${A-B} m s⁻¹`)} نحو الشرق`}};
-const gMissing=()=>{const [R,b]=pick([[100,70],[50,30],[25,7],[13,5]]);const A=Math.sqrt(R*R-b*b);return{kind:'num',tag:'a2',q:`محصلة إزاحتين متعامدتين ${E(R+' m')}، وإحداهما ${E(b+' m')}. احسب مقدار الإزاحة الأخرى A.`,ans:A,rel:.01,unit:'m',
+const gMissing=()=>{const [R,b]=pick([[100,70],[50,30],[25,7],[13,5]]);const A=Math.sqrt(R*R-b*b);return{kind:'num',tag:'a2',svg:vecSVG([[A,0,'A = ?'],[b,90,b+' m']],R+' m'),q:`محصلة إزاحتين متعامدتين ${E(R+' m')}، وإحداهما ${E(b+' m')}. احسب مقدار الإزاحة الأخرى A.`,ans:A,rel:.01,unit:'m',
   sol:`${E(`A² + ${b}² = ${R}²`)} ⇒ ${E(`A = √(${R*R} − ${b*b}) = ${fx(A,1)} m`)}`}};
-const gComp=()=>{const a=pick([5,6,4]),b=pick([3,4,2]),ang=pick([60,30,45]);const ex=a+b*Math.cos(ang*DEG),ny=b*Math.sin(ang*DEG),R=Math.hypot(ex,ny);return{kind:'num',tag:'b1',
+const gComp=()=>{const a=pick([5,6,4]),b=pick([3,4,2]),ang=pick([60,30,45]);const ex=a+b*Math.cos(ang*DEG),ny=b*Math.sin(ang*DEG),R=Math.hypot(ex,ny);return{kind:'num',tag:'b1',svg:vecSVG([[a,0,a+' km'],[b,ang,b+' km']],'s = ?'),
   q:`تحركت شاحنة ${E(a+' km')} شرقاً، ثم ${E(b+' km')} بزاوية ${E(ang+'°')} شمال الشرق. احسب مقدار إزاحتها الكلية.`,ans:R,rel:.02,unit:'km',
   sol:`مركبة الشرق: ${E(`${a} + ${b}cos${ang}° = ${fx(ex,2)}`)}<br>مركبة الشمال: ${E(`${b}sin${ang}° = ${fx(ny,2)}`)}<br>${E(`s = √(${fx(ex,2)}² + ${fx(ny,2)}²) = ${fx(R,2)} km`)}`}};
-const gComp2=()=>{const a=pick([4,6]),b=pick([3,2,5]);const n=a*Math.cos(45*DEG)+b,e=a*Math.sin(45*DEG),R=Math.hypot(n,e);return{kind:'num',tag:'d1',
+const gComp2=()=>{const a=pick([4,6]),b=pick([3,2,5]);const n=a*Math.cos(45*DEG)+b,e=a*Math.sin(45*DEG),R=Math.hypot(n,e);return{kind:'num',tag:'d1',svg:vecSVG([[a,45,a+' km'],[b,90,b+' km']],'s = ?'),
   q:`تبحر سفينة ${E(a+' km')} بزاوية ${E('45°')} شمال الشرق، ثم تنعطف نحو الشمال مسافة ${E(b+' km')}. احسب مقدار محصلة الإزاحة.`,ans:R,rel:.02,unit:'km',
   sol:`الشمال: ${E(`${a}cos45° + ${b} = ${fx(n,2)}`)}، الشرق: ${E(`${a}sin45° = ${fx(e,2)}`)}<br>${E(`s = ${fx(R,2)} km`)}`}};
-const gAvgVel=()=>{const [x,y]=pick([[800,600],[300,400],[600,800]]),t=pick([60,50,100]);const s=Math.hypot(x,y);return{kind:'num',tag:'b2',
+const gAvgVel=()=>{const [x,y]=pick([[800,600],[300,400],[600,800]]),t=pick([60,50,100]);const s=Math.hypot(x,y);return{kind:'num',tag:'b2',svg:vecSVG([[x,0,x+' m'],[y,90,y+' m']],'s').replace('>N<','>↑<').replace('>E<','>→<'),
   q:`قارب يتحرك في خط مستقيم من A إلى B: ${E(x+' m')} أفقياً و${E(y+' m')} رأسياً، خلال ${E(t+' s')}. احسب مقدار سرعته المتجهة المتوسطة.`,ans:s/t,rel:.01,unit:'m s⁻¹',
   sol:`${E(`s = √(${x}² + ${y}²) = ${s} m`)}<br>${E(`v = ${s}/${t} = ${fx(s/t,2)} m s⁻¹`)}`}};
 const S5B={

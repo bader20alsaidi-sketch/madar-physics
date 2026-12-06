@@ -207,6 +207,53 @@ async function lbRender(){
   }catch(e){ box.hidden=true }
 }
 
+/* ================= مكتبة الرسوم التوضيحية للأسئلة ================= */
+const FZ=`<defs><marker id="fz" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+<pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--muted)" stroke-width="1.5"/></pattern></defs>`;
+const fig=(w,h,body)=>`<svg class="diagram" viewBox="0 0 ${w} ${h}" aria-hidden="true">${FZ}${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=2,dash)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const ar=(x1,y1,x2,y2,c='var(--orbit)',w=3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" marker-end="url(#fz)"/>`;
+const tx=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>`<text x="${x}" y="${y}" text-anchor="${anc}" fill="${c}" font-size="${sz}"${wt?` font-weight="${wt}"`:''} paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round">${s}</text>`;
+/* خط أبعاد بسهمين مع تسمية */
+const dim=(x1,y1,x2,y2,lab,c='var(--muted)',off=0)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x2-x1)<Math.abs(y2-y1);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.5" marker-start="url(#fz)" marker-end="url(#fz)"/>`+
+  (vert?tx(mx+(off||8),my+4,lab,c,off<0?'end':'start'):tx(mx,my+(off||-7),lab,c))};
+const ground=(x1,x2,y)=>`<rect x="${x1}" y="${y}" width="${x2-x1}" height="9" fill="url(#hz)"/>`+ln(x1,y,x2,y,'var(--ink)',2);
+const ball=(x,y,r=7,c='var(--sun)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+/* قوس زاوية: الزوايا بالدرجات من +x عكس عقارب الساعة (المحور y للأعلى) */
+const angArc=(cx,cy,r,a1,a2,lab,c='var(--sun)')=>{const P=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];const [x1,y1]=P(a1),[x2,y2]=P(a2),sw=a2>a1?0:1,lg=Math.abs(a2-a1)>180?1:0;
+  const [lx,ly]=P((a1+a2)/2).map((v,i)=>i?cy+(v-cy)*1.55+4:cx+(v-cx)*1.55);
+  return `<path d="M${x1} ${y1}A${r} ${r} 0 ${lg} ${sw} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="1.5"/>`+(lab?tx(lx,ly,lab,c):'')};
+/* سهم من نقطة بزاوية وطول */
+const arA=(x,y,deg,len,c,w)=>ar(x,y,x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180),c,w);
+const endA=(x,y,deg,len)=>[x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180)];
+/* رموز التيار/المجال: خارج الصفحة ⊙ وداخلها ⊗ */
+const dotO=(x,y,r=8,c='var(--orbit)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r/3.2}" fill="${c}"/>`;
+const crsI=(x,y,r=8,c='var(--orbit)')=>{const k=r*.62;return `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/>`+ln(x-k,y-k,x+k,y+k,c,2)+ln(x-k,y+k,x+k,y-k,c,2)};
+const fdot=(x,y,c='var(--muted)')=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/>`;
+const fx2=(x,y,c='var(--muted)')=>ln(x-3.5,y-3.5,x+3.5,y+3.5,c,1.6)+ln(x-3.5,y+3.5,x+3.5,y-3.5,c,1.6);
+/* منطقة مجال منتظم: dir = R|L|U|D|O|I */
+function fieldReg(x,y,w,h,dir,c='var(--muted)',step=26){let s='';
+  if(dir==='O'||dir==='I'){for(let i=x+step/2;i<x+w;i+=step)for(let j=y+step/2;j<y+h;j+=step)s+=dir==='O'?fdot(i,j,c):fx2(i,j,c)}
+  else if(dir==='R'||dir==='L'){for(let j=y+step/2;j<y+h;j+=step)s+=dir==='R'?ar(x+4,j,x+w-4,j,c,1.4):ar(x+w-4,j,x+4,j,c,1.4)}
+  else{for(let i=x+step/2;i<x+w;i+=step)s+=dir==='U'?ar(i,y+h-4,i,y+4,c,1.4):ar(i,y+4,i,y+h-4,c,1.4)}
+  return s}
+/* مكعب/صندوق */
+const box=(x,y,w,h,lab='',c='var(--ink)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--surface2)" stroke="${c}" stroke-width="2"/>`+(lab?tx(x+w/2,y+h/2+4,lab):'');
+/* أسهم القوى على صندوق مركزه (cx,cy): {r:[lab],l:[lab],u:lab,d:lab} */
+function forcesBox(f,lab,o={}){const cx=160,cy=o.cy||95,hw=32;let s=box(cx-hw,cy-hw,2*hw,2*hw,lab);
+  const RR=f.r||[],LL=f.l||[];
+  RR.forEach((t,i)=>{const y=cy+(i-(RR.length-1)/2)*24;s+=ar(cx+hw,y,cx+hw+70,y,'var(--ok)')+tx(cx+hw+38,y-7,t,'var(--ok)')});
+  LL.forEach((t,i)=>{const y=cy+(i-(LL.length-1)/2)*24;s+=ar(cx-hw,y,cx-hw-70,y,'var(--bad)')+tx(cx-hw-38,y-7,t,'var(--bad)')});
+  if(f.u)s+=ar(cx,cy-hw,cx,cy-hw-50,'var(--orbit)')+tx(cx+8,cy-hw-34,f.u,'var(--orbit)','start');
+  const dx=o.spring?-46:0;if(f.d)s+=ar(cx+dx,cy+(o.spring?0:hw),cx+dx,cy+hw+50,'var(--sun)')+tx(cx+dx+(o.spring?-8:8),cy+hw+44,f.d,'var(--sun)',o.spring?'end':'start');
+  if(o.spring){let z=`M${cx} ${cy+hw}`;for(let i=1;i<=8;i++)z+=` L${cx+(i%2?14:-14)} ${cy+hw+i*6}`;z+=` L${cx} ${cy+hw+54}`;s+=`<path d="${z}" fill="none" stroke="var(--muted)" stroke-width="2"/>`+ground(80,240,cy+hw+54)}
+  if(o.floor)s+=ground(60,260,cy+hw);
+  return fig(320,o.h||190,s)}
+/* نص فوق خلفية معتمة */
+const tb=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>{const w=String(s).replace(/<[^>]+>/g,'').length*sz*.62+8,x0=anc==='middle'?x-w/2:anc==='end'?x-w+4:x-4;
+  return `<rect x="${x0}" y="${y-sz+1}" width="${w}" height="${sz+5}" rx="3" fill="var(--bg)" opacity=".9"/>`+tx(x,y,s,c,anc,sz,wt)};
+
 const SRC={a1:'اختبار نهائي 2024/2025 · الدور الأول',a2:'اختبار نهائي 2024/2025 · الدور الثاني',b1:'اختبار نهائي 2023/2024 · الدور الأول',b2:'اختبار نهائي 2023/2024 · الدور الثاني',
   t:'الاختبار التجريبي 2023/2024',c1:'اختبار نهائي 2025/2026 · الدور الأول',x:'بنمط أسئلة الاختبارات النهائية'};
 const QE=1.6e-19;
@@ -271,7 +318,27 @@ const S2B={
  volt:{kind:'mc',tag:'x',q:'الفولت (V) يكافئ:',o:['J C⁻¹','C J⁻¹','J s⁻¹','C s⁻¹'],a:0,ltr:1,sol:`${E('V = W/Q')} ⇒ ${E('1 V = 1 J C⁻¹')}`},
  internal:{kind:'mc',tag:'a1',q:'استُبدلت بطارية مقاومتها الداخلية مهملة ببطارية لها نفس القوة الدافعة لكن مقاومتها الداخلية غير مهملة. ماذا يحدث للطاقة المنقولة لكل وحدة شحنة في مقاومة خارجية؟',o:['تقل','تزيد','لا تتغير','تصبح صفراً'],a:0,sol:'تزداد المقاومة الكلية فيقل التيار، فيقل فرق الجهد على المقاومة الخارجية.'}
 };
-const gSeriesW=()=>{const V=pick([6,9,12]),R1=pick([10,4,6]),R2=pick([15,8,12]);const I=V/(R1+R2),V1=I*R1;return{kind:'num',tag:'a1',
+/* ===== رسوم إضافية: دوائر ومقياس الجهد وأسلاك ===== */
+const wp=(pts)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" ${W}/>`;
+function serRSVG(V,R1,R2){return fig(320,170,wp([[50,40],[270,40],[270,140],[50,140],[50,40]])+res(120,40,R1)+res(200,40,R2)+cellH(160,140,V,true))}
+function reqSVG(R1,R2,R3){return fig(330,150,wp([[20,75],[150,75]])+res(85,75,R1)+wp([[150,35],[150,115]])+wp([[150,35],[280,35],[280,115],[150,115]])+res(215,35,R2)+res(215,115,R3)+wp([[280,75],[310,75]])+
+  `<circle cx="20" cy="75" r="4" fill="var(--ink)"/><circle cx="310" cy="75" r="4" fill="var(--ink)"/>`)}
+function irSVG(e,r,R){return fig(320,175,`<rect x="110" y="110" width="100" height="50" rx="6" fill="none" stroke="var(--muted)" stroke-dasharray="4 4"/>`+wp([[60,135],[60,40],[260,40],[260,135],[60,135]])+res(160,40,R)+cellH(135,135,'',true)+res(185,135,'')+tb(160,174,e+' , r = '+r+' Ω','var(--ink)'))}
+function juncSVG(ins,out1){let s=`<circle cx="160" cy="95" r="6" fill="var(--ink)"/>`;const A=[[150,ins[0]],[210,ins[1]],[30,out1],[-40,'?']];
+  A.forEach(([a,lab],i)=>{const [x,y]=endA(160,95,a,90),[mx,my]=endA(160,95,a,52);s+=ln(160,95,x,y,'var(--orbit)',2.5)+(i<2?ar(...endA(160,95,a,70),...endA(160,95,a,30),'var(--ok)',3):ar(...endA(160,95,a,30),...endA(160,95,a,70),'var(--planet)',3))+
+    tb(...endA(160,95,a+(i%2?-16:16),66).map((v,k)=>k?v+4:v),(lab==='?'?'I = ?':lab+' A'),i<2?'var(--ok)':'var(--planet)')});
+  return fig(320,190,s)}
+/* مقياس جهد: سلك AB وخلية رئيسية وخلية مجهولة مع جلفانوميتر */
+function potSVG(top,bal,o={}){const A=50,B=290,Y=100,xc=A+(B-A)*bal;let s=wp([[A,Y],[A,40],[B,40],[B,Y]])+cellH(170,40,top,true)+ln(A,Y,B,Y,'var(--sun)',4)+tx(A-10,Y+5,'A','var(--ink)','end',13,700)+tx(B+10,Y+5,'B','var(--ink)','start',13,700);
+  s+=wp([[A,Y],[A,160],[110,160]])+cellH(125,160,o.low||'',true)+wp([[140,160],[xc,160],[xc,Y+14]])+`<circle cx="${(140+xc)/2+10}" cy="160" r="12" fill="var(--surface2)" stroke="var(--ink)" stroke-width="2"/>`+tx((140+xc)/2+10,165,'G','var(--ink)','middle',12,700)+
+     `<path d="M${xc} ${Y+14} l-6 -10 h12 z" fill="var(--sun)"/>`+tx(xc+8,Y+24,'C','var(--sun)','start',12,700);
+  if(o.lab)s+=dim(A,Y-14,xc,Y-14,o.lab,'var(--ok)',-5);
+  return fig(330,185,s)}
+function wireSVG(Llab,dlab){return fig(320,130,`<path d="M80 50 H270 A10 22 0 0 1 270 94 H80" fill="var(--surface2)" stroke="var(--sun)" stroke-width="2"/><ellipse cx="80" cy="72" rx="10" ry="22" fill="var(--line)" stroke="var(--sun)" stroke-width="2"/>`+
+  dim(80,116,270,116,Llab,'var(--ink)',-6)+dim(56,50,56,94,dlab,'var(--ink)',-8))}
+function blockSVG(L,t){return fig(320,160,`<polygon points="100,80 240,80 280,50 140,50" fill="var(--line)" stroke="var(--ink)" stroke-width="2"/><polygon points="100,80 240,80 240,120 100,120" fill="var(--surface2)" stroke="var(--ink)" stroke-width="2"/><polygon points="240,80 280,50 280,90 240,120" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`+
+  dim(100,140,240,140,L,'var(--ink)',-6)+dim(84,80,84,120,t,'var(--ink)',-8)+tb(268,40,'X = ?','var(--sun)','middle'))}
+const gSeriesW=()=>{const V=pick([6,9,12]),R1=pick([10,4,6]),R2=pick([15,8,12]);const I=V/(R1+R2),V1=I*R1;return{svg:serRSVG(V+' V','R₁='+R1+'Ω','R₂='+R2+'Ω'),kind:'num',tag:'a1',
   q:`بطارية ${E(V+' V')} مقاومتها الداخلية مهملة موصولة بمقاومتين على التوالي ${E('R₁ = '+R1+' Ω')} و${E('R₂ = '+R2+' Ω')}. احسب الطاقة المنقولة في ${E('R₁')} لكل شحنة مقدارها ${E('1 C')}.`,ans:V1,rel:.02,unit:'J',
   sol:`${E(`I = ${V}/(${R1}+${R2}) = ${fx(I,3)} A`)}<br>${E(`V₁ = IR₁ = ${fx(V1,2)} V`)}<br>${E(`W = V₁Q = ${fx(V1,2)} J`)}`}};
 const gWQV=()=>{const Q=pick([2,5,10,0.5]),V=pick([1.5,6,9,12]);return pick([
@@ -294,13 +361,13 @@ const gRratio=()=>{const l=pick([1,2,3]),dv=pick([2,3,1]),dm=pick([1,2]);if(dm==
   o:[...new Set([RF(num,den),RF(l*dv,dm),RF(den,num),RF(l,1),RF(num*2,den)])].slice(0,4),a:0,ltr:1,sol:`${E(`R₂/R₁ = (L₂/L₁) × (r₁/r₂)² = ${l} × (${dv}/${dm})² = ${fx(num/den,3)}`)}`}};
 const gLratio=()=>{const k=pick([12,8,16,18]),dv=2;const L=k/(dv*dv);return{kind:'mc',tag:'a1',q:`سلكان من النيكروم: الأول قطره d ومقاومته R، والثاني قطره d/2 ومقاومته ${E(k+'R')}. ما العلاقة بين طولي السلكين؟`,
   o:[`L₂ = ${L}L₁`,`L₂ = ${k}L₁`,`L₂ = ${k*4}L₁`,`L₂ = ${k/2}L₁`],a:0,ltr:1,sol:`${E(`R₂/R₁ = (L₂/L₁) × 4 = ${k}`)} ⇒ ${E(`L₂ = ${L}L₁`)}`}};
-const gLength=()=>{const d=pick([1.0e-4,2.0e-4,5.0e-4]),R=pick([5.0,2.0,10]),rho=pick([1.69e-8,2.8e-8,4.9e-7]);const A=Math.PI*(d/2)**2,L=R*A/rho;return{kind:'num',tag:'a2',
+const gLength=()=>{const d=pick([1.0e-4,2.0e-4,5.0e-4]),R=pick([5.0,2.0,10]),rho=pick([1.69e-8,2.8e-8,4.9e-7]);const A=Math.PI*(d/2)**2,L=R*A/rho;return{svg:wireSVG('L = ?','d'),kind:'num',tag:'a2',
   q:`سلك قطره ${E(sci(d,2)+' m')} ومقاومته ${E(R+' Ω')} والمقاومة النوعية لمادته ${E(sci(rho,3)+' Ω m')}. احسب طوله.`,ans:L,rel:.03,unit:'m',
   sol:`${E(`A = π(d/2)² = ${sci(A)} m²`)}<br>${E(`L = RA/ρ = ${L.toPrecision(3)} m`)}`}};
-const gRwire=()=>{const L=pick([0.5,1.0,2.0,3.0]),d=pick([0.20,0.40,0.50]),rho=pick([1.1e-6,4.9e-7,1.69e-8]);const A=Math.PI*(d*1e-3/2)**2,R=rho*L/A;return{kind:'num',tag:'x',
+const gRwire=()=>{const L=pick([0.5,1.0,2.0,3.0]),d=pick([0.20,0.40,0.50]),rho=pick([1.1e-6,4.9e-7,1.69e-8]);const A=Math.PI*(d*1e-3/2)**2,R=rho*L/A;return{svg:wireSVG(L+' m',d+' mm'),kind:'num',tag:'x',
   q:`سلك طوله ${E(L+' m')} وقطره ${E(d+' mm')}، والمقاومة النوعية لمادته ${E(sci(rho,3)+' Ω m')}. احسب مقاومته.`,ans:R,rel:.03,unit:'Ω',
   sol:`${E(`A = π(d/2)² = ${sci(A)} m²`)}<br>${E(`R = ρL/A = ${R.toPrecision(3)} Ω`)}`}};
-const gGraphite=()=>{const R=pick([1e-3,2e-3]),rho=800e-8,L=pick([0.050,0.040]),th=pick([0.015,0.010]);const A=rho*L/R,X=A/th;return{kind:'num',tag:'c1',
+const gGraphite=()=>{const R=pick([1e-3,2e-3]),rho=800e-8,L=pick([0.050,0.040]),th=pick([0.015,0.010]);const A=rho*L/R,X=A/th;return{svg:blockSVG(L+' m',th+' m'),kind:'num',tag:'c1',
   q:`قطعة جرافيت طولها ${E(L+' m')} وسمكها ${E(th+' m')} ومقاومتها ${E(sci(R,1)+' Ω')}. احسب عرضها X علماً أن المقاومة النوعية للجرافيت ${E('800×10⁻⁸ Ω m')}.`,ans:X,rel:.03,unit:'m',
   sol:`${E(`A = ρL/R = ${sci(A)} m²`)}<br>${E(`X = A / السمك = ${X.toPrecision(3)} m`)}`}};
 const gMaxR=()=>{const W=[['L','4r'],['L','2r'],['2L','4r'],['2L','2r']];const v=W.map(([l,r])=>(l==='2L'?2:1)/(r==='4r'?16:4));const best=v.indexOf(Math.max(...v));
@@ -313,13 +380,13 @@ const S4B={
  cons:{kind:'mc',tag:'b2',q:'قانون كيرشوف الأول يعبّر عن مبدأ حفظ:',o:['الشحنة','الكتلة','الزخم','القوة'],a:0,sol:'الشحنة لا تُفنى ولا تتجمع عند نقطة التفرع.'},
  series:{kind:'mc',tag:'x',q:'ثلاث مقاومات متساوية R موصولة على التوازي. ما المقاومة المكافئة؟',o:['R/3','3R','R','2R/3'],a:0,ltr:1,sol:`${E('1/R_eq = 3/R')} ⇒ ${E('R_eq = R/3')}`}
 };
-const gJunc=()=>{const ins=[pick([1.5,2.0,3.0]),pick([0.5,1.0,2.5])],out1=pick([0.8,1.2,1.5]);const x=ins[0]+ins[1]-out1;if(x<=0)return gJunc();return{kind:'num',tag:'x',
+const gJunc=()=>{const ins=[pick([1.5,2.0,3.0]),pick([0.5,1.0,2.5])],out1=pick([0.8,1.2,1.5]);const x=ins[0]+ins[1]-out1;if(x<=0)return gJunc();return{svg:juncSVG(ins,out1),kind:'num',tag:'x',
   q:`تدخل نقطة تفرّع تياراتٌ شدتها ${E(ins[0]+' A')} و${E(ins[1]+' A')}، ويخرج منها تيار ${E(out1+' A')} وتيار آخر I. احسب I.`,ans:x,rel:.01,unit:'A',
   sol:`قانون كيرشوف الأول: ${E(`${ins[0]} + ${ins[1]} = ${out1} + I`)} ⇒ ${E(`I = ${fx(x)} A`)}`}};
 const gLoop=()=>{const e1=pick([12,9,6]),e2=pick([3,4,5,2]),aid=Math.random()<.4,R1=pick([2,4,5]),R2=pick([3,6,10]);const I=(aid?e1+e2:e1-e2)/(R1+R2);return{kind:'num',tag:'x',svg:loopSVG(e1,e2,aid,R1,R2),
   q:`في الدائرة، المقاومة الداخلية للخليتين مهملة، والخليتان ${aid?'موصولتان بحيث تدفعان التيار في الاتجاه نفسه':'متعاكستان'}. احسب شدة التيار.`,ans:I,rel:.02,unit:'A',
   sol:`قانون كيرشوف الثاني: ${E(`${aid?`${e1} + ${e2}`:`${e1} − ${e2}`} = I(${R1} + ${R2})`)} ⇒ ${E(`I = ${fx(I,3)} A`)}`}};
-const gReq=()=>{const R1=pick([2,4,5]),R2=pick([6,12,4]),R3=pick([3,6,12]);const p=R2*R3/(R2+R3),Rt=R1+p;return{kind:'num',tag:'x',
+const gReq=()=>{const R1=pick([2,4,5]),R2=pick([6,12,4]),R3=pick([3,6,12]);const p=R2*R3/(R2+R3),Rt=R1+p;return{svg:reqSVG('R₁='+R1+'Ω','R₂='+R2+'Ω','R₃='+R3+'Ω'),kind:'num',tag:'x',
   q:`المقاومة ${E('R₁ = '+R1+' Ω')} موصولة على التوالي مع مجموعة من مقاومتين على التوازي ${E('R₂ = '+R2+' Ω')} و${E('R₃ = '+R3+' Ω')}. احسب المقاومة المكافئة.`,ans:Rt,rel:.02,unit:'Ω',
   sol:`${E(`R₂₃ = (${R2}×${R3})/(${R2}+${R3}) = ${fx(p)} Ω`)}<br>${E(`R = ${R1} + ${fx(p)} = ${fx(Rt)} Ω`)}`}};
 /* ثلاثة فروع: الفرع الثالث مقاومة فقط */
@@ -348,7 +415,7 @@ const gIntR=()=>{const e=pick([1.6,1.5,3.0,6.0]),r=pick([0.1,0.2,0.5,1.0]),I=pic
    sol:`${E('V = ε − Ir')}: الميل = ${E('−r')}<br>${E(`r = (${e} − ${fx(V)}) / ${I} = ${r} Ω`)}`},
   {kind:'num',tag:'x',q:`خلية قوتها الدافعة ${E(e+' V')} ومقاومتها الداخلية ${E(r+' Ω')} يمر بها تيار ${E(I+' A')}. احسب فرق الجهد الطرفي.`,ans:V,rel:.02,unit:'V',
    sol:`${E(`V = ε − Ir = ${e} − ${I}×${r} = ${fx(V)} V`)}`}])};
-const gIRr=()=>{const e=pick([6,9,12]),r=pick([0.5,1,2]),R=pick([4,5,10,11]);const I=e/(R+r),V=I*R;return{kind:'num',tag:'x',
+const gIRr=()=>{const e=pick([6,9,12]),r=pick([0.5,1,2]),R=pick([4,5,10,11]);const I=e/(R+r),V=I*R;return{svg:irSVG('ε = '+e+' V',r,R+' Ω'),kind:'num',tag:'x',
   q:`بطارية قوتها الدافعة ${E(e+' V')} ومقاومتها الداخلية ${E(r+' Ω')} موصولة بمقاومة ${E(R+' Ω')}. احسب فرق الجهد بين طرفي المقاومة.`,ans:V,rel:.02,unit:'V',
   sol:`${E(`I = ε/(R + r) = ${fx(I,3)} A`)}<br>${E(`V = IR = ${fx(V,2)} V`)}`}};
 const gDiv=()=>{const Vin=pick([6,9,12]),R1=pick([1,2,3,4]),R2=pick([1,2,3,5]);const Vo=Vin*R2/(R1+R2);return{kind:'num',tag:'x',svg:dividerSVG(`${R1} kΩ`,`${R2} kΩ`,`${Vin} V`),
@@ -357,10 +424,10 @@ const gDiv=()=>{const Vin=pick([6,9,12]),R1=pick([1,2,3,4]),R2=pick([1,2,3,5]);c
 const gDiv3=()=>{const a=pick([[3,2,1],[2,2,1],[4,1,1],[3,1,2]]);const tot=a[0]+a[1]+a[2];const fr=(n,d)=>{const g=(p,q)=>q?g(q,p%q):p;const k=g(n,d);return `${n/k===1?'':n/k}Vin/${d/k}`};
   return{kind:'mc',tag:'a2',q:`ثلاث مقاومات ${E(a[0]+'R')} و${E(a[1]+'R')} و${E(a[2]===1?'R':a[2]+'R')} على التوالي في مجزّئ جهد، و Vout يُقاس على المقاومة ${E(a[2]===1?'R':a[2]+'R')}. ما قيمة Vout؟`,
   o:[...new Set([fr(a[2],tot),fr(a[0],tot),fr(1,3),fr(1,2),fr(a[1],tot)])].slice(0,4),a:0,ltr:1,sol:`${E(`Vout = Vin × ${a[2]}R/${tot}R = ${fr(a[2],tot)}`)}`}};
-const gPotL=()=>{const eA=pick([8.0,6.0,4.0]),VB=pick([0.20,1.0,1.5,2.0]),L=1.0;const l=VB/eA*L;return{kind:'num',tag:'a1',
+const gPotL=()=>{const eA=pick([8.0,6.0,4.0]),VB=pick([0.20,1.0,1.5,2.0]),L=1.0;const l=VB/eA*L;return{svg:potSVG('εA='+eA+'V',VB/eA,{low:VB+' V',lab:'l = ?'}),kind:'num',tag:'a1',
   q:`مقياس جهد: سلك منتظم طوله ${E('1.0 m')} موصول بخلية ${E('εA = '+eA+' V')}. احسب طول سلك الاتزان عند قياس فرق جهد ${E('VB = '+VB+' V')}.`,ans:l,rel:.02,unit:'m',
   sol:`${E(`VB/εA = l/L`)} ⇒ ${E(`l = ${VB}/${eA} × 1.0 = ${fx(l,3)} m`)}`}};
-const gPotV=()=>{const eA=pick([6.0,4.5,3.0]),l=pick([0.80,0.40,0.60,0.25]);const V=eA*l;return{kind:'num',tag:'a2',
+const gPotV=()=>{const eA=pick([6.0,4.5,3.0]),l=pick([0.80,0.40,0.60,0.25]);const V=eA*l;return{svg:potSVG('εA='+eA+'V',l,{low:'V = ?',lab:l+' m'}),kind:'num',tag:'a2',
   q:`مقياس جهد: سلك منتظم طوله ${E('1.0 m')} موصول بخلية ${E('εA = '+eA+' V')}، وطول سلك الاتزان ${E(l+' m')}. احسب فرق الجهد VB.`,ans:V,rel:.02,unit:'V',
   sol:`${E(`VB = εA × l/L = ${eA} × ${l} = ${fx(V,2)} V`)}`}};
 const gPotR=()=>{const R1=pick([5,9,6]),k=pick([4/3,5,2,1.5]);const L1=pick([12.5,60,20]);const R2=R1*k,L2=L1*k;return pick([
@@ -368,7 +435,7 @@ const gPotR=()=>{const R1=pick([5,9,6]),k=pick([4/3,5,2,1.5]);const L1=pick([12.
    sol:`${E('L₁/L₂ = R₁/R₂')} ⇒ ${E(`R₂ = ${R1} × ${fx(L2,1)}/${L1} = ${fx(R2,2)} Ω`)}`},
   {kind:'num',tag:'b1',q:`في مقياس الجهد، طول سلك الاتزان للمقاومة ${E('R₁ = '+R1+' Ω')} يساوي ${E(L1+' cm')}. احسب طول سلك الاتزان للمقاومة ${E('R₂ = '+fx(R2,2)+' Ω')}.`,ans:L2,rel:.02,unit:'cm',
    sol:`${E('L₁/L₂ = R₁/R₂')} ⇒ ${E(`L₂ = ${L1} × ${fx(R2,2)}/${R1} = ${fx(L2,1)} cm`)}`}])};
-const gPotE=()=>{const cb=pick([0.34,0.60,0.25,0.40]);const ac=+(1-cb).toFixed(2);return{kind:'mc',tag:'t',q:`سلك مقياس جهد AB طوله ${E('1.00 m')} موصول بخلية ${E('ε₀')}. نقطة الاتزان C حيث ${E('CB = '+cb+' m')}. ما القوة الدافعة للخلية المجهولة ε (طول الاتزان AC)؟`,
+const gPotE=()=>{const cb=pick([0.34,0.60,0.25,0.40]);const ac=+(1-cb).toFixed(2);return{svg:potSVG('ε₀',ac,{low:'ε',lab:'AC'}),kind:'mc',tag:'t',q:`سلك مقياس جهد AB طوله ${E('1.00 m')} موصول بخلية ${E('ε₀')}. نقطة الاتزان C حيث ${E('CB = '+cb+' m')}. ما القوة الدافعة للخلية المجهولة ε (طول الاتزان AC)؟`,
   o:[`ε = ${ac} ε₀`,`ε = ${cb} ε₀`,`ε = ${fx(1/ac,2)} ε₀`,`ε = ε₀`],a:0,ltr:1,sol:`${E(`AC = 1.00 − ${cb} = ${ac} m`)} ⇒ ${E(`ε = (AC/AB) ε₀ = ${ac} ε₀`)}`}};
 
 /* ================= STATIONS ================= */

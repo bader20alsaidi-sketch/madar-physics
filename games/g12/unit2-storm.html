@@ -207,6 +207,53 @@ async function lbRender(){
   }catch(e){ box.hidden=true }
 }
 
+/* ================= مكتبة الرسوم التوضيحية للأسئلة ================= */
+const FZ=`<defs><marker id="fz" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+<pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--muted)" stroke-width="1.5"/></pattern></defs>`;
+const fig=(w,h,body)=>`<svg class="diagram" viewBox="0 0 ${w} ${h}" aria-hidden="true">${FZ}${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=2,dash)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const ar=(x1,y1,x2,y2,c='var(--orbit)',w=3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" marker-end="url(#fz)"/>`;
+const tx=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>`<text x="${x}" y="${y}" text-anchor="${anc}" fill="${c}" font-size="${sz}"${wt?` font-weight="${wt}"`:''} paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round">${s}</text>`;
+/* خط أبعاد بسهمين مع تسمية */
+const dim=(x1,y1,x2,y2,lab,c='var(--muted)',off=0)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x2-x1)<Math.abs(y2-y1);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.5" marker-start="url(#fz)" marker-end="url(#fz)"/>`+
+  (vert?tx(mx+(off||8),my+4,lab,c,off<0?'end':'start'):tx(mx,my+(off||-7),lab,c))};
+const ground=(x1,x2,y)=>`<rect x="${x1}" y="${y}" width="${x2-x1}" height="9" fill="url(#hz)"/>`+ln(x1,y,x2,y,'var(--ink)',2);
+const ball=(x,y,r=7,c='var(--sun)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+/* قوس زاوية: الزوايا بالدرجات من +x عكس عقارب الساعة (المحور y للأعلى) */
+const angArc=(cx,cy,r,a1,a2,lab,c='var(--sun)')=>{const P=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];const [x1,y1]=P(a1),[x2,y2]=P(a2),sw=a2>a1?0:1,lg=Math.abs(a2-a1)>180?1:0;
+  const [lx,ly]=P((a1+a2)/2).map((v,i)=>i?cy+(v-cy)*1.55+4:cx+(v-cx)*1.55);
+  return `<path d="M${x1} ${y1}A${r} ${r} 0 ${lg} ${sw} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="1.5"/>`+(lab?tx(lx,ly,lab,c):'')};
+/* سهم من نقطة بزاوية وطول */
+const arA=(x,y,deg,len,c,w)=>ar(x,y,x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180),c,w);
+const endA=(x,y,deg,len)=>[x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180)];
+/* رموز التيار/المجال: خارج الصفحة ⊙ وداخلها ⊗ */
+const dotO=(x,y,r=8,c='var(--orbit)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r/3.2}" fill="${c}"/>`;
+const crsI=(x,y,r=8,c='var(--orbit)')=>{const k=r*.62;return `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/>`+ln(x-k,y-k,x+k,y+k,c,2)+ln(x-k,y+k,x+k,y-k,c,2)};
+const fdot=(x,y,c='var(--muted)')=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/>`;
+const fx2=(x,y,c='var(--muted)')=>ln(x-3.5,y-3.5,x+3.5,y+3.5,c,1.6)+ln(x-3.5,y+3.5,x+3.5,y-3.5,c,1.6);
+/* منطقة مجال منتظم: dir = R|L|U|D|O|I */
+function fieldReg(x,y,w,h,dir,c='var(--muted)',step=26){let s='';
+  if(dir==='O'||dir==='I'){for(let i=x+step/2;i<x+w;i+=step)for(let j=y+step/2;j<y+h;j+=step)s+=dir==='O'?fdot(i,j,c):fx2(i,j,c)}
+  else if(dir==='R'||dir==='L'){for(let j=y+step/2;j<y+h;j+=step)s+=dir==='R'?ar(x+4,j,x+w-4,j,c,1.4):ar(x+w-4,j,x+4,j,c,1.4)}
+  else{for(let i=x+step/2;i<x+w;i+=step)s+=dir==='U'?ar(i,y+h-4,i,y+4,c,1.4):ar(i,y+4,i,y+h-4,c,1.4)}
+  return s}
+/* مكعب/صندوق */
+const box=(x,y,w,h,lab='',c='var(--ink)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--surface2)" stroke="${c}" stroke-width="2"/>`+(lab?tx(x+w/2,y+h/2+4,lab):'');
+/* أسهم القوى على صندوق مركزه (cx,cy): {r:[lab],l:[lab],u:lab,d:lab} */
+function forcesBox(f,lab,o={}){const cx=160,cy=o.cy||95,hw=32;let s=box(cx-hw,cy-hw,2*hw,2*hw,lab);
+  const RR=f.r||[],LL=f.l||[];
+  RR.forEach((t,i)=>{const y=cy+(i-(RR.length-1)/2)*24;s+=ar(cx+hw,y,cx+hw+70,y,'var(--ok)')+tx(cx+hw+38,y-7,t,'var(--ok)')});
+  LL.forEach((t,i)=>{const y=cy+(i-(LL.length-1)/2)*24;s+=ar(cx-hw,y,cx-hw-70,y,'var(--bad)')+tx(cx-hw-38,y-7,t,'var(--bad)')});
+  if(f.u)s+=ar(cx,cy-hw,cx,cy-hw-50,'var(--orbit)')+tx(cx+8,cy-hw-34,f.u,'var(--orbit)','start');
+  const dx=o.spring?-46:0;if(f.d)s+=ar(cx+dx,cy+(o.spring?0:hw),cx+dx,cy+hw+50,'var(--sun)')+tx(cx+dx+(o.spring?-8:8),cy+hw+44,f.d,'var(--sun)',o.spring?'end':'start');
+  if(o.spring){let z=`M${cx} ${cy+hw}`;for(let i=1;i<=8;i++)z+=` L${cx+(i%2?14:-14)} ${cy+hw+i*6}`;z+=` L${cx} ${cy+hw+54}`;s+=`<path d="${z}" fill="none" stroke="var(--muted)" stroke-width="2"/>`+ground(80,240,cy+hw+54)}
+  if(o.floor)s+=ground(60,260,cy+hw);
+  return fig(320,o.h||190,s)}
+/* نص فوق خلفية معتمة */
+const tb=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>{const w=String(s).replace(/<[^>]+>/g,'').length*sz*.62+8,x0=anc==='middle'?x-w/2:anc==='end'?x-w+4:x-4;
+  return `<rect x="${x0}" y="${y-sz+1}" width="${w}" height="${sz+5}" rx="3" fill="var(--bg)" opacity=".9"/>`+tx(x,y,s,c,anc,sz,wt)};
+
 const SRC={a1:'اختبار نهائي 2024/2025 · الدور الأول',a2:'اختبار نهائي 2024/2025 · الدور الثاني',b1:'اختبار نهائي 2023/2024 · الدور الأول',b2:'اختبار نهائي 2023/2024 · الدور الثاني',
   t:'الاختبار التجريبي 2023/2024',c1:'اختبار نهائي 2025/2026 · الدور الأول',x:'بنمط أسئلة الاختبارات النهائية'};
 const EPS=8.85e-12, K=1/(4*Math.PI*EPS), QE=1.6e-19;
@@ -276,19 +323,42 @@ const S2B={
  dir:{kind:'mc',tag:'x',svg:platesSVG(true),q:'إلكترون بين لوحين أفقيين: العلوي موجب والسفلي سالب. ما اتجاه القوة الكهربائية عليه؟',o:['إلى الأعلى، عكس اتجاه المجال','إلى الأسفل، في اتجاه المجال','أفقياً موازية للوحين','لا توجد قوة لأن شحنته صغيرة'],a:0,sol:'القوة على الشحنة السالبة عكس اتجاه المجال، والمجال من الموجب إلى السالب (إلى الأسفل).'},
  uniform:{kind:'mc',tag:'x',q:'شحنة نقطية تتحرك من منتصف المسافة بين لوحين متوازيين إلى نقطة أقرب من أحدهما. ماذا يحدث لمقدار القوة الكهربائية عليها؟',o:['لا يتغير لأن المجال منتظم','يزداد كلما اقتربت من اللوح','يقل كلما اقتربت من اللوح','يصبح صفراً'],a:0,sol:`المجال بين اللوحين منتظم ${E('E = V/d')}، فالقوة ${E('F = EQ')} ثابتة.`}
 };
-const gEVd=()=>{const V=pick([120,250,400,600,900,1500,2400]),dcm=pick([2.0,4.0,5.0,8.0,10.0]);const d=dcm/100,Ev=V/d;return{kind:'sci',tag:'x',
+/* ===== رسوم إضافية للأسئلة ===== */
+function plates2(Vlab,dLab,o={}){let s=`<rect x="85" y="30" width="205" height="10" rx="2" fill="var(--planet)"/><rect x="85" y="140" width="205" height="10" rx="2" fill="#5B8CFF"/>`+tx(304,40,'+','var(--planet)','middle',16,700)+tx(304,152,'−','#5B8CFF','middle',18,700);
+  for(let i=0;i<6;i++){const x=100+i*36;s+=ar(x,44,x,136,'var(--muted)',1.3)}
+  s+=dim(72,40,72,140,dLab,'var(--ink)',-8)+tb(187,170,Vlab,'var(--sun)','middle',12,700);
+  if(o.q){s+=`<circle cx="190" cy="90" r="11" fill="${o.neg?'#5B8CFF':'var(--planet)'}"/>`+tx(190,95,o.neg?'−':'+','#fff','middle',15)+tb(209,82,o.q,'var(--ink)','start');
+    if(o.F)s+=ar(190,o.neg?79:101,190,o.neg?50:130,'var(--ok)',3)+tb(201,o.neg?60:126,o.F,'var(--ok)','start');}
+  return fig(320,180,s)}
+function cloudSVG(Vlab,hLab,drop){let s=`<path d="M80 50 Q70 20 105 22 Q120 0 150 16 Q175 2 195 22 Q235 18 228 50 Z" fill="var(--muted)" opacity=".55"/>`+ground(30,300,170);
+  for(let i=0;i<5;i++){const x=60+i*55;s+=ar(x,60,x,160,'var(--line)',1.4)}
+  s+=(hLab?dim(270,40,270,170,hLab,'var(--ink)',-8):'')+(Vlab?tb(155,40,Vlab,'var(--sun)'):'')+`<path d="M160 100 Q166 112 160 116 Q154 112 160 100Z" fill="var(--orbit)"/>`+tb(172,114,drop,'var(--orbit)','start')+tb(48,112,'E','var(--muted)','middle',12,700);
+  return fig(320,190,s)}
+function twoQ(l1,l2,rlab,s1=1,s2=1){return `<svg class="diagram" viewBox="0 0 320 120" aria-hidden="true">${FZ}${chg(80,55,s1)}${chg(240,55,s2)}${tb(80,95,l1,'var(--ink)')}${tb(240,95,l2,'var(--ink)')}${dim(95,22,225,22,rlab,'var(--sun)',-6)}${ln(80,32,80,40,'var(--line)',1)}${ln(240,32,240,40,'var(--line)',1)}</svg>`}
+function ptSVG(qlab,rlab,plab,sgn=1){return `<svg class="diagram" viewBox="0 0 320 110" aria-hidden="true">${FZ}${chg(70,55,sgn)}${tb(70,95,qlab)}<circle cx="250" cy="55" r="5" fill="var(--sun)"/>${tb(250,90,plab,'var(--sun)')}${dim(70,25,250,25,rlab,'var(--ink)',-6)}${ln(70,55,250,55,'var(--line)',1,'4 4')}</svg>`}
+function balSVG2(q1,q2,r,W0){let s=`<rect x="100" y="150" width="120" height="22" rx="4" fill="var(--surface2)" stroke="var(--ink)" stroke-width="2"/>`+tb(160,166,W0+' N','var(--ok)','middle',11)+`<rect x="150" y="120" width="20" height="30" fill="var(--line)"/><rect x="120" y="115" width="80" height="6" fill="var(--ink)"/>`;
+  s+=`<circle cx="160" cy="102" r="13" fill="var(--planet)"/>`+tx(160,107,'+','#fff','middle',15)+`<circle cx="160" cy="36" r="13" fill="var(--planet)"/>`+tx(160,41,'+','#fff','middle',15)+ln(160,8,160,23,'var(--muted)',2)+ln(130,8,190,8,'var(--muted)',3)+
+    dim(206,36,206,102,r,'var(--sun)')+tb(140,40,q2,'var(--ink)','end')+tb(140,106,q1,'var(--ink)','end');
+  return fig(320,180,s)}
+function eqSVG(Q,ra,rb){const k=80/ra;let s=`<circle cx="130" cy="95" r="${rb*k}" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/><circle cx="130" cy="95" r="${ra*k}" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4"/>`+chg(130,95,1);
+  const xa=130+ra*k,xb=130+rb*k*Math.cos(-0.9),yb=95+rb*k*Math.sin(-0.9);s+=`<circle cx="${xa}" cy="95" r="5" fill="var(--sun)"/>`+tb(xa+10,99,'a','var(--sun)','start',13,700)+`<circle cx="${xb}" cy="${yb}" r="5" fill="var(--ok)"/>`+tb(xb+10,yb,'b','var(--ok)','start',13,700)+tb(130,130,Q+' nC','var(--ink)');
+  return fig(320,195,s)}
+function sphSVG(Rlab,dLab,plab,Vlab){let s=`<circle cx="90" cy="95" r="45" fill="var(--planet)" opacity=".35" stroke="var(--planet)" stroke-width="2"/>`+ln(90,95,90,50,'var(--ink)',1.5)+tb(96,72,Rlab,'var(--ink)','start')+`<circle cx="90" cy="95" r="3" fill="var(--ink)"/>`+(Vlab?tb(90,160,Vlab,'var(--planet)'):'');
+  s+=`<circle cx="275" cy="95" r="5" fill="var(--sun)"/>`+tb(275,125,plab,'var(--sun)')+dim(135,95,270,95,dLab,'var(--ink)',-7);
+  return fig(320,170,s)}
+const gEVd=()=>{const V=pick([120,250,400,600,900,1500,2400]),dcm=pick([2.0,4.0,5.0,8.0,10.0]);const d=dcm/100,Ev=V/d;return{svg:plates2(V+' V',dcm.toFixed(1)+' cm'),kind:'sci',tag:'x',
   q:`لوحان متوازيان المسافة بينهما ${E(dcm.toFixed(1)+' cm')} وفرق الجهد بينهما ${E(V+' V')}. احسب شدة المجال الكهربائي المنتظم بينهما.`,ans:Ev,unit:'V m⁻¹',
   sol:`${E(`E = V/d = ${V} / ${sci(d,2)} = ${sci(Ev)} V m⁻¹`)}`}};
 const gEratio=()=>{const k=pick([2,3,4]),m=pick([2,3,4]);const E0=pick([50,100,200,300]);const En=E0*k/m;return{kind:'num',tag:'t',
   q:`شدة المجال بين لوحين متوازيين ${E(E0+' N C⁻¹')} عندما يكون فرق الجهد V والمسافة d. احسب شدة المجال إذا أصبح فرق الجهد ${E(k+'V')} والمسافة ${E(m+'d')}.`,ans:En,rel:.01,unit:'N C⁻¹',
   sol:`${E(`E₂/E₁ = (${k}V/${m}d) ÷ (V/d) = ${k}/${m}`)}<br>${E(`E₂ = ${k}/${m} × ${E0} = ${fx(En,1)} N C⁻¹`)}`}};
-const gFE=()=>{const V=pick([400,600,900,2400]),dmm=pick([5.0,8.0,10,20]);const q=pick([1,2,3])*QE*2;const d=dmm/1000,Ev=V/d,F=Ev*q;return{kind:'sci',tag:'x',
+const gFE=()=>{const V=pick([400,600,900,2400]),dmm=pick([5.0,8.0,10,20]);const q=pick([1,2,3])*QE*2;const d=dmm/1000,Ev=V/d,F=Ev*q;return{svg:plates2(V+' V',dmm+' mm',{q:'q',F:'F = ?'}),kind:'sci',tag:'x',
   q:`لوحان متوازيان بينهما ${E(dmm+' mm')} وفرق جهد ${E(V+' V')}. احسب القوة الكهربائية على شحنة نقطية مقدارها ${E(sci(q,2)+' C')} موضوعة بينهما.`,ans:F,unit:'N',
   sol:`${E(`E = V/d = ${sci(Ev)} V m⁻¹`)}<br>${E(`F = EQ = ${sci(Ev)} × ${sci(q,2)} = ${sci(F)} N`)}`}};
 const gQfromF=()=>{const n=pick([1,2,3,4,5]);const q=n*QE,Ev=pick([1.2e4,2.0e4,5.0e4,8.0e3]);const F=q*Ev;return{kind:'sci',tag:'x',
   q:`مجال كهربائي منتظم شدته ${E(sci(Ev,2)+' V m⁻¹')} يؤثر بقوة ${E(sci(F,2)+' N')} على شحنة نقطية. احسب مقدار الشحنة.`,ans:q,unit:'C',
   sol:`${E(`Q = F/E = ${sci(F,2)} / ${sci(Ev,2)} = ${sci(q)} C`)}`}};
-const gVfromE=()=>{const Ev=pick([1.2e4,2.5e4,4.0e3,6.0e4]),dcm=pick([1.5,2.0,2.5,4.0]);const V=Ev*dcm/100;return{kind:'num',tag:'x',
+const gVfromE=()=>{const Ev=pick([1.2e4,2.5e4,4.0e3,6.0e4]),dcm=pick([1.5,2.0,2.5,4.0]);const V=Ev*dcm/100;return{svg:plates2('V = ?',dcm+' cm'),kind:'num',tag:'x',
   q:`شدة المجال المنتظم بين لوحين ${E(sci(Ev,2)+' V m⁻¹')}، والمسافة بينهما ${E(dcm+' cm')}. احسب فرق الجهد بين اللوحين.`,ans:V,rel:.01,unit:'V',
   sol:`${E(`V = E d = ${sci(Ev,2)} × ${sci(dcm/100,2)} = ${fx(V,1)} V`)}`}};
 const gEdHalf=()=>{const ch=pick([{t:'قُرّب اللوحان حتى أصبحت المسافة نصف قيمتها مع ثبات V',r:'2E'},{t:'أُبعد اللوحان حتى أصبحت المسافة ثلاثة أمثالها مع ثبات V',r:'E/3'},{t:'ضوعف فرق الجهد مع ثبات المسافة',r:'2E'},{t:'ضوعف فرق الجهد وضوعفت المسافة',r:'E'}]);
@@ -303,18 +373,18 @@ const S3B={
  path:{kind:'mc',tag:'x',q:'يدخل إلكترون بسرعة أفقية بين لوحين أفقيين مشحونين. ما شكل مساره بين اللوحين؟',o:['قطع مكافئ (منحنٍ) نحو اللوح الموجب','خط مستقيم','دائرة','قطع مكافئ نحو اللوح السالب'],a:0,sol:'سرعته الأفقية ثابتة، وتسارعه الرأسي ثابت نحو اللوح الموجب، كالمقذوف الأفقي.'},
  dbl:{kind:'mc',tag:'b2',q:`لوحان بينهما فرق جهد ثابت V. ماذا يحدث للقوة على إلكترون بينهما إذا زادت المسافة إلى ${E('2d')}؟`,o:['تقل إلى النصف','تتضاعف','تقل إلى الربع','لا تتغير'],a:0,sol:`${E('F = eV/d')}: مضاعفة d تنصّف القوة.`}
 };
-const gFe=()=>{const V=pick([160,600,1200,2400,3400]),dcm=pick([4.0,5.0,8.0,10.0]);const F=QE*V/(dcm/100);return{kind:'sci',tag:pick(['b1','b2']),
+const gFe=()=>{const V=pick([160,600,1200,2400,3400]),dcm=pick([4.0,5.0,8.0,10.0]);const F=QE*V/(dcm/100);return{svg:plates2(V+' V',dcm.toFixed(1)+' cm',{q:'e⁻',neg:1,F:'F = ?'}),kind:'sci',tag:pick(['b1','b2']),
   q:`فرق الجهد بين لوحين متوازيين ${E(V+' V')} والمسافة بينهما ${E(dcm.toFixed(1)+' cm')}. احسب القوة المؤثرة على إلكترون بينهما.`,given:GE,ans:F,unit:'N',
   sol:`${E(`F = eV/d = 1.6×10⁻¹⁹ × ${V} / ${sci(dcm/100,2)} = ${sci(F)} N`)}`}};
-const gRain=()=>{const V=pick([100,200,300]),h=pick([2000,4000,5000]),q=pick([2.0,4.0,5.0]);const Ev=V*1e6/h,F=Ev*q*1e-12;return{kind:'sci',tag:'t',
+const gRain=()=>{const V=pick([100,200,300]),h=pick([2000,4000,5000]),q=pick([2.0,4.0,5.0]);const Ev=V*1e6/h,F=Ev*q*1e-12;return{svg:cloudSVG(V+' MV',h+' m',q+' pC'),kind:'sci',tag:'t',
   q:`فرق الجهد بين سحابة رعدية والأرض ${E(V+' MV')} والمسافة بينهما ${E(h+' m')}. احسب القوة الكهربائية على قطرة مطر شحنتها ${E(q.toFixed(1)+' pC')}.`,ans:F,unit:'N',
   sol:`${E(`E = V/d = ${sci(V*1e6,2)} / ${h} = ${sci(Ev)} N C⁻¹`)}<br>${E(`F = EQ = ${sci(Ev)} × ${sci(q*1e-12,2)} = ${sci(F)} N`)}`}};
-const gRainF=()=>{const Ev=pick([1.5e4,2.0e4,3.0e4]),q=pick([2.0e-14,4.0e-14,5.0e-14]);const F=Ev*q;return{kind:'sci',tag:'x',
+const gRainF=()=>{const Ev=pick([1.5e4,2.0e4,3.0e4]),q=pick([2.0e-14,4.0e-14,5.0e-14]);const F=Ev*q;return{svg:cloudSVG('','',sci(q,2)+' C'),kind:'sci',tag:'x',
   q:`مجال شبه منتظم شدته ${E(sci(Ev,2)+' V m⁻¹')} بين قاعدة سحابة والأرض، موجّه نحو الأرض. احسب مقدار القوة على قطرة مطر شحنتها سالبة مقدارها ${E(sci(q,2)+' C')}. (اتجاهها إلى الأعلى لأن شحنتها سالبة)`,ans:F,unit:'N',
   sol:`${E(`F = EQ = ${sci(Ev,2)} × ${sci(q,2)} = ${sci(F)} N`)} نحو السحابة (عكس المجال).`}};
 const gFk=()=>{const k=pick([2,3,4]);const ch=pick([{t:`أصبحت المسافة ${k}d`,r:`F/${k}`},{t:`أصبحت المسافة d/${k}`,r:`${k}F`},{t:`أصبح فرق الجهد ${k}V`,r:`${k}F`}]);
   const o=[...new Set([ch.r,`${k}F`,`F/${k}`,`${k*k}F`,`F/${k*k}`])].slice(0,4);return{kind:'mc',tag:'b2',q:`القوة على شحنة بين لوحين متوازيين ${E('F')}. إذا ${ch.t} (مع ثبات باقي المتغيرات)، كم تصبح القوة؟`,o,a:0,ltr:1,sol:`${E('F = QV/d')}`}};
-const gEfromF=()=>{const F=pick([2.4e-15,4.8e-15,8.0e-16]),dcm=pick([2.0,4.0,5.0]);const V=F*dcm/100/QE;return{kind:'num',tag:'x',
+const gEfromF=()=>{const F=pick([2.4e-15,4.8e-15,8.0e-16]),dcm=pick([2.0,4.0,5.0]);const V=F*dcm/100/QE;return{svg:plates2('V = ?',dcm.toFixed(1)+' cm',{q:'e⁻',neg:1,F:'F'}),kind:'num',tag:'x',
   q:`تؤثر قوة ${E(sci(F,2)+' N')} على إلكترون بين لوحين متوازيين المسافة بينهما ${E(dcm.toFixed(1)+' cm')}. احسب فرق الجهد بين اللوحين.`,given:GE,ans:V,rel:.02,unit:'V',
   sol:`${E(`V = Fd/e = ${sci(F,2)} × ${sci(dcm/100,2)} / 1.6×10⁻¹⁹ = ${fx(V,0)} V`)}`}};
 
@@ -325,16 +395,16 @@ const S4B={
  slope:{kind:'mc',tag:'b2',q:`في التمثيل البياني لشدة المجال E مقابل ${E('1/r²')} لشحنة نقطية، ماذا يمثّل الميل؟`,o:['Q/(4πε₀)','4πε₀/Q','Q','Q/r'],a:0,ltr:1,sol:`${E('E = (Q/4πε₀) × 1/r²')}`},
  sphere:{kind:'mc',tag:'a1',q:'شحنة اختبار موجبة عند نقطة P قرب كرة فلزية موجبة. ما اتجاه حركتها؟',o:['في اتجاه المجال، مبتعدة عن الكرة شعاعياً','نحو مركز الكرة','عمودياً على خطوط المجال','لا تتحرك'],a:0,sol:'الشحنتان موجبتان فتتنافران، والحركة في اتجاه المجال.'}
 };
-const gCoulF=()=>{const q1=pick([1.0,2.0,3.0,5.0]),q2=pick([1.0,2.0,4.0,6.0]),rc=pick([2.0,3.0,5.0,10]);const F=K*q1*q2*1e-12/(rc/100)**2;return{kind:'sci',tag:'x',
+const gCoulF=()=>{const q1=pick([1.0,2.0,3.0,5.0]),q2=pick([1.0,2.0,4.0,6.0]),rc=pick([2.0,3.0,5.0,10]);const F=K*q1*q2*1e-12/(rc/100)**2;return{svg:twoQ(q1.toFixed(1)+' µC',q2.toFixed(1)+' µC',rc+' cm'),kind:'sci',tag:'x',
   q:`شحنتان نقطيتان ${E(q1.toFixed(1)+' µC')} و${E(q2.toFixed(1)+' µC')} المسافة بين مركزيهما ${E(rc+' cm')}. احسب القوة الكهربائية بينهما.`,given:GIVEN,ans:F,unit:'N',
   sol:`${E(`F = Q₁Q₂/(4πε₀r²) = (${sci(q1*1e-6,2)} × ${sci(q2*1e-6,2)}) / (4π × 8.85×10⁻¹² × ${sci(rc/100,2)}²) = ${sci(F)} N`)}`}};
-const gCoulR=()=>{const q=pick([1.0,2.0,0.5]),F=pick([90,40,10,250]);const r=Math.sqrt(K*(q*1e-6)**2/F);return{kind:'sci',tag:'b1',
+const gCoulR=()=>{const q=pick([1.0,2.0,0.5]),F=pick([90,40,10,250]);const r=Math.sqrt(K*(q*1e-6)**2/F);return{svg:twoQ(q.toFixed(1)+' µC',q.toFixed(1)+' µC','r = ?'),kind:'sci',tag:'b1',
   q:`شحنتان متماثلتان مقدار كل منهما ${E(q.toFixed(1)+' µC')} تنشأ بينهما قوة ${E(F+' N')}. احسب المسافة بين مركزيهما.`,given:GIVEN,ans:r,unit:'m',
   sol:`${E(`r² = Q₁Q₂/(4πε₀F) = ${sci(r*r)}`)} ⇒ ${E(`r = ${sci(r)} m`)}`}};
 const gCoulRatio=()=>{const F0=pick([128,72,180,64]),ch=pick([{t:'تضاعفت المسافة بين مركزيهما',f:1/4},{t:'أصبحت المسافة ثلاثة أمثالها',f:1/9},{t:'قلّت المسافة إلى النصف',f:4},{t:'تضاعفت إحدى الشحنتين وتضاعفت المسافة',f:1/2}]);const Fn=F0*ch.f;
   return{kind:'num',tag:'a2',q:`تنشأ قوة كهربائية مقدارها ${E(F0+' N')} بين شحنتين نقطيتين. احسب القوة إذا ${ch.t}.`,ans:Fn,rel:.01,unit:'N',
   sol:`${E('F ∝ Q₁Q₂ / r²')}<br>${E(`F₂ = ${F0} × ${ch.f>=1?ch.f:'1/'+(1/ch.f)} = ${fx(Fn,2)} N`)}`}};
-const gEpoint=()=>{const q=pick([2.0,3.0,5.0,8.0]),un=pick([['nC',1e-9],['µC',1e-6]]),rc=pick([10,20,30,50]);const Ev=K*q*un[1]/(rc/100)**2;return{kind:'sci',tag:'x',
+const gEpoint=()=>{const q=pick([2.0,3.0,5.0,8.0]),un=pick([['nC',1e-9],['µC',1e-6]]),rc=pick([10,20,30,50]);const Ev=K*q*un[1]/(rc/100)**2;return{svg:ptSVG(q.toFixed(1)+' '+un[0],rc+' cm','E = ?'),kind:'sci',tag:'x',
   q:`احسب شدة المجال الكهربائي على بعد ${E(rc+' cm')} من شحنة نقطية مقدارها ${E(q.toFixed(1)+' '+un[0])}.`,given:GIVEN,ans:Ev,unit:'N C⁻¹',
   sol:`${E(`E = Q/(4πε₀r²) = ${sci(q*un[1],2)} / (4π × 8.85×10⁻¹² × ${sci(rc/100,2)}²) = ${sci(Ev)} N C⁻¹`)}`}};
 const gNullQ=()=>{const c=pick([[1,3],[1,4],[2,5],[1,5]]);const x=c[0]/c[1];const R=(x/(1-x))**2;const fr=(a,b)=>{const g=(p,q)=>q?g(q,p%q):p;const k=g(a,b);return `${a/k}/${b/k}`};
@@ -349,7 +419,7 @@ const gOrigin=()=>{const q1=pick([2.0,3.0,4.0]),q2=pick([5.0,6.0,8.0]),x1=pick([
   return{kind:'sci',tag:'a2',svg:lineSVG([{x:40,s:0,lab:''},{x:40+300*x1/0.9,s:1,lab:'q₁'},{x:40+300*x2/0.9,s:-1,lab:'q₂'}].slice(1),{x:40,lab:'O'}),
   q:`الشحنة ${E('q₁ = +'+q1.toFixed(1)+' µC')} على بعد ${E(x1.toFixed(2)+' m')} من نقطة الأصل O، والشحنة ${E('q₂ = −'+q2.toFixed(1)+' µC')} على بعد ${E(x2.toFixed(2)+' m')} في الجهة نفسها. احسب مقدار شدة المجال المحصّلة عند O.`,given:GIVEN,ans:En,unit:'N C⁻¹',
   sol:`مجال q₁ يبتعد عنها ومجال q₂ يتجه نحوها، فهما متعاكسان عند O:<br>${E(`E₁ = ${sci(E1)}`)}، ${E(`E₂ = ${sci(E2)}`)}<br>${E(`E = |E₁ − E₂| = ${sci(En)} N C⁻¹`)}`}};
-const gBalance=()=>{const W0=pick([0.0326,0.0450,0.0500]),q1=pick([5,4,3]),q2=pick([4,2,6]),rc=pick([3,2,4]);const F=K*q1*q2*1e-16/(rc/100)**2,R=W0+F;return{kind:'num',tag:'c1',
+const gBalance=()=>{const W0=pick([0.0326,0.0450,0.0500]),q1=pick([5,4,3]),q2=pick([4,2,6]),rc=pick([3,2,4]);const F=K*q1*q2*1e-16/(rc/100)**2,R=W0+F;return{svg:balSVG2('+'+q1+'×10⁻⁸ C','+'+q2+'×10⁻⁸ C',rc+' cm',W0),kind:'num',tag:'c1',
   q:`كرة موصلة شحنتها ${E('+'+q1+'×10⁻⁸ C')} على ميزان قراءته ${E(W0+' N')}. ثُبّتت فوقها رأسياً كرة شحنتها ${E('+'+q2+'×10⁻⁸ C')} على مسافة ${E(rc+'×10⁻² m')} بين المركزين. احسب قراءة الميزان الجديدة.`,given:GIVEN,ans:R,rel:.02,unit:'N',
   sol:`قوة التنافر تدفع الكرة السفلية إلى الأسفل:<br>${E(`F = Q₁Q₂/(4πε₀r²) = ${F.toFixed(4)} N`)}<br>${E(`القراءة = ${W0} + ${F.toFixed(4)} = ${R.toFixed(4)} N`)}`}};
 const gSlopeQ=()=>{const s=pick([1.25e-7,2.0e-7,4.5e-8]);const Q=4*Math.PI*EPS*s;return{kind:'sci',tag:'b2',
@@ -367,10 +437,10 @@ const S5B={
  gold:{kind:'mc',tag:'a1',q:`ما الجهد الكهربائي على سطح نواة ذرة ذهب نصف قطرها ${E('144×10⁻¹² m')} وشحنتها ${E('79e')}؟`,o:['7.8×10² V','1.2×10⁻³ V','1.8×10⁻¹² V','4.9×10²¹ V'],a:0,ltr:1,sol:`${E('V = 79 × 1.6×10⁻¹⁹ / (4π × 8.85×10⁻¹² × 144×10⁻¹²) ≈ 7.8×10² V')}`},
  sign:{kind:'mc',tag:'x',q:'كيف يتغير الجهد الكهربائي حول شحنة نقطية موجبة كلما ابتعدنا عنها؟',o:['موجب ويقل مقترباً من الصفر','سالب ويقترب من الصفر','موجب ويزداد','ثابت لا يتغير'],a:0,sol:`${E('V = Q/(4πε₀r)')}: موجب لشحنة موجبة، ويتناسب عكسياً مع r.`}
 };
-const gVpoint=()=>{const q=pick([2.0,5.0,8.0]),un=pick([['nC',1e-9],['µC',1e-6]]),rc=pick([5.0,10,20,40]);const V=K*q*un[1]/(rc/100);return{kind:'sci',tag:'x',
+const gVpoint=()=>{const q=pick([2.0,5.0,8.0]),un=pick([['nC',1e-9],['µC',1e-6]]),rc=pick([5.0,10,20,40]);const V=K*q*un[1]/(rc/100);return{svg:ptSVG('+'+q.toFixed(1)+' '+un[0],rc+' cm','V = ?'),kind:'sci',tag:'x',
   q:`احسب الجهد الكهربائي على بعد ${E(rc+' cm')} من شحنة نقطية مقدارها ${E('+'+q.toFixed(1)+' '+un[0])}.`,given:GIVEN,ans:V,unit:'V',
   sol:`${E(`V = Q/(4πε₀r) = ${sci(q*un[1],2)} / (4π × 8.85×10⁻¹² × ${sci(rc/100,2)}) = ${sci(V)} V`)}`}};
-const gEp2=()=>{const q1=pick([2.0,1.0,3.0]),q2=pick([0.50,1.0,2.0]),rc=pick([2.0,3.0,5.0]);const Ep=K*q1*q2*1e-12/(rc/100);return{kind:'num',tag:'a2',
+const gEp2=()=>{const q1=pick([2.0,1.0,3.0]),q2=pick([0.50,1.0,2.0]),rc=pick([2.0,3.0,5.0]);const Ep=K*q1*q2*1e-12/(rc/100);return{svg:twoQ(q1.toFixed(1)+' µC',q2.toFixed(2)+' µC',rc.toFixed(1)+' cm'),kind:'num',tag:'a2',
   q:`شحنتان نقطيتان موجبتان ${E(q1.toFixed(1)+' µC')} و${E(q2.toFixed(2)+' µC')} في الفراغ، المسافة بينهما ${E(rc.toFixed(1)+' cm')}. احسب طاقة الوضع الكهربائية للنظام.`,given:GIVEN,ans:Ep,rel:.03,unit:'J',
   sol:`${E(`Ep = Q₁Q₂/(4πε₀r) = ${sci(q1*1e-6,2)} × ${sci(q2*1e-6,2)} / (4π × 8.85×10⁻¹² × ${sci(rc/100,2)}) = ${Ep.toFixed(3)} J`)}`}};
 const gEpHalf=()=>{const m=pick([2,3,4]),Ep=pick([2.1,3.6,1.5]);const n=Ep*m;return{kind:'sci',tag:'a1',
@@ -380,13 +450,13 @@ const gVab=()=>{const q=pick([-0.05,-0.08,0.05,0.10]),ra=pick([3.0,2.0]),rb=pick
   svg:`<svg class="diagram" viewBox="0 0 320 90" aria-hidden="true">${chg(40,45,q>0?1:-1,'Q')}<circle cx="${40+ra*40}" cy="45" r="4" fill="var(--sun)"/><text x="${40+ra*40}" y="32" text-anchor="middle" fill="var(--sun)">a</text><circle cx="${40+rb*40}" cy="45" r="4" fill="var(--sun)"/><text x="${40+rb*40}" y="32" text-anchor="middle" fill="var(--sun)">b</text></svg>`,
   q:`شحنة نقطية ${E('Q = '+(q>0?'+':'−')+Math.abs(q)+' µC')} في الهواء. النقطة a على بعد ${E(ra+' cm')} منها، والنقطة b على بعد ${E(rb+' cm')}. احسب فرق الجهد ${E('Va − Vb')}.`,given:GIVEN,ans:d,unit:'V',
   sol:`${E(`Va − Vb = (Q/4πε₀)(1/ra − 1/rb)`)}<br>${E(`= ${sci(K*q*1e-6,3)} × (${(100/ra).toFixed(2)} − ${(100/rb).toFixed(2)}) = ${sci(d)} V`)}`}};
-const gWork=()=>{const Q=pick([1,2]),ra=pick([0.45,0.60]),rb=pick([0.26,0.30]);const Va=K*Q*1e-9/ra,Vb=K*Q*1e-9/rb,W=QE*(Vb-Va);return{kind:'sci',tag:'c1',
+const gWork=()=>{const Q=pick([1,2]),ra=pick([0.45,0.60]),rb=pick([0.26,0.30]);const Va=K*Q*1e-9/ra,Vb=K*Q*1e-9/rb,W=QE*(Vb-Va);return{svg:eqSVG(Q,ra,rb),kind:'sci',tag:'c1',
   q:`أسطح تساوي جهد حول شحنة موجبة ${E(Q+' nC')}. النقطة a على بعد ${E(ra+' m')} والنقطة b على بعد ${E(rb+' m')}. احسب الشغل المبذول لنقل شحنة ${E('1.6×10⁻¹⁹ C')} من a إلى b.`,given:GIVEN,ans:W,unit:'J',
   sol:`${E(`Va = ${fx(Va,1)} V`)}، ${E(`Vb = ${fx(Vb,1)} V`)}<br>${E(`W = qΔV = 1.6×10⁻¹⁹ × ${fx(Vb-Va,1)} = ${sci(W)} J`)}`}};
-const gSurf=()=>{const R=pick([0.1,0.2,0.05]),h=pick([0.1,0.2,0.3]),V=pick([50e4,20e4,30e4]);const Vs=V*(R+h)/R;return{kind:'sci',tag:'c1',
+const gSurf=()=>{const R=pick([0.1,0.2,0.05]),h=pick([0.1,0.2,0.3]),V=pick([50e4,20e4,30e4]);const Vs=V*(R+h)/R;return{svg:sphSVG('R = '+R+' m',h+' m','V','Vₛ = ?'),kind:'sci',tag:'c1',
   q:`كرة نصف قطرها ${E(R+' m')}. الجهد على مسافة ${E(h+' m')} من سطحها يساوي ${E(sci(V,2)+' V')}. احسب الجهد على سطح الكرة.`,ans:Vs,unit:'V',
   sol:`المسافة من المركز ${E(`r = ${R} + ${h} = ${fx(R+h,2)} m`)}<br>${E('V ∝ 1/r')} ⇒ ${E(`V_s = ${sci(V,2)} × ${fx(R+h,2)}/${R} = ${sci(Vs)} V`)}`}};
-const gProton=()=>{const r=pick([0.2,0.1,0.25]),V0=pick([200,400,500]),k=pick([3,2,1]);const Q=4*Math.PI*EPS*r*V0,d=r+k*r,Ep=QE*Q*K/d;return{kind:'sci',tag:'t',
+const gProton=()=>{const r=pick([0.2,0.1,0.25]),V0=pick([200,400,500]),k=pick([3,2,1]);const Q=4*Math.PI*EPS*r*V0,d=r+k*r,Ep=QE*Q*K/d;return{svg:sphSVG('r = '+r+' m',k+'r','p⁺',V0+' V'),kind:'sci',tag:'t',
   q:`كرة مشحونة نصف قطرها ${E(r+' m')} وجهد سطحها ${E(V0+' V')}. احسب طاقة الوضع الكهربائية لبروتون على بعد ${E(k+'r')} من سطح الكرة.`,given:GIVEN,ans:Ep,unit:'J',
   sol:`${E(`Q = 4πε₀ r V = ${sci(Q)} C`)}<br>بعد البروتون عن المركز ${E(`= ${k+1}r = ${fx(d,2)} m`)}<br>${E(`Ep = Q e/(4πε₀ × ${fx(d,2)}) = ${sci(Ep)} J`)}`}};
 const gWorkPair=()=>{const Q1=pick([70,50]),Q2=pick([46,30]),r1=2.0,r2=pick([1.25,1.0,1.5]);const W=K*Q1*Q2*1e-12*(1/(r2/100)-1/(r1/100));return{kind:'num',tag:'b2',

@@ -207,6 +207,53 @@ async function lbRender(){
   }catch(e){ box.hidden=true }
 }
 
+/* ================= مكتبة الرسوم التوضيحية للأسئلة ================= */
+const FZ=`<defs><marker id="fz" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+<pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--muted)" stroke-width="1.5"/></pattern></defs>`;
+const fig=(w,h,body)=>`<svg class="diagram" viewBox="0 0 ${w} ${h}" aria-hidden="true">${FZ}${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=2,dash)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const ar=(x1,y1,x2,y2,c='var(--orbit)',w=3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" marker-end="url(#fz)"/>`;
+const tx=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>`<text x="${x}" y="${y}" text-anchor="${anc}" fill="${c}" font-size="${sz}"${wt?` font-weight="${wt}"`:''} paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round">${s}</text>`;
+/* خط أبعاد بسهمين مع تسمية */
+const dim=(x1,y1,x2,y2,lab,c='var(--muted)',off=0)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x2-x1)<Math.abs(y2-y1);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.5" marker-start="url(#fz)" marker-end="url(#fz)"/>`+
+  (vert?tx(mx+(off||8),my+4,lab,c,off<0?'end':'start'):tx(mx,my+(off||-7),lab,c))};
+const ground=(x1,x2,y)=>`<rect x="${x1}" y="${y}" width="${x2-x1}" height="9" fill="url(#hz)"/>`+ln(x1,y,x2,y,'var(--ink)',2);
+const ball=(x,y,r=7,c='var(--sun)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+/* قوس زاوية: الزوايا بالدرجات من +x عكس عقارب الساعة (المحور y للأعلى) */
+const angArc=(cx,cy,r,a1,a2,lab,c='var(--sun)')=>{const P=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];const [x1,y1]=P(a1),[x2,y2]=P(a2),sw=a2>a1?0:1,lg=Math.abs(a2-a1)>180?1:0;
+  const [lx,ly]=P((a1+a2)/2).map((v,i)=>i?cy+(v-cy)*1.55+4:cx+(v-cx)*1.55);
+  return `<path d="M${x1} ${y1}A${r} ${r} 0 ${lg} ${sw} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="1.5"/>`+(lab?tx(lx,ly,lab,c):'')};
+/* سهم من نقطة بزاوية وطول */
+const arA=(x,y,deg,len,c,w)=>ar(x,y,x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180),c,w);
+const endA=(x,y,deg,len)=>[x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180)];
+/* رموز التيار/المجال: خارج الصفحة ⊙ وداخلها ⊗ */
+const dotO=(x,y,r=8,c='var(--orbit)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r/3.2}" fill="${c}"/>`;
+const crsI=(x,y,r=8,c='var(--orbit)')=>{const k=r*.62;return `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/>`+ln(x-k,y-k,x+k,y+k,c,2)+ln(x-k,y+k,x+k,y-k,c,2)};
+const fdot=(x,y,c='var(--muted)')=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/>`;
+const fx2=(x,y,c='var(--muted)')=>ln(x-3.5,y-3.5,x+3.5,y+3.5,c,1.6)+ln(x-3.5,y+3.5,x+3.5,y-3.5,c,1.6);
+/* منطقة مجال منتظم: dir = R|L|U|D|O|I */
+function fieldReg(x,y,w,h,dir,c='var(--muted)',step=26){let s='';
+  if(dir==='O'||dir==='I'){for(let i=x+step/2;i<x+w;i+=step)for(let j=y+step/2;j<y+h;j+=step)s+=dir==='O'?fdot(i,j,c):fx2(i,j,c)}
+  else if(dir==='R'||dir==='L'){for(let j=y+step/2;j<y+h;j+=step)s+=dir==='R'?ar(x+4,j,x+w-4,j,c,1.4):ar(x+w-4,j,x+4,j,c,1.4)}
+  else{for(let i=x+step/2;i<x+w;i+=step)s+=dir==='U'?ar(i,y+h-4,i,y+4,c,1.4):ar(i,y+4,i,y+h-4,c,1.4)}
+  return s}
+/* مكعب/صندوق */
+const box=(x,y,w,h,lab='',c='var(--ink)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--surface2)" stroke="${c}" stroke-width="2"/>`+(lab?tx(x+w/2,y+h/2+4,lab):'');
+/* أسهم القوى على صندوق مركزه (cx,cy): {r:[lab],l:[lab],u:lab,d:lab} */
+function forcesBox(f,lab,o={}){const cx=160,cy=o.cy||95,hw=32;let s=box(cx-hw,cy-hw,2*hw,2*hw,lab);
+  const RR=f.r||[],LL=f.l||[];
+  RR.forEach((t,i)=>{const y=cy+(i-(RR.length-1)/2)*24;s+=ar(cx+hw,y,cx+hw+70,y,'var(--ok)')+tx(cx+hw+38,y-7,t,'var(--ok)')});
+  LL.forEach((t,i)=>{const y=cy+(i-(LL.length-1)/2)*24;s+=ar(cx-hw,y,cx-hw-70,y,'var(--bad)')+tx(cx-hw-38,y-7,t,'var(--bad)')});
+  if(f.u)s+=ar(cx,cy-hw,cx,cy-hw-50,'var(--orbit)')+tx(cx+8,cy-hw-34,f.u,'var(--orbit)','start');
+  const dx=o.spring?-46:0;if(f.d)s+=ar(cx+dx,cy+(o.spring?0:hw),cx+dx,cy+hw+50,'var(--sun)')+tx(cx+dx+(o.spring?-8:8),cy+hw+44,f.d,'var(--sun)',o.spring?'end':'start');
+  if(o.spring){let z=`M${cx} ${cy+hw}`;for(let i=1;i<=8;i++)z+=` L${cx+(i%2?14:-14)} ${cy+hw+i*6}`;z+=` L${cx} ${cy+hw+54}`;s+=`<path d="${z}" fill="none" stroke="var(--muted)" stroke-width="2"/>`+ground(80,240,cy+hw+54)}
+  if(o.floor)s+=ground(60,260,cy+hw);
+  return fig(320,o.h||190,s)}
+/* نص فوق خلفية معتمة */
+const tb=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>{const w=String(s).replace(/<[^>]+>/g,'').length*sz*.62+8,x0=anc==='middle'?x-w/2:anc==='end'?x-w+4:x-4;
+  return `<rect x="${x0}" y="${y-sz+1}" width="${w}" height="${sz+5}" rx="3" fill="var(--bg)" opacity=".9"/>`+tx(x,y,s,c,anc,sz,wt)};
+
 const SRC={a1:'اختبار نهائي 2024/2025 · الدور الأول',a2:'اختبار نهائي 2024/2025 · الدور الثاني',b1:'اختبار نهائي 2023/2024 · الدور الأول',b2:'اختبار نهائي 2023/2024 · الدور الثاني',
   c1:'اختبار نهائي 2025/2026 · الدور الأول',c2:'اختبار نهائي 2025/2026 · الدور الثاني',d1:'اختبار نهائي 2022/2023 · الدور الأول',d2:'اختبار نهائي 2022/2023 · الدور الثاني',x:'بنمط أسئلة الاختبارات النهائية'};
 const fx=(x,d=2)=>(+x.toFixed(d)).toString();
@@ -217,6 +264,52 @@ function fbdSVG(R,L,lab){const arr=(x1,x2,y,t,c)=>`<line x1="${x1}" y1="${y}" x2
   let s='',y=70;R.forEach((f,i)=>{s+=arr(190,270,y+(i-(R.length-1)/2)*26,f+' N','var(--ok)')});L.forEach((f,i)=>{s+=arr(130,50,y+(i-(L.length-1)/2)*26,f+' N','var(--bad)')});
   return `<svg class="diagram" viewBox="0 0 320 140" aria-hidden="true"><defs><marker id="fa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
   <rect x="130" y="40" width="60" height="60" rx="6" fill="var(--surface2)" stroke="var(--ink)"/><text x="160" y="75" text-anchor="middle" fill="var(--ink)">${lab||''}</text>${s}</svg>`}
+
+/* ===== رسوم القوى ===== */
+function shipSVG(Fe,Fr){let s=`<rect x="10" y="118" width="300" height="40" fill="#1E4A6B" opacity=".55"/>`+`<path d="M100 92 L220 92 L205 122 L115 122 Z" fill="var(--surface2)" stroke="var(--ink)" stroke-width="2"/><rect x="140" y="72" width="40" height="20" fill="var(--surface2)" stroke="var(--ink)" stroke-width="2"/>`;
+  s+=ar(222,100,300,100,'var(--ok)')+tx(260,90,Fe+' kN','var(--ok)')+ar(98,100,20,100,'var(--bad)')+tx(60,90,Fr+' kN','var(--bad)')+tx(160,150,'سطح الماء','var(--muted)','middle',11);
+  return fig(320,165,s)}
+function paraSVG(up,down,liquid){let s='';const cx=160;
+  if(liquid){s+=`<rect x="100" y="20" width="120" height="170" rx="6" fill="#1E4A6B" opacity=".45" stroke="var(--ink)" stroke-width="2"/>`+ball(cx,105,13);}
+  else{s+=`<path d="M100 60 Q160 0 220 60 Z" fill="var(--planet)" opacity=".85"/>`+ln(104,60,cx,110,'var(--muted)',1.2)+ln(216,60,cx,110,'var(--muted)',1.2)+ln(cx,60,cx,110,'var(--muted)',1.2)+
+     `<circle cx="${cx}" cy="114" r="7" fill="var(--ink)"/>`+ln(cx,121,cx,142,'var(--ink)',4)+ln(cx,142,cx-8,158,'var(--ink)',3)+ln(cx,142,cx+8,158,'var(--ink)',3);}
+  const y0=liquid?105:125;
+  s+=ar(cx+40,y0,cx+40,y0-60,'var(--orbit)')+tx(cx+50,y0-40,up,'var(--orbit)','start')+ar(cx-40,y0,cx-40,y0+60,'var(--sun)')+tx(cx-50,y0+50,down,'var(--sun)','end');
+  return fig(320,200,s)}
+function inclSVG(th,R){const L=250,x0=30,y0=180,x1=x0+L,y1=y0-L*Math.tan(th*DEG)*(th>40?.5:1);const ang=Math.atan2(y0-y1,x1-x0)/DEG;
+  let s=`<polygon points="${x0},${y0} ${x1},${y0} ${x1},${y1}" fill="url(#hz)" stroke="var(--ink)" stroke-width="2"/>`+angArc(x0,y0,34,0,ang,th+'°');
+  const f=.55,bx=x0+(x1-x0)*f,by=y0-(y0-y1)*f,c=Math.cos(ang*DEG),sn=Math.sin(ang*DEG);
+  const cxb=bx-sn*16,cyb=by-c*16;
+  s+=`<rect x="-18" y="-16" width="36" height="32" rx="4" fill="var(--surface2)" stroke="var(--ink)" stroke-width="2" transform="translate(${cxb},${cyb}) rotate(${-ang})"/>`;
+  s+=ar(cxb,cyb,cxb,cyb+62,'var(--sun)')+tx(cxb+6,cyb+60,'mg','var(--sun)','start');
+  s+=ar(cxb,cyb,cxb-sn*58,cyb-c*58,'var(--orbit)')+tx(cxb-sn*58-6,cyb-c*58,'N','var(--orbit)','end');
+  s+=ar(cxb-c*20,cyb+sn*20,cxb-c*62,cyb+sn*62,'var(--ok)',2.5)+tx(cxb-c*62-4,cyb+sn*62+14,'a','var(--ok)','end');
+  if(R)s+=ar(cxb+c*20,cyb-sn*20,cxb+c*70,cyb-sn*70,'var(--bad)')+tx(cxb+c*70+6,cyb-sn*70,R+' N','var(--bad)','start');
+  return fig(320,200,s)}
+/* قوتان متعامدتان ومحصلتهما */
+function perpSVG(a,b,lab,ang){const k=Math.min(150/a,110/b),X=60,Y=160,ex=X+a*k,ey=Y-b*k;
+  let s=ln(ex,Y,ex,ey,'var(--line)',1.5,'4 4')+ln(X,ey,ex,ey,'var(--line)',1.5,'4 4')+ar(X,Y,ex,Y,'var(--ok)')+tx((X+ex)/2,Y+20,a+' N','var(--ok)')+ar(X,Y,X,ey,'var(--planet)')+tx(X-8,(Y+ey)/2,b+' N','var(--planet)','end')+
+    ar(X,Y,ex,ey,'var(--sun)',3.5)+tx((X+ex)/2+12,(Y+ey)/2+6,lab,'var(--sun)','start')+(ang?angArc(X,Y,30,0,Math.atan2(b*k,a*k)/DEG,ang):'')+`<circle cx="${X}" cy="${Y}" r="5" fill="var(--ink)"/>`;
+  return fig(320,185,s)}
+/* قوة بزاوية على عربة مع مركبتيها */
+function pullSVG(F,th,fxl,fyl){const X=110,Y=130,L=110,[ex,ey]=endA(X,Y,th,L);
+  let s=ground(20,300,162)+`<rect x="40" y="${Y-12}" width="76" height="34" rx="4" fill="var(--surface2)" stroke="var(--ink)" stroke-width="2"/><circle cx="58" cy="156" r="6" fill="var(--ink)"/><circle cx="98" cy="156" r="6" fill="var(--ink)"/>`;
+  s+=ar(X,Y,ex,ey,'var(--sun)',3.5)+tx(ex+6,ey,F+' N','var(--sun)','start')+angArc(X,Y,30,0,th,th+'°')+
+     ar(X,Y,ex,Y,'var(--ok)',2.5)+tx(ex+6,Y+4,fxl,'var(--ok)','start')+ln(ex,Y,ex,ey,'var(--line)',1.5,'4 4')+ar(X,Y,X,ey,'var(--planet)',2.5)+tx(X-6,ey+4,fyl,'var(--planet)','end');
+  return fig(320,175,s)}
+function ropesSVG(th,m){const cx=160,ty=26,hy=130,dx=(hy-ty)*Math.tan(th*DEG);
+  let s=`<rect x="20" y="14" width="280" height="12" fill="url(#hz)"/>`+ln(20,26,300,26)+ln(cx-dx,ty,cx,hy,'var(--ink)',2)+ln(cx+dx,ty,cx,hy,'var(--ink)',2)+ln(cx,ty,cx,hy,'var(--line)',1.5,'4 4')+
+    angArc(cx,hy,44,90,90+th,'',)+angArc(cx,hy,38,90-th,90)+tx(cx-18,hy-52,th+'°','var(--sun)')+tx(cx+18,hy-52,th+'°','var(--sun)')+
+    tx(cx-dx/2-12,(ty+hy)/2,'T','var(--orbit)','end')+tx(cx+dx/2+12,(ty+hy)/2,'T','var(--orbit)','start')+box(cx-26,hy,52,40,m+' kg');
+  return fig(320,185,s)}
+function symSVG(F,th){const X=190,Y=95;let s=box(80,Y-30,80,60,'')+ln(160,Y,X,Y,'var(--ink)',2)+ln(X,Y,300,Y,'var(--line)',1.5,'4 4');
+  const [a,b]=endA(X,Y,th,100),[c,d]=endA(X,Y,-th,100);s+=ar(X,Y,a,b,'var(--sun)')+ar(X,Y,c,d,'var(--sun)')+tx(a,b-8,F+' N','var(--sun)')+tx(c,d+18,F+' N','var(--sun)')+angArc(X,Y,40,0,th,th+'°')+angArc(X,Y,40,-th,0,th+'°');
+  return fig(320,190,s)}
+function cylSVG(T1){const kx=200,ky=110;let s=`<rect x="12" y="20" width="12" height="150" fill="url(#hz)"/>`+ln(24,20,24,170)+`<rect x="120" y="12" width="190" height="10" fill="url(#hz)"/>`+ln(120,22,310,22);
+  const [tx2,ty2]=[kx+88/Math.tan(30*DEG)*0.6,22];s+=ln(24,ky,kx,ky,'var(--ink)',2)+ln(kx,ky,tx2,ty2,'var(--ink)',2)+ln(kx,ky,kx,ky+30,'var(--ink)',2)+
+    `<rect x="${kx-22}" y="${ky+30}" width="44" height="50" rx="10" fill="var(--surface2)" stroke="var(--ink)" stroke-width="2"/>`+tx(kx,ky+60,'W = ?','var(--sun)')+
+    tx(100,ky-8,T1+' N','var(--orbit)')+tx(kx+38,ky-50,'T₂','var(--orbit)','start')+angArc(kx,ky,30,0,Math.atan2(ky-ty2,tx2-kx)/DEG,'30°')+ln(kx,ky,kx+50,ky,'var(--line)',1.5,'4 4');
+  return fig(320,200,s)}
 
 /* ================= STATION 1: قانون نيوتن الثاني (1-4، 3-4) ================= */
 const S1B={
@@ -232,7 +325,7 @@ const gFma=()=>{const m=pick([1000,2100,1500,50,30]),a=pick([2,3,1.6,0.5,4]);con
 const gNet=()=>{for(;;){const R=[pick([120,25,15,30,200])],L=[pick([75,15,18,10,50])];if(Math.random()<.4)R.push(pick([8,10,5]));const m=pick([3,2,5,1,10]);const Fn=R.reduce((a,b)=>a+b,0)-L[0];if(Fn<=0)continue;
   return{kind:'num',tag:pick(['b1','b2','c2']),svg:fbdSVG(R,L,m+' kg'),q:`يوضح الشكل القوى الأفقية المؤثرة على جسم كتلته ${E(m+' kg')}. احسب تسارعه.`,ans:Fn/m,rel:.02,unit:'m s⁻²',
   sol:`${E(`F = ${R.join(' + ')} − ${L[0]} = ${Fn} N`)}<br>${E(`a = ${Fn}/${m} = ${fx(Fn/m)} m s⁻²`)}`}}};
-const gShip=()=>{const Fe=pick([600,500,800]),Fr=pick([300,200,400]),m=pick([30000,50000,20000]);const a=(Fe-Fr)*1000/m;return{kind:'num',tag:'d1',q:`سفينة كتلتها ${E(m+' kg')}، قوة محركها ${E(Fe+' kN')} للأمام، ومقاومة الماء ${E(Fr+' kN')}. احسب تسارعها.`,ans:a,rel:.01,unit:'m s⁻²',
+const gShip=()=>{const Fe=pick([600,500,800]),Fr=pick([300,200,400]),m=pick([30000,50000,20000]);const a=(Fe-Fr)*1000/m;return{kind:'num',tag:'d1',svg:shipSVG(Fe,Fr),q:`سفينة كتلتها ${E(m+' kg')}، قوة محركها ${E(Fe+' kN')} للأمام، ومقاومة الماء ${E(Fr+' kN')}. احسب تسارعها.`,ans:a,rel:.01,unit:'m s⁻²',
   sol:`${E(`a = (${Fe} − ${Fr})×10³ / ${m} = ${fx(a)} m s⁻²`)}`}};
 const gPlane=()=>{const v=pick([88,80,70]),t=pick([13,10,12]),F=pick([5.48e5,4.0e5,6.0e5]);const a=v/t,m=F/a;return{kind:'sci',tag:'a1',q:`طائرة تقلع بقوة دفع ${E(sci(F,3)+' N')} وتصل من السكون إلى ${E(v+' m s⁻¹')} خلال ${E(t+' s')}. احسب كتلتها.`,ans:m,unit:'kg',
   sol:`${E(`a = ${v}/${t} = ${fx(a)} m s⁻²`)}<br>${E(`m = F/a = ${sci(m)} kg`)}`}};
@@ -250,13 +343,13 @@ const S2B={
  bubble:{kind:'mc',tag:'b2',q:'فقاعة صابون ترتفع داخل سائل. ما القوى الثلاث المؤثرة عليها؟',o:['الوزن لأسفل، والطفو لأعلى، ومقاومة السائل لأسفل','الوزن لأعلى والطفو لأسفل','الطفو لأعلى فقط','الوزن والاحتكاك لأعلى'],a:0,sol:'المقاومة تعاكس اتجاه الحركة (لأعلى) فتكون لأسفل.'},
  plane:{kind:'mc',tag:'a1',q:'ما القوى الرأسية المؤثرة على طائرة ساكنة على المدرج (بإهمال مقاومة الهواء)؟',o:['الوزن لأسفل، وقوة التلامس العمودية لأعلى','قوة الدفع والوزن','الطفو والوزن','لا توجد قوى'],a:0,sol:'متساويتان مقداراً ومتعاكستان اتجاهاً.'}
 };
-const gNormal=()=>{const F=pick([20,30,12]),a=pick([8,6,4]);const m=F/a,N=m*g;return{kind:'num',tag:'d2',q:`سُحب صندوق أفقياً بقوة ${E(F+' N')} على سطح أملس فاكتسب تسارعاً ${E(a+' m s⁻²')}. احسب قوة التلامس العمودية عليه.`,given:GG,ans:N,rel:.02,unit:'N',
+const gNormal=()=>{const F=pick([20,30,12]),a=pick([8,6,4]);const m=F/a,N=m*g;return{kind:'num',tag:'d2',svg:forcesBox({r:[F+' N'],u:'N = ?',d:'mg'},'',{floor:1}),q:`سُحب صندوق أفقياً بقوة ${E(F+' N')} على سطح أملس فاكتسب تسارعاً ${E(a+' m s⁻²')}. احسب قوة التلامس العمودية عليه.`,given:GG,ans:N,rel:.02,unit:'N',
   sol:`${E(`m = ${F}/${a} = ${fx(m)} kg`)}<br>${E(`N = mg = ${fx(N,1)} N`)}`}};
-const gSpring=()=>{const m=pick([90,70,60]),Fn=pick([200,100,150]);const W=m*g,N=W-Fn;return{kind:'num',tag:'c1',q:`شخص كتلته ${E(m+' kg')} يقف على زنبرك مضغوط، والقوة المحصلة عليه ${E(Fn+' N')} لأسفل. احسب قوة التلامس العمودية.`,given:GG,ans:N,rel:.02,unit:'N',
+const gSpring=()=>{const m=pick([90,70,60]),Fn=pick([200,100,150]);const W=m*g,N=W-Fn;return{kind:'num',tag:'c1',svg:forcesBox({u:'N = ?',d:'W = mg'},m+' kg',{spring:1}),q:`شخص كتلته ${E(m+' kg')} يقف على زنبرك مضغوط، والقوة المحصلة عليه ${E(Fn+' N')} لأسفل. احسب قوة التلامس العمودية.`,given:GG,ans:N,rel:.02,unit:'N',
   sol:`${E(`W = ${fx(W,1)} N`)}<br>${E(`W − N = ${Fn}`)} ⇒ ${E(`N = ${fx(N,1)} N`)}`}};
 const gFric=()=>{const R=[pick([5,8,10])],L=[pick([3,2,4])];const f=R[0]-L[0];return{kind:'num',tag:'d2',svg:fbdSVG(R,L,'2 kg'),q:'صندوق كتلته 2 kg يتحرك بسرعة ثابتة على سطح خشن تحت تأثير القوتين في الشكل. احسب قوة الاحتكاك.',ans:f,rel:.01,unit:'N',
   sol:`سرعة ثابتة ⇒ المحصلة صفر: ${E(`f = ${R[0]} − ${L[0]} = ${f} N`)} عكس الحركة`}};
-const gTable=()=>{const N=pick([2,5,9.81,4]);return{kind:'num',tag:'d1',q:`صندوق متزن فوق طاولة، وقوة التلامس العمودية عليه ${E(N+' N')}. احسب كتلته.`,given:GG,ans:N/g,rel:.02,unit:'kg',sol:`${E(`mg = N`)} ⇒ ${E(`m = ${N}/9.81 = ${fx(N/g,3)} kg`)}`}};
+const gTable=()=>{const N=pick([2,5,9.81,4]);return{kind:'num',tag:'d1',svg:forcesBox({u:N+' N',d:'W = mg'},'m = ?',{floor:1}),q:`صندوق متزن فوق طاولة، وقوة التلامس العمودية عليه ${E(N+' N')}. احسب كتلته.`,given:GG,ans:N/g,rel:.02,unit:'kg',sol:`${E(`mg = N`)} ⇒ ${E(`m = ${N}/9.81 = ${fx(N/g,3)} kg`)}`}};
 
 /* ================= STATION 3: الموائع والاحتكاك (4-4، 6-4) ================= */
 const S3B={
@@ -265,12 +358,12 @@ const S3B={
  area:{kind:'mc',tag:'c2',q:'طالب يختبر فرضية: كلما كبرت مساحة المظلة كان السقوط أبطأ. أي تعديل يجعل المظلة تسقط أسرع؟',o:['تقليل مساحة المظلة أو زيادة الكتلة المعلقة','زيادة مساحة المظلة','تقليل الكتلة المعلقة','استخدام خيوط أطول'],a:0,sol:'مساحة أقل ⇒ مقاومة هواء أقل.'},
  drag:{kind:'mc',tag:'x',q:'كيف تتغير مقاومة الهواء لجسم يسقط كلما زادت سرعته؟',o:['تزداد','تقل','تبقى ثابتة','تصبح صفراً'],a:0,sol:'المقاومة تزداد بزيادة السرعة حتى تساوي الوزن.'}
 };
-const gTermF=()=>{const m=pick([65,80,70]);return{kind:'num',tag:'b2',q:`مظلي كتلته ${E(m+' kg')} وصل إلى سرعته الحدية. احسب قوة مقاومة الهواء المؤثرة عليه.`,given:GG,ans:m*g,rel:.02,unit:'N',sol:`السرعة الحدية ⇒ ${E(`F = W = ${m}×9.81 = ${fx(m*g,0)} N`)}`}};
-const gDragV=()=>{const v=pick([40,30,20]),k=0.2;return{kind:'num',tag:'c1',q:`مقاومة الهواء على مظلي تعطى بالعلاقة ${E('F = 0.2v²')}. إذا كانت سرعته الحدية ${E(v+' m s⁻¹')}، فما أقصى قوة مقاومة؟`,ans:k*v*v,rel:.01,unit:'N',sol:`${E(`F = 0.2 × ${v}² = ${k*v*v} N`)}`}};
-const gBall=()=>{const m=pick([0.5,0.4]),F=pick([2,1.5,1]);const a=(m*g-F)/m;return{kind:'num',tag:'d1',q:`أُسقطت كرة كتلتها ${E(m+' kg')} في سائل، وقوة مقاومة السائل لها ${E(F+' N')}. احسب مقدار تسارعها.`,given:GG,ans:a,rel:.02,unit:'m s⁻²',
+const gTermF=()=>{const m=pick([65,80,70]);return{kind:'num',tag:'b2',svg:paraSVG('F = ?','W = mg'),q:`مظلي كتلته ${E(m+' kg')} وصل إلى سرعته الحدية. احسب قوة مقاومة الهواء المؤثرة عليه.`,given:GG,ans:m*g,rel:.02,unit:'N',sol:`السرعة الحدية ⇒ ${E(`F = W = ${m}×9.81 = ${fx(m*g,0)} N`)}`}};
+const gDragV=()=>{const v=pick([40,30,20]),k=0.2;return{kind:'num',tag:'c1',svg:paraSVG('F = 0.2v²',v+' m s⁻¹ ↓'),q:`مقاومة الهواء على مظلي تعطى بالعلاقة ${E('F = 0.2v²')}. إذا كانت سرعته الحدية ${E(v+' m s⁻¹')}، فما أقصى قوة مقاومة؟`,ans:k*v*v,rel:.01,unit:'N',sol:`${E(`F = 0.2 × ${v}² = ${k*v*v} N`)}`}};
+const gBall=()=>{const m=pick([0.5,0.4]),F=pick([2,1.5,1]);const a=(m*g-F)/m;return{kind:'num',tag:'d1',svg:paraSVG(F+' N','mg',1),q:`أُسقطت كرة كتلتها ${E(m+' kg')} في سائل، وقوة مقاومة السائل لها ${E(F+' N')}. احسب مقدار تسارعها.`,given:GG,ans:a,rel:.02,unit:'m s⁻²',
   sol:`${E(`ma = mg − F`)} ⇒ ${E(`a = (${fx(m*g,2)} − ${F})/${m} = ${fx(a,2)} m s⁻²`)}`}};
-const gBikeAir=()=>{const m=pick([100,80]),F=pick([200,240]),R=pick([50,40]);return{kind:'num',tag:'a2',q:`دراجة كتلتها ${E(m+' kg')} تؤثر عليها قوة دفع ${E(F+' N')}، ومقاومة الهواء ${E(R+' N')}. احسب تسارعها.`,ans:(F-R)/m,rel:.01,unit:'m s⁻²',sol:`${E(`a = (${F} − ${R})/${m} = ${fx((F-R)/m)} m s⁻²`)}`}};
-const gIncl=()=>{const th=pick([15,30,60]),m=pick([65,10,5]),R=pick([0,0,100,20]);const a=(m*g*Math.sin(th*DEG)-R)/m;if(a<=0)return gIncl();return{kind:'num',tag:R?'d1':'a1',
+const gBikeAir=()=>{const m=pick([100,80]),F=pick([200,240]),R=pick([50,40]);return{kind:'num',tag:'a2',svg:forcesBox({r:[F+' N'],l:[R+' N']},m+' kg',{floor:1,h:150}),q:`دراجة كتلتها ${E(m+' kg')} تؤثر عليها قوة دفع ${E(F+' N')}، ومقاومة الهواء ${E(R+' N')}. احسب تسارعها.`,ans:(F-R)/m,rel:.01,unit:'m s⁻²',sol:`${E(`a = (${F} − ${R})/${m} = ${fx((F-R)/m)} m s⁻²`)}`}};
+const gIncl=()=>{const th=pick([15,30,60]),m=pick([65,10,5]),R=pick([0,0,100,20]);const a=(m*g*Math.sin(th*DEG)-R)/m;if(a<=0)return gIncl();return{kind:'num',tag:R?'d1':'a1',svg:inclSVG(th,R),
   q:`ينزلق جسم كتلته ${E(m+' kg')} على منحدر ${R?'':'أملس '}يميل ${E(th+'°')} عن الأفقي${R?`، وتؤثر عليه قوة مقاومة ${E(R+' N')}`:''}. احسب تسارعه.`,given:GG,ans:a,rel:.02,unit:'m s⁻²',
   sol:`${E(`ma = mg sinθ${R?' − '+R:''}`)}<br>${E(`a = ${fx(a,2)} m s⁻²`)}`}};
 
@@ -290,21 +383,21 @@ const S4B={
 };
 
 /* ================= STATION 5: جمع القوى وتحليلها (8-4، 9-4) ================= */
-const gPerpF=()=>{const [a,b]=pick([[15,20],[12,10],[3,6],[80,120],[0.341,0.578]]);const R=Math.hypot(a,b);return{kind:'num',tag:pick(['d2','b2','a2']),q:`قوتان متعامدتان مقداراهما ${E(a+' N')} و${E(b+' N')} تؤثران على جسم. احسب مقدار المحصلة.`,ans:R,rel:.02,unit:'N',
+const gPerpF=()=>{const [a,b]=pick([[15,20],[12,10],[3,6],[80,120],[0.341,0.578]]);const R=Math.hypot(a,b);return{kind:'num',tag:pick(['d2','b2','a2']),svg:perpSVG(a,b,'F = ?'),q:`قوتان متعامدتان مقداراهما ${E(a+' N')} و${E(b+' N')} تؤثران على جسم. احسب مقدار المحصلة.`,ans:R,rel:.02,unit:'N',
   sol:`${E(`F = √(${a}² + ${b}²) = ${fx(R,2)} N`)}`}};
-const gAngle=()=>{const [a,b]=pick([[12,10],[20,15],[80,120]]);const th=Math.atan2(b,a)/DEG;return{kind:'num',tag:'a1',q:`لجعل حلقة متزنة، يجب أن تكون قوة الشد في حبل ثالث مكافئة لقوتين متعامدتين ${E(a+' N')} (أفقية) و${E(b+' N')} (رأسية). احسب زاوية هذه القوة مع الأفقي.`,ans:th,rel:.02,unit:'°',
+const gAngle=()=>{const [a,b]=pick([[12,10],[20,15],[80,120]]);const th=Math.atan2(b,a)/DEG;return{kind:'num',tag:'a1',svg:perpSVG(a,b,'F','θ = ?'),q:`لجعل حلقة متزنة، يجب أن تكون قوة الشد في حبل ثالث مكافئة لقوتين متعامدتين ${E(a+' N')} (أفقية) و${E(b+' N')} (رأسية). احسب زاوية هذه القوة مع الأفقي.`,ans:th,rel:.02,unit:'°',
   sol:`${E(`tanθ = ${b}/${a}`)} ⇒ ${E(`θ = ${fx(th,1)}°`)}`}};
 const gComp=()=>{const F=pick([80,50,100]),th=pick([30,40,60]);const fxv=F*Math.cos(th*DEG),fy=F*Math.sin(th*DEG);return pick([
-  {kind:'num',tag:'c1',q:`شخص يجر عربة بقوة ${E(F+' N')} بزاوية ${E(th+'°')} مع الأفقي. احسب المركبة الأفقية.`,ans:fxv,rel:.02,unit:'N',sol:`${E(`Fₓ = ${F} cos${th}° = ${fx(fxv,2)} N`)}`},
-  {kind:'num',tag:'c1',q:`شخص يجر عربة بقوة ${E(F+' N')} بزاوية ${E(th+'°')} مع الأفقي. احسب المركبة الرأسية.`,ans:fy,rel:.02,unit:'N',sol:`${E(`F_y = ${F} sin${th}° = ${fx(fy,2)} N`)}`}])};
-const gMissC=()=>{const [F,a]=pick([[10,6],[13,5],[25,7],[50,30]]);return{kind:'num',tag:'a1',q:`قوة مقدارها ${E(F+' N')} مركبتها الأفقية ${E(a+' N')}. احسب مركبتها الرأسية.`,ans:Math.sqrt(F*F-a*a),rel:.01,unit:'N',sol:`${E(`F_y = √(${F}² − ${a}²) = ${fx(Math.sqrt(F*F-a*a),1)} N`)}`}};
-const gTwoRopes=()=>{const m=pick([50,40,30]),th=pick([40,30,50]);const T=m*g/(2*Math.cos(th*DEG));return{kind:'num',tag:'a2',q:`جسم كتلته ${E(m+' kg')} معلّق بحبلين متماثلين، كل منهما يصنع زاوية ${E(th+'°')} مع الرأسي. احسب الشد في أحد الحبلين.`,given:GG,ans:T,rel:.02,unit:'N',
+  {kind:'num',tag:'c1',svg:pullSVG(F,th,'Fₓ = ?','F_y'),q:`شخص يجر عربة بقوة ${E(F+' N')} بزاوية ${E(th+'°')} مع الأفقي. احسب المركبة الأفقية.`,ans:fxv,rel:.02,unit:'N',sol:`${E(`Fₓ = ${F} cos${th}° = ${fx(fxv,2)} N`)}`},
+  {kind:'num',tag:'c1',svg:pullSVG(F,th,'Fₓ','F_y = ?'),q:`شخص يجر عربة بقوة ${E(F+' N')} بزاوية ${E(th+'°')} مع الأفقي. احسب المركبة الرأسية.`,ans:fy,rel:.02,unit:'N',sol:`${E(`F_y = ${F} sin${th}° = ${fx(fy,2)} N`)}`}])};
+const gMissC=()=>{const [F,a]=pick([[10,6],[13,5],[25,7],[50,30]]);return{kind:'num',tag:'a1',svg:perpSVG(a,Math.sqrt(F*F-a*a),F+' N').replace(fx(Math.sqrt(F*F-a*a),9)+' N','F_y = ?').replace(String(Math.sqrt(F*F-a*a))+' N','F_y = ?'),q:`قوة مقدارها ${E(F+' N')} مركبتها الأفقية ${E(a+' N')}. احسب مركبتها الرأسية.`,ans:Math.sqrt(F*F-a*a),rel:.01,unit:'N',sol:`${E(`F_y = √(${F}² − ${a}²) = ${fx(Math.sqrt(F*F-a*a),1)} N`)}`}};
+const gTwoRopes=()=>{const m=pick([50,40,30]),th=pick([40,30,50]);const T=m*g/(2*Math.cos(th*DEG));return{kind:'num',tag:'a2',svg:ropesSVG(th,m),q:`جسم كتلته ${E(m+' kg')} معلّق بحبلين متماثلين، كل منهما يصنع زاوية ${E(th+'°')} مع الرأسي. احسب الشد في أحد الحبلين.`,given:GG,ans:T,rel:.02,unit:'N',
   sol:`${E(`2T cos${th}° = mg`)} ⇒ ${E(`T = ${fx(m*g,1)} / (2 cos${th}°) = ${fx(T,1)} N`)}`}};
-const gSym=()=>{const F=pick([40,60,30]),th=pick([35,30,45]);const R=2*F*Math.cos(th*DEG);return{kind:'num',tag:'b2',q:`صندوق تسحبه قوتان مقدار كل منهما ${E(F+' N')}، إحداهما بزاوية ${E(th+'°')} أعلى الأفقي والأخرى ${E(th+'°')} أسفله. احسب مقدار المحصلة.`,ans:R,rel:.02,unit:'N',
+const gSym=()=>{const F=pick([40,60,30]),th=pick([35,30,45]);const R=2*F*Math.cos(th*DEG);return{kind:'num',tag:'b2',svg:symSVG(F,th),q:`صندوق تسحبه قوتان مقدار كل منهما ${E(F+' N')}، إحداهما بزاوية ${E(th+'°')} أعلى الأفقي والأخرى ${E(th+'°')} أسفله. احسب مقدار المحصلة.`,ans:R,rel:.02,unit:'N',
   sol:`المركبتان الرأسيتان تلغيان بعضهما: ${E(`F = 2 × ${F} cos${th}° = ${fx(R,2)} N`)} أفقياً`}};
-const gHang=()=>{const T1=pick([36,40,30]),th=30;const T2=T1/Math.cos(th*DEG),W=T2*Math.sin(th*DEG);return{kind:'num',tag:'d2',q:`أسطوانة معلقة بحبلين متزنة: الأول أفقي شدّه ${E(T1+' N')}، والثاني يصنع ${E('30°')} مع الأفقي. احسب وزن الأسطوانة.`,ans:W,rel:.02,unit:'N',
+const gHang=()=>{const T1=pick([36,40,30]),th=30;const T2=T1/Math.cos(th*DEG),W=T2*Math.sin(th*DEG);return{kind:'num',tag:'d2',svg:cylSVG(T1),q:`أسطوانة معلقة بحبلين متزنة: الأول أفقي شدّه ${E(T1+' N')}، والثاني يصنع ${E('30°')} مع الأفقي. احسب وزن الأسطوانة.`,ans:W,rel:.02,unit:'N',
   sol:`${E(`T₂ cos30° = ${T1}`)} ⇒ ${E(`T₂ = ${fx(T2,1)} N`)}<br>${E(`W = T₂ sin30° = ${fx(W,1)} N`)}`}};
-const gEq=()=>{const E1=pick([30,25]),W1=pick([17,12]),W2=pick([5,8]);const r=E1-W1-W2;if(r===0)return gEq();return{kind:'mc',tag:'d2',
+const gEq=()=>{const E1=pick([30,25]),W1=pick([17,12]),W2=pick([5,8]);const r=E1-W1-W2;if(r===0)return gEq();return{kind:'mc',tag:'d2',svg:forcesBox({r:[E1+' N'],l:[W1+' N',W2+' N'],u:'10 N',d:'10 N'},''),
   q:`تؤثر على جسم القوى: ${E(E1+' N')} شرقاً، ${E(W1+' N')} و${E(W2+' N')} غرباً، و${E('10 N')} شمالاً و${E('10 N')} جنوباً. ما القوة اللازم إضافتها ليتزن؟`,
   o:[`${Math.abs(r)} N ${r>0?'غرباً':'شرقاً'}`,`${Math.abs(r)} N ${r>0?'شرقاً':'غرباً'}`,`${E1+W1+W2} N غرباً`,'لا حاجة لأي قوة'],a:0,sol:`المحصلة ${E(`${E1} − ${W1+W2} = ${r} N`)}، فنضيف قوة مساوية ومعاكسة.`}};
 const S5B={

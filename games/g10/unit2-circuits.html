@@ -207,6 +207,53 @@ async function lbRender(){
   }catch(e){ box.hidden=true }
 }
 
+/* ================= مكتبة الرسوم التوضيحية للأسئلة ================= */
+const FZ=`<defs><marker id="fz" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+<pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--muted)" stroke-width="1.5"/></pattern></defs>`;
+const fig=(w,h,body)=>`<svg class="diagram" viewBox="0 0 ${w} ${h}" aria-hidden="true">${FZ}${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=2,dash)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const ar=(x1,y1,x2,y2,c='var(--orbit)',w=3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" marker-end="url(#fz)"/>`;
+const tx=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>`<text x="${x}" y="${y}" text-anchor="${anc}" fill="${c}" font-size="${sz}"${wt?` font-weight="${wt}"`:''} paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round">${s}</text>`;
+/* خط أبعاد بسهمين مع تسمية */
+const dim=(x1,y1,x2,y2,lab,c='var(--muted)',off=0)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x2-x1)<Math.abs(y2-y1);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.5" marker-start="url(#fz)" marker-end="url(#fz)"/>`+
+  (vert?tx(mx+(off||8),my+4,lab,c,off<0?'end':'start'):tx(mx,my+(off||-7),lab,c))};
+const ground=(x1,x2,y)=>`<rect x="${x1}" y="${y}" width="${x2-x1}" height="9" fill="url(#hz)"/>`+ln(x1,y,x2,y,'var(--ink)',2);
+const ball=(x,y,r=7,c='var(--sun)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+/* قوس زاوية: الزوايا بالدرجات من +x عكس عقارب الساعة (المحور y للأعلى) */
+const angArc=(cx,cy,r,a1,a2,lab,c='var(--sun)')=>{const P=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];const [x1,y1]=P(a1),[x2,y2]=P(a2),sw=a2>a1?0:1,lg=Math.abs(a2-a1)>180?1:0;
+  const [lx,ly]=P((a1+a2)/2).map((v,i)=>i?cy+(v-cy)*1.55+4:cx+(v-cx)*1.55);
+  return `<path d="M${x1} ${y1}A${r} ${r} 0 ${lg} ${sw} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="1.5"/>`+(lab?tx(lx,ly,lab,c):'')};
+/* سهم من نقطة بزاوية وطول */
+const arA=(x,y,deg,len,c,w)=>ar(x,y,x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180),c,w);
+const endA=(x,y,deg,len)=>[x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180)];
+/* رموز التيار/المجال: خارج الصفحة ⊙ وداخلها ⊗ */
+const dotO=(x,y,r=8,c='var(--orbit)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r/3.2}" fill="${c}"/>`;
+const crsI=(x,y,r=8,c='var(--orbit)')=>{const k=r*.62;return `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/>`+ln(x-k,y-k,x+k,y+k,c,2)+ln(x-k,y+k,x+k,y-k,c,2)};
+const fdot=(x,y,c='var(--muted)')=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/>`;
+const fx2=(x,y,c='var(--muted)')=>ln(x-3.5,y-3.5,x+3.5,y+3.5,c,1.6)+ln(x-3.5,y+3.5,x+3.5,y-3.5,c,1.6);
+/* منطقة مجال منتظم: dir = R|L|U|D|O|I */
+function fieldReg(x,y,w,h,dir,c='var(--muted)',step=26){let s='';
+  if(dir==='O'||dir==='I'){for(let i=x+step/2;i<x+w;i+=step)for(let j=y+step/2;j<y+h;j+=step)s+=dir==='O'?fdot(i,j,c):fx2(i,j,c)}
+  else if(dir==='R'||dir==='L'){for(let j=y+step/2;j<y+h;j+=step)s+=dir==='R'?ar(x+4,j,x+w-4,j,c,1.4):ar(x+w-4,j,x+4,j,c,1.4)}
+  else{for(let i=x+step/2;i<x+w;i+=step)s+=dir==='U'?ar(i,y+h-4,i,y+4,c,1.4):ar(i,y+4,i,y+h-4,c,1.4)}
+  return s}
+/* مكعب/صندوق */
+const box=(x,y,w,h,lab='',c='var(--ink)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--surface2)" stroke="${c}" stroke-width="2"/>`+(lab?tx(x+w/2,y+h/2+4,lab):'');
+/* أسهم القوى على صندوق مركزه (cx,cy): {r:[lab],l:[lab],u:lab,d:lab} */
+function forcesBox(f,lab,o={}){const cx=160,cy=o.cy||95,hw=32;let s=box(cx-hw,cy-hw,2*hw,2*hw,lab);
+  const RR=f.r||[],LL=f.l||[];
+  RR.forEach((t,i)=>{const y=cy+(i-(RR.length-1)/2)*24;s+=ar(cx+hw,y,cx+hw+70,y,'var(--ok)')+tx(cx+hw+38,y-7,t,'var(--ok)')});
+  LL.forEach((t,i)=>{const y=cy+(i-(LL.length-1)/2)*24;s+=ar(cx-hw,y,cx-hw-70,y,'var(--bad)')+tx(cx-hw-38,y-7,t,'var(--bad)')});
+  if(f.u)s+=ar(cx,cy-hw,cx,cy-hw-50,'var(--orbit)')+tx(cx+8,cy-hw-34,f.u,'var(--orbit)','start');
+  const dx=o.spring?-46:0;if(f.d)s+=ar(cx+dx,cy+(o.spring?0:hw),cx+dx,cy+hw+50,'var(--sun)')+tx(cx+dx+(o.spring?-8:8),cy+hw+44,f.d,'var(--sun)',o.spring?'end':'start');
+  if(o.spring){let z=`M${cx} ${cy+hw}`;for(let i=1;i<=8;i++)z+=` L${cx+(i%2?14:-14)} ${cy+hw+i*6}`;z+=` L${cx} ${cy+hw+54}`;s+=`<path d="${z}" fill="none" stroke="var(--muted)" stroke-width="2"/>`+ground(80,240,cy+hw+54)}
+  if(o.floor)s+=ground(60,260,cy+hw);
+  return fig(320,o.h||190,s)}
+/* نص فوق خلفية معتمة */
+const tb=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>{const w=String(s).replace(/<[^>]+>/g,'').length*sz*.62+8,x0=anc==='middle'?x-w/2:anc==='end'?x-w+4:x-4;
+  return `<rect x="${x0}" y="${y-sz+1}" width="${w}" height="${sz+5}" rx="3" fill="var(--bg)" opacity=".9"/>`+tx(x,y,s,c,anc,sz,wt)};
+
 const SRC={a1:'اختبار نهائي 2024/2025 · الدور الأول',a2:'اختبار نهائي 2024/2025 · الدور الثاني',b1:'اختبار نهائي 2023/2024 · الدور الأول',b2:'اختبار نهائي 2023/2024 · الدور الثاني',
   c1:'اختبار نهائي 2025/2026 · الدور الأول',c2:'اختبار نهائي 2025/2026 · الدور الثاني',d1:'اختبار نهائي 2022/2023 · الدور الأول',d2:'اختبار نهائي 2022/2023 · الدور الثاني',x:'بنمط أسئلة الاختبارات النهائية'};
 const fx=(x,d=2)=>(+x.toFixed(d)).toString();
@@ -258,7 +305,10 @@ const S2B={
  serLamp:{kind:'mc',tag:'x',q:'مصباحان موصولان على التوالي مع بطارية. احترق أحدهما. ماذا يحدث للآخر؟',o:['ينطفئ، لأن الدائرة أصبحت مفتوحة','يبقى مضيئاً كما هو','يصبح أكثر إضاءة','يضيء بنصف الإضاءة'],a:0,sol:'في التوالي يوجد مسار واحد للتيار، فانقطاعه يوقف التيار في الدائرة كلها.'},
  parLamp:{kind:'mc',tag:'x',q:'مصباحان موصولان على التوازي مع بطارية. احترق أحدهما. ماذا يحدث للآخر؟',o:['يبقى مضيئاً، لأن لكل مصباح فرعاً مستقلاً','ينطفئ','يضيء ثم ينطفئ','يحترق هو أيضاً'],a:0,sol:'في التوازي ينقطع التيار في فرع المصباح التالف فقط.'}
 };
-const gCells=()=>{const n=pick([2,3,4]),v=pick([1.5,2,1.2]);return{kind:'num',tag:'x',q:`${n} خلايا متطابقة، فرق جهد كل منها ${E(v+' V')}، موصولة على التوالي. احسب فرق الجهد الكلي.`,ans:n*v,rel:.01,unit:'V',sol:`${E(`V = ${Array(n).fill(v).join(' + ')} = ${fx(n*v)} V`)}`}};
+function cellsSVG(n,v){let s='';const w=46,x0=160-(n-1)*w/2;s+=`<polyline points="${x0-40},60 ${x0-40},130 ${x0+(n-1)*w+40},130 ${x0+(n-1)*w+40},60" ${W}/>`+ln(x0-40,60,x0+(n-1)*w+40,60,'var(--orbit)',2);
+  for(let i=0;i<n;i++)s+=cellTop(x0+i*w,60,v+' V');return fig(320,150,s+tb(160,150-8,'V = ?','var(--sun)'))}
+function mixedSVG(R1,R2){return fig(330,150,ln(20,75,150,75,'var(--orbit)',2)+rbox(85,75,R1+' Ω')+`<polyline points="150,35 150,115" ${W}/><polyline points="150,35 280,35 280,115 150,115" ${W}/>`+rbox(215,35,R2+' Ω')+rbox(215,115,R2+' Ω')+ln(280,75,310,75,'var(--orbit)',2)+`<circle cx="20" cy="75" r="4" fill="var(--ink)"/><circle cx="310" cy="75" r="4" fill="var(--ink)"/>`)}
+const gCells=()=>{const n=pick([2,3,4]),v=pick([1.5,2,1.2]);return{svg:cellsSVG(n,v),kind:'num',tag:'x',q:`${n} خلايا متطابقة، فرق جهد كل منها ${E(v+' V')}، موصولة على التوالي. احسب فرق الجهد الكلي.`,ans:n*v,rel:.01,unit:'V',sol:`${E(`V = ${Array(n).fill(v).join(' + ')} = ${fx(n*v)} V`)}`}};
 
 /* ================= STATION 3: التوالي (2-2) ================= */
 const S3B={
@@ -273,11 +323,11 @@ const gSerR=()=>{const n=pick([2,3]),Rs=Array.from({length:n},()=>pick([2,3,4,5,
 const gSerI=()=>{for(;;){const Rs=[pick([2,4,5,10]),pick([4,6,10,20])],V=pick([4,6,12,18,20]);const R=Rs[0]+Rs[1],I=V/R;if(Math.abs(I*100-Math.round(I*100))>1e-9)continue;
   return{kind:'num',tag:pick(['c1','x']),svg:seriesSVG(V,Rs),q:'احسب قراءة الأميتر (شدة التيار المار في الدائرة).',ans:I,rel:.01,unit:'A',sol:`${E(`R = ${Rs[0]} + ${Rs[1]} = ${R} Ω`)}<br>${E(`I = V/R = ${V}/${R} = ${nice(I)} A`)}`}}};
 const gSerV=()=>{for(;;){const I=pick([0.5,1,2,3]),R1=pick([2,4,6]),V=pick([12,18,24]);const V1=I*R1,V2=V-V1;if(V2<=0)continue;
-  return{kind:'num',tag:'a1',q:`مقاومتان على التوالي مع بطارية ${E(V+' V')}. المقاومة الأولى ${E(R1+' Ω')} ويمر في الدائرة تيار ${E(I+' A')}. احسب فرق الجهد بين طرفي المقاومة الثانية R.`,ans:V2,rel:.01,unit:'V',
+  return{svg:seriesSVG(V,[R1,'R']).replace('R Ω','R : V = ?'),kind:'num',tag:'a1',q:`مقاومتان على التوالي مع بطارية ${E(V+' V')}. المقاومة الأولى ${E(R1+' Ω')} ويمر في الدائرة تيار ${E(I+' A')}. احسب فرق الجهد بين طرفي المقاومة الثانية R.`,ans:V2,rel:.01,unit:'V',
   sol:`${E(`V₁ = IR₁ = ${I} × ${R1} = ${nice(V1)} V`)}<br>${E(`V₂ = V − V₁ = ${V} − ${nice(V1)} = ${nice(V2)} V`)}`}}};
 const gSerVr=()=>{const R=[pick([2,4]),pick([2,4,6]),pick([2,4])],V=pick([12,24]);const Rt=R[0]+R[1]+R[2],I=V/Rt,V3=I*R[2];return{kind:'num',tag:'c2',svg:seriesSVG(V,R),
   q:'ثلاث مقاومات على التوالي كما في الشكل. احسب فرق الجهد بين طرفي المقاومة الثالثة (الأخيرة).',ans:V3,rel:.02,unit:'V',sol:`${E(`R = ${Rt} Ω`)}، ${E(`I = ${V}/${Rt} = ${nice(I)} A`)}<br>${E(`V₃ = IR₃ = ${nice(V3)} V`)}`}};
-const gSameI=()=>{const I=pick([1,2,3,0.5]);return{kind:'num',tag:'d2',q:`مقاومتان ${E('2 Ω')} و${E('4 Ω')} موصولتان على التوالي، وقراءة الأميتر في الدائرة ${E(I+' A')}. ما التيار المار في المقاومة ${E('4 Ω')}؟`,ans:I,rel:.001,unit:'A',sol:'في التوالي يمر التيار نفسه في جميع المكوّنات.'}};
+const gSameI=()=>{const I=pick([1,2,3,0.5]);return{svg:seriesSVG('',[2,4]).replace('> V<','><'),kind:'num',tag:'d2',q:`مقاومتان ${E('2 Ω')} و${E('4 Ω')} موصولتان على التوالي، وقراءة الأميتر في الدائرة ${E(I+' A')}. ما التيار المار في المقاومة ${E('4 Ω')}؟`,ans:I,rel:.001,unit:'A',sol:'في التوالي يمر التيار نفسه في جميع المكوّنات.'}};
 
 /* ================= STATION 4: التوازي (2-2) ================= */
 const S4B={
@@ -295,10 +345,10 @@ const gParR=()=>{const Rs=pick(PAR),R=parR(Rs);return{kind:'num',tag:pick(['d1',
 const gParI=()=>{for(;;){const Rs=[pick([2,4,6,8,12]),pick([3,4,6,12])],V=pick([6,12,24]);const I1=V/Rs[0],I2=V/Rs[1],I=I1+I2;if([I1,I2].some(x=>Math.abs(x*100-Math.round(x*100))>1e-9))continue;
   return{kind:'num',tag:pick(['a2','a1']),svg:parallelSVG(V,Rs),q:'احسب شدة التيار المار عبر البطارية (قراءة الأميتر).',ans:I,rel:.01,unit:'A',
   sol:`${E(`I₁ = ${V}/${Rs[0]} = ${nice(I1)} A`)}، ${E(`I₂ = ${V}/${Rs[1]} = ${nice(I2)} A`)}<br>${E(`I = ${nice(I1)} + ${nice(I2)} = ${nice(I)} A`)}`}}};
-const gParVsSer=()=>{const Rs=pick([[2,2,4],[3,3,6],[4,4,2]]),V=pick([4,6,12]);const Rs_=Rs[0]+Rs[1]+Rs[2],Rp=parR(Rs),I1=V/Rs_,I2=V/Rp;return{kind:'num',tag:'b1',
+const gParVsSer=()=>{const Rs=pick([[2,2,4],[3,3,6],[4,4,2]]),V=pick([4,6,12]);const Rs_=Rs[0]+Rs[1]+Rs[2],Rp=parR(Rs),I1=V/Rs_,I2=V/Rp;return{svg:parallelSVG(V,Rs),kind:'num',tag:'b1',
   q:`ثلاث مقاومات ${E(Rs.join(' Ω، ')+' Ω')} وُصلت على التوازي مع مصدر ${E(V+' V')}. احسب التيار الكلي. (للمقارنة: على التوالي يكون التيار ${E(nice(I1)+' A')})`,ans:I2,rel:.02,unit:'A',
   sol:`${E(`1/R = ${Rs.map(r=>'1/'+r).join(' + ')}`)} ⇒ ${E(`R = ${nice(Rp)} Ω`)}<br>${E(`I = ${V}/${nice(Rp)} = ${nice(I2)} A`)} أكبر من تيار التوالي.`}};
-const gMixed=()=>{const R1=pick([10,5,8]),R2=pick([20,10,12]);const R=R1+R2/2;return{kind:'num',tag:'x',q:`مقاومة ${E(R1+' Ω')} موصولة على التوالي مع مجموعة من مقاومتين متماثلتين قيمة كل منهما ${E(R2+' Ω')} موصولتين على التوازي. احسب المقاومة الكلية.`,ans:R,rel:.01,unit:'Ω',
+const gMixed=()=>{const R1=pick([10,5,8]),R2=pick([20,10,12]);const R=R1+R2/2;return{svg:mixedSVG(R1,R2),kind:'num',tag:'x',q:`مقاومة ${E(R1+' Ω')} موصولة على التوالي مع مجموعة من مقاومتين متماثلتين قيمة كل منهما ${E(R2+' Ω')} موصولتين على التوازي. احسب المقاومة الكلية.`,ans:R,rel:.01,unit:'Ω',
   sol:`${E(`R_توازي = ${R2}/2 = ${nice(R2/2)} Ω`)}<br>${E(`R = ${R1} + ${nice(R2/2)} = ${nice(R)} Ω`)}`}};
 const gLamps=()=>{const P=pick([44,22,110]),V=220,n=pick([3,4,5]),fuse=pick([2,3]);const i=P/V,I=n*i;return{kind:'num',tag:'b2',
   q:`${n} مصابيح متماثلة قدرة كل منها ${E(P+' W')} موصولة على التوازي بمصدر ${E(V+' V')}. احسب التيار المار في المنصهر (التيار الكلي).`,ans:I,rel:.02,unit:'A',

@@ -207,6 +207,53 @@ async function lbRender(){
   }catch(e){ box.hidden=true }
 }
 
+/* ================= مكتبة الرسوم التوضيحية للأسئلة ================= */
+const FZ=`<defs><marker id="fz" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+<pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--muted)" stroke-width="1.5"/></pattern></defs>`;
+const fig=(w,h,body)=>`<svg class="diagram" viewBox="0 0 ${w} ${h}" aria-hidden="true">${FZ}${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=2,dash)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const ar=(x1,y1,x2,y2,c='var(--orbit)',w=3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" marker-end="url(#fz)"/>`;
+const tx=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>`<text x="${x}" y="${y}" text-anchor="${anc}" fill="${c}" font-size="${sz}"${wt?` font-weight="${wt}"`:''} paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round">${s}</text>`;
+/* خط أبعاد بسهمين مع تسمية */
+const dim=(x1,y1,x2,y2,lab,c='var(--muted)',off=0)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x2-x1)<Math.abs(y2-y1);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.5" marker-start="url(#fz)" marker-end="url(#fz)"/>`+
+  (vert?tx(mx+(off||8),my+4,lab,c,off<0?'end':'start'):tx(mx,my+(off||-7),lab,c))};
+const ground=(x1,x2,y)=>`<rect x="${x1}" y="${y}" width="${x2-x1}" height="9" fill="url(#hz)"/>`+ln(x1,y,x2,y,'var(--ink)',2);
+const ball=(x,y,r=7,c='var(--sun)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+/* قوس زاوية: الزوايا بالدرجات من +x عكس عقارب الساعة (المحور y للأعلى) */
+const angArc=(cx,cy,r,a1,a2,lab,c='var(--sun)')=>{const P=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];const [x1,y1]=P(a1),[x2,y2]=P(a2),sw=a2>a1?0:1,lg=Math.abs(a2-a1)>180?1:0;
+  const [lx,ly]=P((a1+a2)/2).map((v,i)=>i?cy+(v-cy)*1.55+4:cx+(v-cx)*1.55);
+  return `<path d="M${x1} ${y1}A${r} ${r} 0 ${lg} ${sw} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="1.5"/>`+(lab?tx(lx,ly,lab,c):'')};
+/* سهم من نقطة بزاوية وطول */
+const arA=(x,y,deg,len,c,w)=>ar(x,y,x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180),c,w);
+const endA=(x,y,deg,len)=>[x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180)];
+/* رموز التيار/المجال: خارج الصفحة ⊙ وداخلها ⊗ */
+const dotO=(x,y,r=8,c='var(--orbit)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r/3.2}" fill="${c}"/>`;
+const crsI=(x,y,r=8,c='var(--orbit)')=>{const k=r*.62;return `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/>`+ln(x-k,y-k,x+k,y+k,c,2)+ln(x-k,y+k,x+k,y-k,c,2)};
+const fdot=(x,y,c='var(--muted)')=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/>`;
+const fx2=(x,y,c='var(--muted)')=>ln(x-3.5,y-3.5,x+3.5,y+3.5,c,1.6)+ln(x-3.5,y+3.5,x+3.5,y-3.5,c,1.6);
+/* منطقة مجال منتظم: dir = R|L|U|D|O|I */
+function fieldReg(x,y,w,h,dir,c='var(--muted)',step=26){let s='';
+  if(dir==='O'||dir==='I'){for(let i=x+step/2;i<x+w;i+=step)for(let j=y+step/2;j<y+h;j+=step)s+=dir==='O'?fdot(i,j,c):fx2(i,j,c)}
+  else if(dir==='R'||dir==='L'){for(let j=y+step/2;j<y+h;j+=step)s+=dir==='R'?ar(x+4,j,x+w-4,j,c,1.4):ar(x+w-4,j,x+4,j,c,1.4)}
+  else{for(let i=x+step/2;i<x+w;i+=step)s+=dir==='U'?ar(i,y+h-4,i,y+4,c,1.4):ar(i,y+4,i,y+h-4,c,1.4)}
+  return s}
+/* مكعب/صندوق */
+const box=(x,y,w,h,lab='',c='var(--ink)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--surface2)" stroke="${c}" stroke-width="2"/>`+(lab?tx(x+w/2,y+h/2+4,lab):'');
+/* أسهم القوى على صندوق مركزه (cx,cy): {r:[lab],l:[lab],u:lab,d:lab} */
+function forcesBox(f,lab,o={}){const cx=160,cy=o.cy||95,hw=32;let s=box(cx-hw,cy-hw,2*hw,2*hw,lab);
+  const RR=f.r||[],LL=f.l||[];
+  RR.forEach((t,i)=>{const y=cy+(i-(RR.length-1)/2)*24;s+=ar(cx+hw,y,cx+hw+70,y,'var(--ok)')+tx(cx+hw+38,y-7,t,'var(--ok)')});
+  LL.forEach((t,i)=>{const y=cy+(i-(LL.length-1)/2)*24;s+=ar(cx-hw,y,cx-hw-70,y,'var(--bad)')+tx(cx-hw-38,y-7,t,'var(--bad)')});
+  if(f.u)s+=ar(cx,cy-hw,cx,cy-hw-50,'var(--orbit)')+tx(cx+8,cy-hw-34,f.u,'var(--orbit)','start');
+  const dx=o.spring?-46:0;if(f.d)s+=ar(cx+dx,cy+(o.spring?0:hw),cx+dx,cy+hw+50,'var(--sun)')+tx(cx+dx+(o.spring?-8:8),cy+hw+44,f.d,'var(--sun)',o.spring?'end':'start');
+  if(o.spring){let z=`M${cx} ${cy+hw}`;for(let i=1;i<=8;i++)z+=` L${cx+(i%2?14:-14)} ${cy+hw+i*6}`;z+=` L${cx} ${cy+hw+54}`;s+=`<path d="${z}" fill="none" stroke="var(--muted)" stroke-width="2"/>`+ground(80,240,cy+hw+54)}
+  if(o.floor)s+=ground(60,260,cy+hw);
+  return fig(320,o.h||190,s)}
+/* نص فوق خلفية معتمة */
+const tb=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>{const w=String(s).replace(/<[^>]+>/g,'').length*sz*.62+8,x0=anc==='middle'?x-w/2:anc==='end'?x-w+4:x-4;
+  return `<rect x="${x0}" y="${y-sz+1}" width="${w}" height="${sz+5}" rx="3" fill="var(--bg)" opacity=".9"/>`+tx(x,y,s,c,anc,sz,wt)};
+
 const SRC={a1:'اختبار نهائي 2024/2025 · الدور الأول',a2:'اختبار نهائي 2024/2025 · الدور الثاني',b1:'اختبار نهائي 2023/2024 · الدور الأول',b2:'اختبار نهائي 2023/2024 · الدور الثاني',
   c1:'اختبار نهائي 2025/2026 · الدور الأول',c2:'اختبار نهائي 2025/2026 · الدور الثاني',d1:'اختبار نهائي 2022/2023 · الدور الأول',d2:'اختبار نهائي 2022/2023 · الدور الثاني',x:'بنمط أسئلة الاختبارات النهائية'};
 const fx=(x,d=2)=>(+x.toFixed(d)).toString();
@@ -224,6 +271,41 @@ function vtSVG(pts,labels,shade){const tm=Math.max(...pts.map(p=>p[0])),vmx=Math
   <text x="298" y="${Y(0)+4}" fill="var(--muted)" font-size="11">t/s</text><text x="46" y="16" fill="var(--muted)" font-size="11">v/m s⁻¹</text>
   <polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="var(--sun)" stroke-width="3"/>
   ${(labels||[]).map((l,i)=>{const a=pts[i],b=pts[i+1];return `<text x="${(X(a[0])+X(b[0]))/2}" y="${(Y(a[1])+Y(b[1]))/2-8}" text-anchor="middle" fill="var(--orbit)" font-weight="700">${l}</text>`}).join('')}</svg>`}
+
+/* ===== رسوم السقوط الحر والمقذوفات ===== */
+function dropSVG(o){let s=ground(20,300,200);const bx=146;let top=40;
+  if(o.table){top=112;s+=`<rect x="50" y="118" width="96" height="9" fill="var(--surface2)" stroke="var(--ink)" stroke-width="2"/>`+ln(62,127,62,200,'var(--ink)',3)+ln(134,127,134,200,'var(--ink)',3);}
+  else{s+=`<rect x="50" y="40" width="88" height="160" fill="var(--surface2)" stroke="var(--ink)" stroke-width="2"/>`;for(let j=56;j<190;j+=30)for(let i=62;i<130;i+=26)s+=`<rect x="${i}" y="${j}" width="14" height="14" fill="var(--line)"/>`}
+  s+=ln(bx,top+8,bx,196,'var(--orbit)',2,'5 5')+ball(bx,top)+tx(bx+12,top-4,'u = 0','var(--muted)','start');
+  if(o.A){const yA=200-150*o.A.r;s+=`<circle cx="${bx}" cy="${yA}" r="5" fill="none" stroke="var(--planet)" stroke-width="2.5"/>`+tx(bx+10,yA+5,'A','var(--planet)','start',13,700)+
+     dim(250,yA,250,200,o.A.lab)+tx(bx+10,(top+yA)/2+4,o.t,'var(--sun)','start');}
+  else s+=tx(bx+12,(top+200)/2+4,o.t,'var(--sun)','start');
+  if(o.v)s+=ar(bx+22,168,bx+22,194,'var(--planet)')+tx(bx+30,190,o.v,'var(--planet)','start');
+  if(o.h)s+=dim(o.A?290:250,top,o.A?290:250,200,o.h,'var(--ink)',o.A?-8:8);
+  return fig(310,215,s)}
+function upSVG(o){let s=ground(40,280,200);const x=120;
+  s+=ln(x,122,x,50,'var(--orbit)',2,'5 5')+`<circle cx="${x}" cy="42" r="7" fill="none" stroke="var(--sun)" stroke-width="2" stroke-dasharray="3 2"/>`+tx(x+14,46,'v = 0','var(--muted)','start')+
+     ball(x,192)+ar(x,183,x,128,'var(--planet)',3)+(o.u?tx(x-10,160,o.u,'var(--planet)','end'):'')+tx(x+14,118,o.t,'var(--sun)','start');
+  if(o.h)s+=dim(230,42,230,200,o.h,'var(--ink)');
+  return fig(310,215,s)}
+function projSVG(u,th,o={}){const ux=u*Math.cos(th*DEG),uy=u*Math.sin(th*DEG),T=2*uy/g,Hm=uy*uy/(2*g);
+  const tEnd=o.wall?o.wall.t:T;const X0=o.comp||th>=45?72:40,Y0=170;let xmax=ux*tEnd;if(o.win)xmax=ux*T/2+0;
+  const sc=Math.min((o.win?190:240)/Math.max(xmax,ux*T*(o.wall?0:1),1),118/Hm);
+  const X=t=>X0+ux*t*sc,Y=t=>Y0-(uy*t-g*t*t/2)*sc;
+  let p='',n=48;for(let i=0;i<=n;i++){const t=(o.win?T/2:tEnd)*i/n;p+=(i?' ':'')+X(t).toFixed(1)+','+Y(t).toFixed(1)}
+  let s=ground(14,306,Y0)+`<polyline points="${p}" fill="none" stroke="var(--orbit)" stroke-width="2" stroke-dasharray="6 5"/>`+ball(X0,Y0-6,6);
+  if(o.comp){const L=92,[ex,ey]=endA(X0,Y0,th,L);s+=ar(X0,Y0,ex,Y0,'var(--ok)',2.5)+tx((X0+ex)/2,Y0+26,'uₓ = ?','var(--ok)')+ln(ex,Y0,ex,ey,'var(--line)',1.5,'3 3')+ar(X0,Y0,X0,ey,'var(--planet)',2.5)+tx(X0-6,(Y0+ey)/2+4,'u_y = ?','var(--planet)','end');}
+  const AL=o.comp?92:64,[ex,ey]=endA(X0,Y0,th,AL),sg=o.comp?0:th>=45?1:-1,nx=sg*Math.sin(th*DEG)*14,ny=sg*Math.cos(th*DEG)*14;s+=ar(X0,Y0,ex,ey,'var(--sun)',3.5)+(o.comp?tx(ex+6,ey-4,u+' m s⁻¹','var(--sun)','start'):(sg>0?tx(ex-6,ey+4,u+' m s⁻¹','var(--sun)','end'):tx((X0+ex)/2+nx,(Y0+ey)/2+ny+4,u+' m s⁻¹','var(--sun)','end')))+angArc(X0,Y0,24,0,th,th+'°');
+  if(o.top){const xt=X(T/2),yt=Y(T/2);s+=ball(xt,yt,6,'var(--ok)')+ar(xt+6,yt,xt+46,yt,'var(--ok)',2.5)+tx(xt+26,yt-9,o.top,'var(--ok)');}
+  if(o.range){s+=`<circle cx="${X(T)}" cy="${Y0-5}" r="5" fill="var(--sun)"/>`+dim(X0,Y0+28,X(T),Y0+28,o.range,'var(--ink)',-7);}
+  if(o.wall){const xw=X(o.wall.t),yw=Y(o.wall.t);s+=`<rect x="${xw}" y="${yw}" width="16" height="${Y0-yw}" fill="url(#hz)" stroke="var(--ink)" stroke-width="2"/>`+dim(xw+30,yw,xw+30,Y0,o.wall.lab,'var(--ink)')+tx(xw-4,yw-10,'t = '+o.wall.t+' s','var(--sun)','end');}
+  if(o.win){const xb=X(T/2),yt=Y(T/2);s+=`<rect x="${xb}" y="${yt-40}" width="56" height="${Y0-yt+40}" fill="var(--surface2)" stroke="var(--ink)" stroke-width="2"/><rect x="${xb}" y="${yt-10}" width="16" height="20" fill="var(--bg)" stroke="var(--orbit)" stroke-width="2"/>`+ball(xb-2,yt,5)+dim(X0,Y0+28,xb,Y0+28,o.win,'var(--ink)',-7);}
+  return fig(320,210,s)}
+function cliffSVG(o){const ex=104,ey=60,gy=182;let s=`<rect x="14" y="${ey}" width="${ex-14}" height="${gy-ey}" fill="url(#hz)" stroke="var(--ink)" stroke-width="2"/>`+ground(ex,310,gy);
+  let p='';for(let i=0;i<=30;i++){const f=i/30;p+=(i?' ':'')+(ex+176*f).toFixed(1)+','+(ey-7+(gy-ey+2)*f*f).toFixed(1)}
+  s+=`<polyline points="${p}" fill="none" stroke="var(--orbit)" stroke-width="2" stroke-dasharray="6 5"/>`+ball(ex,ey-7,7)+ar(ex+10,ey-7,ex+62,ey-7,'var(--sun)',3)+tx(ex+36,ey-17,o.v,'var(--sun)');
+  s+=dim(36,ey,36,gy,o.h,'var(--ink)')+dim(ex,gy+28,ex+176,gy+28,o.r,'var(--ink)',-7);
+  return fig(320,218,s)}
 
 /* ================= STATION 1: معنى التسارع (1-3 إلى 3-3) ================= */
 const S1B={
@@ -289,14 +371,14 @@ const S4B={
  tape:{kind:'mc',tag:'a2',q:'شريط مؤقت زمني تسحبه كتلة تسقط سقوطاً حراً. لماذا تتباعد المسافات بين النقاط؟',o:['لأن الكتلة تتسارع بتأثير الجاذبية','لأن المؤقت يتباطأ','لأن الكتلة تتباطأ','لأن مقاومة الهواء تزداد'],a:0,sol:'الزمن بين النقاط ثابت، والمسافات تزداد ⇒ السرعة تزداد بانتظام.'},
  top:{kind:'mc',tag:'x',q:'ما سرعة كرة قُذفت رأسياً لأعلى عند أقصى ارتفاع؟',o:['صفر','g','أكبر قيمة','مساوية لسرعة القذف'],a:0,sol:'عندها تغيّر الكرة اتجاهها.'}
 };
-const gFall=()=>{const t=pick([2,3,1.5,2.5]);const h=g*t*t/2;return{kind:'num',tag:'d1',q:`تسقط كرة من السكون من أعلى بناية وتصل إلى الأرض بعد ${E(t+' s')}. احسب ارتفاع البناية.`,given:GG,ans:h,rel:.02,unit:'m',sol:`${E(`s = ½gt² = ½×9.81×${t}² = ${fx(h,1)} m`)}`}};
-const gUp=()=>{const t=pick([3,2,5,4]);return{kind:'num',tag:'b1',q:`قُذفت كرة رأسياً لأعلى، وبعد ${E(t+' s')} غيّرت اتجاهها للأسفل. احسب سرعة القذف.`,given:GG,ans:g*t,rel:.02,unit:'m s⁻¹',sol:`${E(`0 = u − 9.81×${t}`)} ⇒ ${E(`u = ${fx(g*t,2)} m s⁻¹`)}`}};
-const gMaxH=()=>{const t=pick([5,3,4]);const u=g*t,h=u*t-g*t*t/2;return{kind:'num',tag:'d2',q:`قذيفة قُذفت رأسياً لأعلى فبلغت أقصى ارتفاع بعد ${E(t+' s')}. احسب أقصى ارتفاع.`,given:GG,ans:h,rel:.02,unit:'m',
+const gFall=()=>{const t=pick([2,3,1.5,2.5]);const h=g*t*t/2;return{kind:'num',tag:'d1',svg:dropSVG({h:'h = ?',t:'t = '+t+' s'}),q:`تسقط كرة من السكون من أعلى بناية وتصل إلى الأرض بعد ${E(t+' s')}. احسب ارتفاع البناية.`,given:GG,ans:h,rel:.02,unit:'m',sol:`${E(`s = ½gt² = ½×9.81×${t}² = ${fx(h,1)} m`)}`}};
+const gUp=()=>{const t=pick([3,2,5,4]);return{kind:'num',tag:'b1',svg:upSVG({u:'u = ?',t:'t = '+t+' s'}),q:`قُذفت كرة رأسياً لأعلى، وبعد ${E(t+' s')} غيّرت اتجاهها للأسفل. احسب سرعة القذف.`,given:GG,ans:g*t,rel:.02,unit:'m s⁻¹',sol:`${E(`0 = u − 9.81×${t}`)} ⇒ ${E(`u = ${fx(g*t,2)} m s⁻¹`)}`}};
+const gMaxH=()=>{const t=pick([5,3,4]);const u=g*t,h=u*t-g*t*t/2;return{kind:'num',tag:'d2',svg:upSVG({t:'t = '+t+' s',h:'h = ?'}),q:`قذيفة قُذفت رأسياً لأعلى فبلغت أقصى ارتفاع بعد ${E(t+' s')}. احسب أقصى ارتفاع.`,given:GG,ans:h,rel:.02,unit:'m',
   sol:`${E(`u = 9.81×${t} = ${fx(u,2)} m s⁻¹`)}<br>${E(`s = ut − ½gt² = ${fx(h,1)} m`)}`}};
-const gFallV=()=>{const t=pick([0.8,1.2,2,0.5]);return{kind:'num',tag:'c2',q:`سقطت كرة من سطح طاولة من السكون. احسب سرعتها بعد ${E(t+' s')}.`,given:GG,ans:g*t,rel:.02,unit:'m s⁻¹',sol:`${E(`v = gt = 9.81×${t} = ${fx(g*t,2)} m s⁻¹`)}`}};
+const gFallV=()=>{const t=pick([0.8,1.2,2,0.5]);return{kind:'num',tag:'c2',svg:dropSVG({table:1,t:'t = '+t+' s',v:'v = ?'}),q:`سقطت كرة من سطح طاولة من السكون. احسب سرعتها بعد ${E(t+' s')}.`,given:GG,ans:g*t,rel:.02,unit:'m s⁻¹',sol:`${E(`v = gt = 9.81×${t} = ${fx(g*t,2)} m s⁻¹`)}`}};
 const gExpG=()=>{const t=pick([0.04,0.08,0.12]);const gg=pick([9.8,10]);const s=gg*t*t/2;return{kind:'num',tag:'d2',q:`في تجربة لتحديد ${E('g')}، سقط جسم من السكون مسافة ${E(fx(s,4)+' m')} خلال ${E(t+' s')}. احسب تسارع السقوط الحر.`,ans:gg,rel:.02,unit:'m s⁻²',
   sol:`${E(`a = 2s/t² = 2×${fx(s,4)}/${t}² = ${gg} m s⁻²`)}`}};
-const gBldA=()=>{const t=3,below=pick([15,10,20]);const s=g*t*t/2;return{kind:'num',tag:'a1',q:`سقطت كرة من سطح مبنى فوصلت النقطة A بعد ${E('3 s')}، والنقطة A ترتفع ${E(below+' m')} عن الأرض. احسب ارتفاع المبنى.`,given:GG,ans:s+below,rel:.02,unit:'m',
+const gBldA=()=>{const t=3,below=pick([15,10,20]);const s=g*t*t/2;return{kind:'num',tag:'a1',svg:dropSVG({A:{r:below/(s+below),lab:below+' m'},t:'t = 3 s',h:'H = ?'}),q:`سقطت كرة من سطح مبنى فوصلت النقطة A بعد ${E('3 s')}، والنقطة A ترتفع ${E(below+' m')} عن الأرض. احسب ارتفاع المبنى.`,given:GG,ans:s+below,rel:.02,unit:'m',
   sol:`${E(`s = ½×9.81×3² = ${fx(s,1)} m`)}<br>${E(`h = ${fx(s,1)} + ${below} = ${fx(s+below,1)} m`)}`}};
 
 /* ================= STATION 5: المقذوفات (12-3) ================= */
@@ -306,20 +388,20 @@ const S5B={
  range:{kind:'mc',tag:'x',q:'ما المقصود بمدى المقذوف؟',o:['المسافة الأفقية التي يقطعها المقذوف حتى يعود لمستوى الإطلاق','أقصى ارتفاع يصل إليه','زمن الطيران','سرعة الإطلاق'],a:0,sol:'المدى = السرعة الأفقية × زمن الطيران.'},
  comp:{kind:'mc',tag:'c1',q:'يقفز لاعب بسرعة v بزاوية θ مع الأفقي. ما المركبتان الأفقية والرأسية؟',o:['v cosθ و v sinθ','v sinθ و v cosθ','v tanθ و v','v و v cosθ'],a:0,ltr:1,sol:'الزاوية مع الأفقي: الأفقية cos والرأسية sin.'}
 };
-const gTop=()=>{const u=pick([20,30,40]),th=pick([60,30,45]);return{kind:'num',tag:'b1',q:`قُذفت كرة بسرعة ${E(u+' m s⁻¹')} بزاوية ${E(th+'°')} مع الأفقي. ما سرعتها عند أقصى ارتفاع؟`,ans:u*Math.cos(th*DEG),rel:.02,unit:'m s⁻¹',sol:`${E(`v = u cosθ = ${u} cos${th}° = ${fx(u*Math.cos(th*DEG),2)} m s⁻¹`)}`}};
-const gComps=()=>{const u=pick([42,40,10,20]),th=pick([63,35,25,60]);const ux=u*Math.cos(th*DEG),uy=u*Math.sin(th*DEG);return pick([
+const gTop=()=>{const u=pick([20,30,40]),th=pick([60,30,45]);return{kind:'num',tag:'b1',svg:projSVG(u,th,{top:'v = ?'}),q:`قُذفت كرة بسرعة ${E(u+' m s⁻¹')} بزاوية ${E(th+'°')} مع الأفقي. ما سرعتها عند أقصى ارتفاع؟`,ans:u*Math.cos(th*DEG),rel:.02,unit:'m s⁻¹',sol:`${E(`v = u cosθ = ${u} cos${th}° = ${fx(u*Math.cos(th*DEG),2)} m s⁻¹`)}`}};
+const gComps=()=>{const u=pick([42,40,10,20]),th=pick([63,35,25,60]);const ux=u*Math.cos(th*DEG),uy=u*Math.sin(th*DEG);return Object.assign({svg:projSVG(u,th,{comp:1})},pick([
   {kind:'num',tag:'a1',q:`مقذوف سرعته الابتدائية ${E(u+' m s⁻¹')} بزاوية ${E(th+'°')} مع الأفقي. احسب المركبة الأفقية للسرعة.`,ans:ux,rel:.02,unit:'m s⁻¹',sol:`${E(`uₓ = ${u} cos${th}° = ${fx(ux,2)} m s⁻¹`)}`},
   {kind:'num',tag:'a1',q:`مقذوف سرعته الابتدائية ${E(u+' m s⁻¹')} بزاوية ${E(th+'°')} مع الأفقي. احسب المركبة الرأسية للسرعة.`,ans:uy,rel:.02,unit:'m s⁻¹',sol:`${E(`u_y = ${u} sin${th}° = ${fx(uy,2)} m s⁻¹`)}`},
-  {kind:'num',tag:'b2',q:`كرة قُذفت بسرعة ${E(u+' m s⁻¹')} بزاوية ${E(th+'°')}. ما سرعتها الأفقية لحظة اصطدامها بالأرض؟`,ans:ux,rel:.02,unit:'m s⁻¹',sol:'السرعة الأفقية ثابتة طوال الحركة: '+E(`${fx(ux,2)} m s⁻¹`)}])};
-const gCliff=()=>{const h=pick([18,20,45,5]),v=pick([25,10,15]);const t=Math.sqrt(2*h/g),R=v*t;return{kind:'num',tag:'c1',q:`يُقذف جسم أفقياً بسرعة ${E(v+' m s⁻¹')} من حافة جرف ارتفاعه ${E(h+' m')}. احسب المسافة الأفقية (المدى).`,given:GG,ans:R,rel:.02,unit:'m',
+  {kind:'num',tag:'b2',q:`كرة قُذفت بسرعة ${E(u+' m s⁻¹')} بزاوية ${E(th+'°')}. ما سرعتها الأفقية لحظة اصطدامها بالأرض؟`,ans:ux,rel:.02,unit:'m s⁻¹',sol:'السرعة الأفقية ثابتة طوال الحركة: '+E(`${fx(ux,2)} m s⁻¹`)}]))};
+const gCliff=()=>{const h=pick([18,20,45,5]),v=pick([25,10,15]);const t=Math.sqrt(2*h/g),R=v*t;return{kind:'num',tag:'c1',svg:cliffSVG({v:v+' m s⁻¹',h:h+' m',r:'R = ?'}),q:`يُقذف جسم أفقياً بسرعة ${E(v+' m s⁻¹')} من حافة جرف ارتفاعه ${E(h+' m')}. احسب المسافة الأفقية (المدى).`,given:GG,ans:R,rel:.02,unit:'m',
   sol:`${E(`${h} = ½×9.81×t²`)} ⇒ ${E(`t = ${fx(t,3)} s`)}<br>${E(`R = ${v} × ${fx(t,3)} = ${fx(R,1)} m`)}`}};
-const gBike=()=>{const h=pick([1.25,1.8,0.8]),R=pick([10,12,8]);const t=Math.sqrt(2*h/g),u=R/t;return{kind:'num',tag:'b2',q:`ينطلق سائق دراجة أفقياً من ارتفاع ${E(h+' m')} فيهبط على مسافة أفقية ${E(R+' m')}. احسب سرعة الانطلاق.`,given:GG,ans:u,rel:.03,unit:'m s⁻¹',
+const gBike=()=>{const h=pick([1.25,1.8,0.8]),R=pick([10,12,8]);const t=Math.sqrt(2*h/g),u=R/t;return{kind:'num',tag:'b2',svg:cliffSVG({bike:1,v:'u = ?',h:h+' m',r:R+' m'}),q:`ينطلق سائق دراجة أفقياً من ارتفاع ${E(h+' m')} فيهبط على مسافة أفقية ${E(R+' m')}. احسب سرعة الانطلاق.`,given:GG,ans:u,rel:.03,unit:'m s⁻¹',
   sol:`${E(`t = √(2h/g) = ${fx(t,3)} s`)}<br>${E(`u = ${R}/${fx(t,3)} = ${fx(u,1)} m s⁻¹`)}`}};
-const gRange=()=>{const u=pick([120,20,40]),th=pick([30,45,60]);const ux=u*Math.cos(th*DEG),uy=u*Math.sin(th*DEG),T=2*uy/g,R=ux*T;return{kind:'num',tag:'d2',q:`انطلقت قذيفة بسرعة ${E(u+' m s⁻¹')} بزاوية ${E(th+'°')} مع الأفقي. احسب المدى الأفقي (عند المستوى نفسه).`,given:GG,ans:R,rel:.02,unit:'m',
+const gRange=()=>{const u=pick([120,20,40]),th=pick([30,45,60]);const ux=u*Math.cos(th*DEG),uy=u*Math.sin(th*DEG),T=2*uy/g,R=ux*T;return{kind:'num',tag:'d2',svg:projSVG(u,th,{range:'R = ?'}),q:`انطلقت قذيفة بسرعة ${E(u+' m s⁻¹')} بزاوية ${E(th+'°')} مع الأفقي. احسب المدى الأفقي (عند المستوى نفسه).`,given:GG,ans:R,rel:.02,unit:'m',
   sol:`${E(`uₓ = ${fx(ux,2)}`)}، ${E(`u_y = ${fx(uy,2)}`)}<br>${E(`t = 2u_y/g = ${fx(T,2)} s`)}<br>${E(`R = uₓ t = ${fx(R,1)} m`)}`}};
-const gWall=()=>{const u=pick([40,30]),th=60,t=pick([3,2]);const uy=u*Math.sin(th*DEG),h=uy*t-g*t*t/2;return{kind:'num',tag:'d1',q:`قُذف حجر بسرعة ${E(u+' m s⁻¹')} بزاوية ${E('60°')} نحو جدار، فوصل إلى قمته بعد ${E(t+' s')}. احسب ارتفاع الجدار.`,given:GG,ans:h,rel:.02,unit:'m',
+const gWall=()=>{const u=pick([40,30]),th=60,t=pick([3,2]);const uy=u*Math.sin(th*DEG),h=uy*t-g*t*t/2;return{kind:'num',tag:'d1',svg:projSVG(u,th,{wall:{t,lab:'h = ?'}}),q:`قُذف حجر بسرعة ${E(u+' m s⁻¹')} بزاوية ${E('60°')} نحو جدار، فوصل إلى قمته بعد ${E(t+' s')}. احسب ارتفاع الجدار.`,given:GG,ans:h,rel:.02,unit:'m',
   sol:`${E(`u_y = ${u} sin60° = ${fx(uy,2)}`)}<br>${E(`h = u_y t − ½gt² = ${fx(h,1)} m`)}`}};
-const gWindow=()=>{const u=20,th=60;const ux=10,uy=u*Math.sin(th*DEG),t=uy/g;return{kind:'num',tag:'d1',q:`قُذفت كرة بسرعة ${E('20 m s⁻¹')} بزاوية ${E('60°')} فوصلت إلى أقصى ارتفاع عند نافذة مبنى. احسب البعد الأفقي بين نقطة القذف والمبنى.`,given:GG,ans:ux*t,rel:.02,unit:'m',
+const gWindow=()=>{const u=20,th=60;const ux=10,uy=u*Math.sin(th*DEG),t=uy/g;return{kind:'num',tag:'d1',svg:projSVG(u,th,{win:'s = ?'}),q:`قُذفت كرة بسرعة ${E('20 m s⁻¹')} بزاوية ${E('60°')} فوصلت إلى أقصى ارتفاع عند نافذة مبنى. احسب البعد الأفقي بين نقطة القذف والمبنى.`,given:GG,ans:ux*t,rel:.02,unit:'m',
   sol:`${E(`uₓ = 10`)}، ${E(`u_y = 17.3`)}<br>${E(`t = 17.3/9.81 = ${fx(t,2)} s`)}<br>${E(`s = 10 × ${fx(t,2)} = ${fx(ux*t,1)} m`)}`}};
 
 /* ================= STATIONS ================= */

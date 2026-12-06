@@ -207,6 +207,53 @@ async function lbRender(){
   }catch(e){ box.hidden=true }
 }
 
+/* ================= مكتبة الرسوم التوضيحية للأسئلة ================= */
+const FZ=`<defs><marker id="fz" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+<pattern id="hz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--muted)" stroke-width="1.5"/></pattern></defs>`;
+const fig=(w,h,body)=>`<svg class="diagram" viewBox="0 0 ${w} ${h}" aria-hidden="true">${FZ}${body}</svg>`;
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=2,dash)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+const ar=(x1,y1,x2,y2,c='var(--orbit)',w=3)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" marker-end="url(#fz)"/>`;
+const tx=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>`<text x="${x}" y="${y}" text-anchor="${anc}" fill="${c}" font-size="${sz}"${wt?` font-weight="${wt}"`:''} paint-order="stroke" stroke="var(--bg)" stroke-width="4" stroke-linejoin="round">${s}</text>`;
+/* خط أبعاد بسهمين مع تسمية */
+const dim=(x1,y1,x2,y2,lab,c='var(--muted)',off=0)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x2-x1)<Math.abs(y2-y1);
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.5" marker-start="url(#fz)" marker-end="url(#fz)"/>`+
+  (vert?tx(mx+(off||8),my+4,lab,c,off<0?'end':'start'):tx(mx,my+(off||-7),lab,c))};
+const ground=(x1,x2,y)=>`<rect x="${x1}" y="${y}" width="${x2-x1}" height="9" fill="url(#hz)"/>`+ln(x1,y,x2,y,'var(--ink)',2);
+const ball=(x,y,r=7,c='var(--sun)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+/* قوس زاوية: الزوايا بالدرجات من +x عكس عقارب الساعة (المحور y للأعلى) */
+const angArc=(cx,cy,r,a1,a2,lab,c='var(--sun)')=>{const P=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];const [x1,y1]=P(a1),[x2,y2]=P(a2),sw=a2>a1?0:1,lg=Math.abs(a2-a1)>180?1:0;
+  const [lx,ly]=P((a1+a2)/2).map((v,i)=>i?cy+(v-cy)*1.55+4:cx+(v-cx)*1.55);
+  return `<path d="M${x1} ${y1}A${r} ${r} 0 ${lg} ${sw} ${x2} ${y2}" fill="none" stroke="${c}" stroke-width="1.5"/>`+(lab?tx(lx,ly,lab,c):'')};
+/* سهم من نقطة بزاوية وطول */
+const arA=(x,y,deg,len,c,w)=>ar(x,y,x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180),c,w);
+const endA=(x,y,deg,len)=>[x+len*Math.cos(deg*Math.PI/180),y-len*Math.sin(deg*Math.PI/180)];
+/* رموز التيار/المجال: خارج الصفحة ⊙ وداخلها ⊗ */
+const dotO=(x,y,r=8,c='var(--orbit)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r/3.2}" fill="${c}"/>`;
+const crsI=(x,y,r=8,c='var(--orbit)')=>{const k=r*.62;return `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="2"/>`+ln(x-k,y-k,x+k,y+k,c,2)+ln(x-k,y+k,x+k,y-k,c,2)};
+const fdot=(x,y,c='var(--muted)')=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${c}"/>`;
+const fx2=(x,y,c='var(--muted)')=>ln(x-3.5,y-3.5,x+3.5,y+3.5,c,1.6)+ln(x-3.5,y+3.5,x+3.5,y-3.5,c,1.6);
+/* منطقة مجال منتظم: dir = R|L|U|D|O|I */
+function fieldReg(x,y,w,h,dir,c='var(--muted)',step=26){let s='';
+  if(dir==='O'||dir==='I'){for(let i=x+step/2;i<x+w;i+=step)for(let j=y+step/2;j<y+h;j+=step)s+=dir==='O'?fdot(i,j,c):fx2(i,j,c)}
+  else if(dir==='R'||dir==='L'){for(let j=y+step/2;j<y+h;j+=step)s+=dir==='R'?ar(x+4,j,x+w-4,j,c,1.4):ar(x+w-4,j,x+4,j,c,1.4)}
+  else{for(let i=x+step/2;i<x+w;i+=step)s+=dir==='U'?ar(i,y+h-4,i,y+4,c,1.4):ar(i,y+4,i,y+h-4,c,1.4)}
+  return s}
+/* مكعب/صندوق */
+const box=(x,y,w,h,lab='',c='var(--ink)')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="var(--surface2)" stroke="${c}" stroke-width="2"/>`+(lab?tx(x+w/2,y+h/2+4,lab):'');
+/* أسهم القوى على صندوق مركزه (cx,cy): {r:[lab],l:[lab],u:lab,d:lab} */
+function forcesBox(f,lab,o={}){const cx=160,cy=o.cy||95,hw=32;let s=box(cx-hw,cy-hw,2*hw,2*hw,lab);
+  const RR=f.r||[],LL=f.l||[];
+  RR.forEach((t,i)=>{const y=cy+(i-(RR.length-1)/2)*24;s+=ar(cx+hw,y,cx+hw+70,y,'var(--ok)')+tx(cx+hw+38,y-7,t,'var(--ok)')});
+  LL.forEach((t,i)=>{const y=cy+(i-(LL.length-1)/2)*24;s+=ar(cx-hw,y,cx-hw-70,y,'var(--bad)')+tx(cx-hw-38,y-7,t,'var(--bad)')});
+  if(f.u)s+=ar(cx,cy-hw,cx,cy-hw-50,'var(--orbit)')+tx(cx+8,cy-hw-34,f.u,'var(--orbit)','start');
+  const dx=o.spring?-46:0;if(f.d)s+=ar(cx+dx,cy+(o.spring?0:hw),cx+dx,cy+hw+50,'var(--sun)')+tx(cx+dx+(o.spring?-8:8),cy+hw+44,f.d,'var(--sun)',o.spring?'end':'start');
+  if(o.spring){let z=`M${cx} ${cy+hw}`;for(let i=1;i<=8;i++)z+=` L${cx+(i%2?14:-14)} ${cy+hw+i*6}`;z+=` L${cx} ${cy+hw+54}`;s+=`<path d="${z}" fill="none" stroke="var(--muted)" stroke-width="2"/>`+ground(80,240,cy+hw+54)}
+  if(o.floor)s+=ground(60,260,cy+hw);
+  return fig(320,o.h||190,s)}
+/* نص فوق خلفية معتمة */
+const tb=(x,y,s,c='var(--ink)',anc='middle',sz=12,wt)=>{const w=String(s).replace(/<[^>]+>/g,'').length*sz*.62+8,x0=anc==='middle'?x-w/2:anc==='end'?x-w+4:x-4;
+  return `<rect x="${x0}" y="${y-sz+1}" width="${w}" height="${sz+5}" rx="3" fill="var(--bg)" opacity=".9"/>`+tx(x,y,s,c,anc,sz,wt)};
+
 const SRC={a1:'اختبار نهائي 2024/2025 · الدور الأول',a2:'اختبار نهائي 2024/2025 · الدور الثاني',b1:'اختبار نهائي 2023/2024 · الدور الأول',b2:'اختبار نهائي 2023/2024 · الدور الثاني',
   t:'الاختبار التجريبي 2023/2024',c1:'اختبار نهائي 2025/2026 · الدور الأول',x:'بنمط أسئلة الاختبارات النهائية'};
 const fx=(x,d=2)=>(+x.toFixed(d)).toString();
@@ -230,6 +277,24 @@ function qvSVG(V,Q,u){return `<svg class="diagram" viewBox="0 0 300 190" aria-hi
   <text x="292" y="150" text-anchor="end" fill="var(--muted)" font-size="11">Q/${u}</text><text x="44" y="12" fill="var(--muted)" font-size="11">V/V</text></svg>`}
 function decaySVG(){let d='';for(let i=0;i<=40;i++){const t=i/40*5;d+=(i?'L':'M')+(40+t*48)+' '+(160-130*Math.exp(-t))}return `<svg class="diagram" viewBox="0 0 300 190" aria-hidden="true"><line x1="40" y1="160" x2="285" y2="160" stroke="var(--ink)"/><line x1="40" y1="160" x2="40" y2="15" stroke="var(--ink)"/><path d="${d}" fill="none" stroke="var(--sun)" stroke-width="3"/><text x="288" y="164" fill="var(--muted)" font-size="11">t</text><text x="44" y="12" fill="var(--muted)" font-size="11">Q</text></svg>`}
 
+/* ===== رسوم دوائر المكثّفات ===== */
+const wire=(pts)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" ${W}/>`;
+const batH=(x,y,lab)=>`<rect x="${x-8}" y="${y-16}" width="16" height="32" fill="var(--bg)"/>`+ln(x-5,y-15,x-5,y+15,'var(--ink)',2.5)+ln(x+5,y-8,x+5,y+8,'var(--ink)',5)+tx(x,y+30,lab,'var(--ink)');
+const resH=(x,y,lab)=>`<rect x="${x-22}" y="${y-9}" width="44" height="18" fill="var(--bg)" stroke="var(--planet)" stroke-width="2.5"/>`+tx(x,y-15,lab,'var(--planet)');
+function serSVG(a,b,V){let s=V?wire([[40,60],[280,60],[280,140],[40,140],[40,60]])+batH(160,140,V+' V'):wire([[40,60],[280,60]])+`<circle cx="40" cy="60" r="4" fill="var(--ink)"/><circle cx="280" cy="60" r="4" fill="var(--ink)"/>`;
+  s+=capH(120,60,`${a} µF`)+capH(200,60,`${b} µF`);return fig(320,V?185:95,s)}
+function parSVG(a,b,V){let s=wire([[60,30],[260,30],[260,90],[60,90],[60,30]])+capH(160,30,`${a} µF`)+capH(160,90,`${b} µF`);
+  if(V)s+=wire([[60,90],[60,150],[260,150],[260,90]])+batH(160,150,V+' V');else s+=wire([[20,60],[60,60]])+wire([[260,60],[300,60]])+`<circle cx="20" cy="60" r="4" fill="var(--ink)"/><circle cx="300" cy="60" r="4" fill="var(--ink)"/>`;
+  return fig(320,V?190:120,s)}
+function capBatSVG(C,V){return fig(320,150,wire([[80,40],[240,40],[240,110],[80,110],[80,40]])+capH(160,40,C)+batH(160,110,V))}
+function shareSVG(C1,V1,C2){let s=wire([[70,40],[70,140],[290,140],[290,40],[230,40]])+wire([[70,40],[130,40]])+wire([[180,40],[180,140]]);
+  s+=batH(70,90,'')+tx(56,94,V1+' V','var(--ink)','end')+capV(180,90,`C₁=${C1}µF`)+capV(290,90,`C₂=${C2}µF`);
+  s+=`<circle cx="130" cy="40" r="4" fill="var(--ink)"/><circle cx="230" cy="40" r="4" fill="var(--ink)"/><circle cx="180" cy="40" r="4" fill="var(--ink)"/>`+ln(180,40,148,22,'var(--sun)',3)+tx(130,26,'1','var(--muted)')+tx(230,26,'2','var(--muted)')+tx(180,16,'S','var(--sun)');
+  return fig(360,160,s)}
+function rcSVG(C,R){let s=wire([[110,40],[250,40],[250,140],[110,140],[110,40]])+capV(110,90,'')+tx(90,94,C,'var(--sun)','end')+resH(250,90,'').replace('<text','<text display="none"')+tx(276,94,R,'var(--planet)','start');
+  s+=`<rect x="158" y="132" width="44" height="16" fill="var(--bg)"/><circle cx="158" cy="140" r="4" fill="var(--ink)"/><circle cx="202" cy="140" r="4" fill="var(--ink)"/>`+ln(158,140,198,124,'var(--ink)',2.5)+tx(180,118,'S','var(--muted)');
+  return fig(330,170,s)}
+
 /* ================= STATION 1: السعة الكهربائية (1-4) ================= */
 const S1B={
  def:{kind:'mc',tag:'b1',q:'ما تعريف السعة الكهربائية لمكثّف؟',o:['الشحنة المخزّنة على لوحيه لكل وحدة فرق جهد بينهما','فرق الجهد لكل وحدة شحنة','الطاقة المخزّنة لكل وحدة شحنة','التيار المار لكل وحدة زمن'],a:0,sol:`${E('C = Q/V')}، ووحدتها الفاراد ${E('F = C V⁻¹')}`},
@@ -238,9 +303,9 @@ const S1B={
  moreV:{kind:'mc',tag:'c1',q:'ماذا يحدث للشحنة الكلية في شبكة مكثّفات عند استبدال الخلية بأخرى قوتها الدافعة أكبر؟',o:['تزيد، لأن Q ∝ V عند ثبات السعة','تقل','لا تتغير','تصبح صفراً'],a:0,sol:`${E('Q = CV')}`}
 };
 const gQCV=()=>{const C=pick([2,4,10,22,47,100]),V=pick([6,9,12,20]);const Q=C*V;return pick([
-  {kind:'num',tag:'x',q:`مكثّف سعته ${E(C+' µF')} موصول بفرق جهد ${E(V+' V')}. احسب الشحنة المخزّنة بوحدة ${E('µC')}.`,ans:Q,rel:.01,unit:'µC',sol:`${E(`Q = CV = ${C} × ${V} = ${Q} µC`)}`},
-  {kind:'num',tag:'x',q:`مكثّف يخزّن شحنة ${E(Q+' µC')} عندما يكون فرق الجهد بين لوحيه ${E(V+' V')}. احسب سعته.`,ans:C,rel:.01,unit:'µF',sol:`${E(`C = Q/V = ${Q}/${V} = ${C} µF`)}`}])};
-const gShare=()=>{const C1=pick([50,40,20]),V1=pick([20,12,10]),C2=pick([30,10,20]);const V=C1*V1/(C1+C2);return{kind:'num',tag:'a1',
+  {kind:'num',tag:'x',svg:capBatSVG(C+' µF',V+' V'),q:`مكثّف سعته ${E(C+' µF')} موصول بفرق جهد ${E(V+' V')}. احسب الشحنة المخزّنة بوحدة ${E('µC')}.`,ans:Q,rel:.01,unit:'µC',sol:`${E(`Q = CV = ${C} × ${V} = ${Q} µC`)}`},
+  {kind:'num',tag:'x',svg:capBatSVG('C = ?',V+' V'),q:`مكثّف يخزّن شحنة ${E(Q+' µC')} عندما يكون فرق الجهد بين لوحيه ${E(V+' V')}. احسب سعته.`,ans:C,rel:.01,unit:'µF',sol:`${E(`C = Q/V = ${Q}/${V} = ${C} µF`)}`}])};
+const gShare=()=>{const C1=pick([50,40,20]),V1=pick([20,12,10]),C2=pick([30,10,20]);const V=C1*V1/(C1+C2);return{kind:'num',tag:'a1',svg:shareSVG(C1,V1,C2),
   q:`مكثّف ${E('C₁ = '+C1+' µF')} شُحن إلى ${E(V1+' V')} ثم فُصل عن المصدر ووُصل على التوازي مع مكثّف غير مشحون ${E('C₂ = '+C2+' µF')}. احسب فرق الجهد النهائي.`,ans:V,rel:.01,unit:'V',
   sol:`حفظ الشحنة: ${E(`Q = ${C1}×${V1} = ${C1*V1} µC`)}<br>${E(`V = ${C1*V1}/(${C1}+${C2}) = ${fx(V,2)} V`)}`}};
 
@@ -254,12 +319,12 @@ const S2B={
 const gWgraph=()=>{const V=pick([20,10,12]),Q=pick([8,10,6]),u=pick(['mC','µC']);const W=0.5*Q*(u==='mC'?1e-3:1e-6)*V;return{kind:'sci',tag:pick(['a1','b2']),svg:qvSVG(V,Q,u),
   q:`من التمثيل البياني (فرق الجهد – الشحنة) لمكثّف، احسب الطاقة المخزّنة عندما يكون فرق الجهد ${E(V+' V')}.`,ans:W,unit:'J',sol:`${E(`W = المساحة = ½QV = ½ × ${Q}${u==='mC'?'×10⁻³':'×10⁻⁶'} × ${V} = ${sci(W)} J`)}`}};
 const gW=()=>{const C=pick([2,4,10,100,470]),V=pick([6,12,9,20]);const W=0.5*C*1e-6*V*V;return pick([
-  {kind:'sci',tag:'x',q:`مكثّف سعته ${E(C+' µF')} مشحون إلى ${E(V+' V')}. احسب الطاقة المخزّنة.`,ans:W,unit:'J',sol:`${E(`W = ½CV² = ½ × ${C}×10⁻⁶ × ${V}² = ${sci(W)} J`)}`},
+  {kind:'sci',tag:'x',svg:capBatSVG(C+' µF',V+' V'),q:`مكثّف سعته ${E(C+' µF')} مشحون إلى ${E(V+' V')}. احسب الطاقة المخزّنة.`,ans:W,unit:'J',sol:`${E(`W = ½CV² = ½ × ${C}×10⁻⁶ × ${V}² = ${sci(W)} J`)}`},
   {kind:'sci',tag:'x',q:`مكثّف يخزّن شحنة ${E(C*V+' µC')} عند فرق جهد ${E(V+' V')}. احسب الطاقة المخزّنة.`,ans:W,unit:'J',sol:`${E(`W = ½QV = ½ × ${C*V}×10⁻⁶ × ${V} = ${sci(W)} J`)}`}])};
 const gWQ=()=>{const V=pick([3,2,4]),C=pick([2,1,4]);const W=0.5*C*1e-3*V*V,Q=C*1e-3*V;return pick([
   {kind:'sci',tag:'t',q:`الطاقة المخزّنة في مكثّف ${E(fx(W*1e3)+' mJ')} عندما يكون فرق الجهد ${E(V+' V')}. احسب الشحنة المخزّنة.`,ans:Q,unit:'C',sol:`${E(`Q = 2W/V = 2 × ${fx(W*1e3)}×10⁻³ / ${V} = ${sci(Q)} C`)}`},
   {kind:'sci',tag:'t',q:`الطاقة المخزّنة في مكثّف ${E(fx(W*1e3)+' mJ')} عندما يكون فرق الجهد ${E(V+' V')}. احسب سعته.`,ans:C*1e-3,unit:'F',sol:`${E(`C = 2W/V² = ${sci(C*1e-3)} F`)}`}])};
-const gWser=()=>{const c1=pick([4,6,3]),c2=pick([6,12,6]),Q=pick([28.8,24,36]);const C=ser(c1,c2),V=Q/C,W=0.5*C*1e-6*V*V;return{kind:'sci',tag:'a2',
+const gWser=()=>{const c1=pick([4,6,3]),c2=pick([6,12,6]),Q=pick([28.8,24,36]);const C=ser(c1,c2),V=Q/C,W=0.5*C*1e-6*V*V;return{kind:'sci',tag:'a2',svg:serSVG(c1,c2),
   q:`مكثّفان ${E(c1+' µF')} و${E(c2+' µF')} على التوالي، والشحنة على كل منهما ${E(Q+' µC')}. احسب الطاقة المخزّنة في المكثّفين معاً.`,ans:W,unit:'J',
   sol:`${E(`C = ${fx(C,2)} µF`)}، ${E(`V = Q/C = ${fx(V,2)} V`)}<br>${E(`W = ½CV² = ${sci(W)} J`)}`}};
 
@@ -272,11 +337,11 @@ const S3B={
  switch:{kind:'mc',tag:'a1',q:'مكثّفان C₂ وC₃ موصولان بين النقطتين نفسيهما (لكل منهما فرق الجهد نفسه). ما نوع التوصيل؟',o:['توازٍ','توالٍ','مختلط','لا يمكن تحديده'],a:0,sol:'فرق الجهد نفسه ⇒ توازٍ.'}
 };
 const gPar=()=>{const a=pick([2,10,50,20]),b=pick([4,20,10,30]),V=pick([6,12,9]);return pick([
-  {kind:'num',tag:'t',q:`مكثّفان ${E(a+' µF')} و${E(b+' µF')} موصولان على التوازي. احسب السعة المكافئة.`,ans:a+b,rel:.01,unit:'µF',sol:`${E(`C = ${a} + ${b} = ${a+b} µF`)}`},
-  {kind:'num',tag:'t',q:`مكثّفان ${E(a+' µF')} و${E(b+' µF')} على التوازي مع مصدر ${E(V+' V')}. احسب الشحنة الكلية المخزّنة.`,ans:(a+b)*V,rel:.01,unit:'µC',sol:`${E(`Q = (${a}+${b}) × ${V} = ${(a+b)*V} µC`)}`}])};
-const gSer=()=>{const [a,b]=pick([[4,2],[6,3],[4,12],[2,2],[10,40]]);const C=ser(a,b);return{kind:'num',tag:'a1',q:`مكثّفان ${E(a+' µF')} و${E(b+' µF')} موصولان على التوالي. احسب السعة المكافئة.`,ans:C,rel:.02,unit:'µF',
+  {kind:'num',tag:'t',svg:parSVG(a,b),q:`مكثّفان ${E(a+' µF')} و${E(b+' µF')} موصولان على التوازي. احسب السعة المكافئة.`,ans:a+b,rel:.01,unit:'µF',sol:`${E(`C = ${a} + ${b} = ${a+b} µF`)}`},
+  {kind:'num',tag:'t',svg:parSVG(a,b,V),q:`مكثّفان ${E(a+' µF')} و${E(b+' µF')} على التوازي مع مصدر ${E(V+' V')}. احسب الشحنة الكلية المخزّنة.`,ans:(a+b)*V,rel:.01,unit:'µC',sol:`${E(`Q = (${a}+${b}) × ${V} = ${(a+b)*V} µC`)}`}])};
+const gSer=()=>{const [a,b]=pick([[4,2],[6,3],[4,12],[2,2],[10,40]]);const C=ser(a,b);return{kind:'num',tag:'a1',svg:serSVG(a,b),q:`مكثّفان ${E(a+' µF')} و${E(b+' µF')} موصولان على التوالي. احسب السعة المكافئة.`,ans:C,rel:.02,unit:'µF',
   sol:`${E(`1/C = 1/${a} + 1/${b}`)} ⇒ ${E(`C = ${fx(C,2)} µF`)}`}};
-const gSerV=()=>{const [a,b]=pick([[4,2],[6,3],[2,6]]),V=pick([12,9,6]);const C=ser(a,b),Q=C*V;return{kind:'num',tag:'x',q:`مكثّفان ${E(a+' µF')} و${E(b+' µF')} على التوالي مع مصدر ${E(V+' V')}. احسب فرق الجهد على المكثّف ${E(a+' µF')}.`,ans:Q/a,rel:.02,unit:'V',
+const gSerV=()=>{const [a,b]=pick([[4,2],[6,3],[2,6]]),V=pick([12,9,6]);const C=ser(a,b),Q=C*V;return{kind:'num',tag:'x',svg:serSVG(a,b,V),q:`مكثّفان ${E(a+' µF')} و${E(b+' µF')} على التوالي مع مصدر ${E(V+' V')}. احسب فرق الجهد على المكثّف ${E(a+' µF')}.`,ans:Q/a,rel:.02,unit:'V',
   sol:`${E(`C = ${fx(C,2)} µF`)}، ${E(`Q = ${fx(Q,2)} µC`)} (نفسها على كل مكثّف)<br>${E(`V = Q/C = ${fx(Q/a,2)} V`)}`}};
 
 /* ================= STATION 4: شبكات المكثّفات (5-4) ================= */
@@ -284,7 +349,7 @@ const gNet=()=>{const [c1,c2,c3]=pick([[4,3,2],[20,50,10],[3,4,2],[6,2,4],[12,3,
   q:'احسب السعة المكافئة لشبكة المكثّفات بين النقطتين a وb.',ans:C,rel:.02,unit:'µF',sol:`${E(`C₂₃ = ${c2} + ${c3} = ${c2+c3} µF`)}<br>${E(`1/C = 1/${c1} + 1/${c2+c3}`)} ⇒ ${E(`C = ${fx(C,2)} µF`)}`}};
 const gNetQ=()=>{const [c1,c2,c3]=pick([[4,3,2],[6,2,4],[12,3,3],[3,4,2]]),V=pick([6,9,12]);const C=ser(c1,c2+c3),Q=C*V;return{kind:'num',tag:'a2',svg:netSVG(c1,c2,c3),
   q:`فرق الجهد بين a وb يساوي ${E(V+' V')}. احسب الشحنة المخزّنة على المكثّف C₁.`,ans:Q,rel:.02,unit:'µC',sol:`${E(`C = ${fx(C,2)} µF`)}<br>C₁ على التوالي مع الباقي ⇒ ${E(`Q₁ = Q = CV = ${fx(Q,2)} µC`)}`}};
-const gNetQ3=()=>{const c=pick([2,4,6]),q=pick([2,3,5]);return{kind:'num',tag:'b2',q:`ثلاثة مكثّفات متماثلة: C₁ وC₂ على التوازي، والمجموعة على التوالي مع C₃. إذا كانت الشحنة على C₁ تساوي ${E(q+' µC')}، فاحسب الشحنة على C₃.`,ans:2*q,rel:.01,unit:'µC',
+const gNetQ3=()=>{const c=pick([2,4,6]),q=pick([2,3,5]);return{kind:'num',tag:'b2',svg:netSVG(c,c,c).replace('C₁=','C#=').replace('C₂=','C₁=').replace('C₃=','C₂=').replace('C#=','C₃='),q:`ثلاثة مكثّفات متماثلة: C₁ وC₂ على التوازي، والمجموعة على التوالي مع C₃. إذا كانت الشحنة على C₁ تساوي ${E(q+' µC')}، فاحسب الشحنة على C₃.`,ans:2*q,rel:.01,unit:'µC',
   sol:`${E(`Q₂ = Q₁ = ${q} µC`)}<br>${E(`Q₃ = Q₁ + Q₂ = ${2*q} µC`)}`}};
 const gNetW=()=>{const c1=pick([2,4]),c2=pick([4,2]),c3=pick([3,6]),V=pick([1.5,3]);const W=0.5*c1*1e-6*V*V;return{kind:'sci',tag:'c1',q:`مكثّف C₁ = ${E(c1+' µF')} فرق الجهد عليه ${E(V+' V')}. احسب الطاقة المخزّنة فيه.`,ans:W,unit:'J',sol:`${E(`W = ½ × ${c1}×10⁻⁶ × ${V}² = ${sci(W)} J`)}`}};
 
@@ -296,14 +361,14 @@ const S5B={
  ways:{kind:'mc',tag:'c1',q:'أي إجراء يزيد زمن تفريغ مكثّف؟',o:['توصيل مكثّف آخر على التوازي معه أو زيادة R','تقليل R','توصيل مكثّف على التوالي','تقليل السعة'],a:0,sol:'زيادة R أو C تزيد ثابت الزمن.'},
  tau:{kind:'mc',tag:'x',q:'ماذا يمثّل ثابت الزمن τ = RC؟',o:['الزمن اللازم لتنخفض الشحنة إلى نحو 37% (1/e) من قيمتها الابتدائية','زمن التفريغ الكامل','نصف زمن التفريغ دائماً','الزمن اللازم لمضاعفة الشحنة'],a:0,sol:`عند ${E('t = τ')}: ${E('Q = Q₀/e')}`}
 };
-const gTau=()=>{const R=pick([300,2000,1000,4000]),C=pick([20e-6,6e-4,2e-3,5e-4]);return{kind:'sci',tag:'x',q:`دائرة تفريغ فيها مقاومة ${E(R+' Ω')} ومكثّف ${E(sci(C,2)+' F')}. احسب ثابت الزمن.`,ans:R*C,unit:'s',sol:`${E(`τ = RC = ${R} × ${sci(C,2)} = ${sci(R*C)} s`)}`}};
-const gFrac=()=>{const R=pick([300,2000,1000]),C=pick([20e-6,6e-4,1e-4]),f=pick([[2,'نصف'],[10,'عُشر'],[4,'ربع']]);const tau=R*C,t=tau*Math.log(f[0]);return{kind:'sci',tag:pick(['b2','a1']),
+const gTau=()=>{const R=pick([300,2000,1000,4000]),C=pick([20e-6,6e-4,2e-3,5e-4]);return{kind:'sci',tag:'x',svg:rcSVG(sci(C,2)+' F',R+' Ω'),q:`دائرة تفريغ فيها مقاومة ${E(R+' Ω')} ومكثّف ${E(sci(C,2)+' F')}. احسب ثابت الزمن.`,ans:R*C,unit:'s',sol:`${E(`τ = RC = ${R} × ${sci(C,2)} = ${sci(R*C)} s`)}`}};
+const gFrac=()=>{const R=pick([300,2000,1000]),C=pick([20e-6,6e-4,1e-4]),f=pick([[2,'نصف'],[10,'عُشر'],[4,'ربع']]);const tau=R*C,t=tau*Math.log(f[0]);return{kind:'sci',tag:pick(['b2','a1']),svg:rcSVG(sci(C,2)+' F',R+' Ω'),
   q:`مكثّف ${E(sci(C,2)+' F')} يفرّغ شحنته عبر مقاومة ${E(R+' Ω')}. احسب الزمن اللازم لتصبح شحنته ${f[1]} شحنته الابتدائية.`,ans:t,unit:'s',
   sol:`${E(`τ = ${sci(tau)} s`)}<br>${E(`1/${f[0]} = e^(−t/τ)`)} ⇒ ${E(`t = τ ln${f[0]} = ${sci(t)} s`)}`}};
-const gFindC=()=>{const R=1000,V0=pick([16,12,20]),V=pick([10,6,8]),t=pick([0.235,0.3,0.5]);const C=t/(R*Math.log(V0/V));return{kind:'sci',tag:'a2',
+const gFindC=()=>{const R=1000,V0=pick([16,12,20]),V=pick([10,6,8]),t=pick([0.235,0.3,0.5]);const C=t/(R*Math.log(V0/V));return{kind:'sci',tag:'a2',svg:rcSVG('C = ?','1000 Ω'),
   q:`مكثّف مشحون إلى ${E(V0+' V')} يفرّغ عبر مقاومة ${E('1000 Ω')}، فانخفض فرق الجهد إلى ${E(V+' V')} خلال ${E(t+' s')}. احسب سعة المكثّف.`,ans:C,unit:'F',
   sol:`${E(`${V}/${V0} = e^(−t/RC)`)} ⇒ ${E(`C = t / (R ln(${V0}/${V})) = ${sci(C)} F`)}`}};
-const gFindR=()=>{const C=2e-3,n=pick([3,2,1]),t=pick([24,12,8]);const tau=t/n,R=tau/C;return{kind:'sci',tag:'t',
+const gFindR=()=>{const C=2e-3,n=pick([3,2,1]),t=pick([24,12,8]);const tau=t/n,R=tau/C;return{kind:'sci',tag:'t',svg:rcSVG('2 mF','R = ?'),
   q:`مكثّف ${E('2 mF')} مشحون إلى ${E('12 V')}. عند تفريغه عبر مقاومة R انخفض فرق الجهد إلى ${E(`12e⁻${n===1?'¹':n===2?'²':'³'} V`)} خلال ${E(t+' s')}. احسب R.`,ans:R,unit:'Ω',
   sol:`${E(`t/τ = ${n}`)} ⇒ ${E(`τ = ${fx(tau,2)} s`)}<br>${E(`R = τ/C = ${sci(R)} Ω`)}`}};
 const gI0=()=>{const tau=pick([0.01243,0.02,0.05]),t=pick([0.02,0.01,0.03]),I=pick([20,10,5]);const I0=I/Math.exp(-t/tau);return{kind:'num',tag:'c1',
