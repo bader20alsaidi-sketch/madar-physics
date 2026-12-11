@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta name="author" content="أ. بدر السعيدي"><meta name="copyright" content="© 2026 أ. بدر السعيدي — جميع الحقوق محفوظة">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر قانون لنز وتطبيقات الحث الكهرومغناطيسي — الصف الثاني عشر</title>
+<style>
+:root{--navy:#0B2A4A;--org:#F07A12;--grn:#2E9E5B;--red:#C0392B;--blue:#2F6DB5;--bg:#F4F7FA;--card:#fff;--line:#D5DEE8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tajawal,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:#16202C;line-height:1.6}
+header{background:var(--navy);color:#fff;padding:14px 20px}
+h1{margin:0;font-size:1.5rem}.sub{margin:2px 0 0;opacity:.85;font-size:.95rem}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line)}
+nav button{font:inherit;border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 14px;cursor:pointer;color:var(--navy);font-weight:700}
+nav button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;padding:14px 16px;max-width:1280px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.board,.ctrl,.info{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px}
+.board{grid-row:span 2}canvas{touch-action:none;width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.ctrl label{display:grid;grid-template-columns:130px 1fr 90px;gap:8px;align-items:center;margin:6px 0;font-size:.95rem}
+.ctrl input[type=range]{width:100%;accent-color:var(--org)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.btn{font:inherit;border:2px solid var(--org);background:#fff;color:var(--org);border-radius:10px;padding:5px 12px;cursor:pointer;font-weight:700}
+.btn[aria-pressed=true]{background:var(--org);color:#fff}
+.info{font-size:1.02rem}.info b{color:var(--navy)}.res{background:#E4F5EA;border:2px solid var(--grn);border-radius:10px;padding:6px 12px;margin:6px 0;font-weight:700;color:#176B3A}
+.warn{background:#FFF1E2;border:2px solid var(--org);border-radius:10px;padding:6px 12px;margin:6px 0}
+.eq{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.qbox{font-size:1.05rem;margin:6px 0}.opt{display:block;width:100%;text-align:right;font:inherit;border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;margin:5px 0;cursor:pointer}
+.opt.ok{background:#E4F5EA;border-color:var(--grn)}.opt.no{background:#FDECEA;border-color:var(--red)}
+.ctrl label span{direction:ltr;unicode-bidi:isolate;text-align:right}
+</style>
+</head>
+<body>
+<header><h1>مختبر قانون لنز وتطبيقات الحث الكهرومغناطيسي</h1><p class="sub">الوحدة الخامسة: الدرسان 7-5 و 8-5 — فيزياء الصف الثاني عشر</p></header>
+<nav id="tabs"></nav>
+<main>
+<section class="board"><canvas id="cv" width="900" height="520"></canvas></section>
+<section class="ctrl" id="ctrl"></section>
+<section class="info" id="info"></section>
+</main>
+<script>
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+const $=id=>document.getElementById(id);
+const NAVY='#0B2A4A',ORG='#F07A12',GRN='#2E9E5B',RED='#C0392B',BLU='#2F6DB5',COP='#B87333';
+(()=>{const el=document.getElementById('info'),d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');Object.defineProperty(el,'innerHTML',{set(v){if(this._h!==v){this._h=v;d.set.call(this,v)}},get(){return d.get.call(this)}})})();
+const LT=s=>'<span class="eq">'+s+'</span>';
+const fmt=(x,d=3)=>{if(Math.abs(x)<1e-12)x=0;if(x===0)return'0';const a=Math.abs(x);if(a<1e-3||a>=1e4){const e=Math.floor(Math.log10(a));return (x/Math.pow(10,e)).toFixed(2)+' × 10<sup>'+e+'</sup>'}return (+x.toFixed(d)).toString()};
+let tab='mag',raf=0,P={},DRAG=null;
+const TABS=[['mag','المغناطيس والملف'],['loop','إطار يعبر المجال'],['brake','الكبح المغناطيسي'],['gen','المولّد'],['tr','المحوّل'],['quiz','اختبر نفسك']];
+function mkTabs(){$('tabs').innerHTML=TABS.map(t=>`<button data-k="${t[0]}" aria-pressed="${t[0]===tab}">${t[1]}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>openTab(b.dataset.k))}
+function openTab(k){tab=k;DRAG=null;cv.style.cursor='default';$('info')._h=null;cancelAnimationFrame(raf);mkTabs();({mag:tabMag,loop:tabLoop,brake:tabBrake,gen:tabGen,tr:tabTr,quiz:tabQuiz})[k]()}
+function sl(id,lab,min,max,step,val,unit){return `<label>${lab}<input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${val}"><span><b id="${id}v">${val}</b> ${unit}</span></label>`}
+function bindSl(ids,fn){ids.forEach(id=>{const e=$(id);e.oninput=()=>{$(id+'v').textContent=e.value;fn()}})}
+const v=id=>+$(id).value;
+function btn(id,txt,pressed){return `<button class="btn" id="${id}" aria-pressed="${!!pressed}">${txt}</button>`}
+function arrow(x1,y1,x2,y2,col,w=3,hs=11){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();const a=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-hs*Math.cos(a-.4),y2-hs*Math.sin(a-.4));g.lineTo(x2-hs*Math.cos(a+.4),y2-hs*Math.sin(a+.4));g.closePath();g.fill()}
+function txt(s,x,y,col='#16202C',sz=18,al='center',bold=false){g.fillStyle=col;g.font=(bold?'700 ':'')+sz+'px Tajawal,Segoe UI,Tahoma,sans-serif';g.textAlign=al;g.fillText(s,x,y)}
+function cross(x,y,r=6){g.strokeStyle=BLU;g.lineWidth=2;g.beginPath();g.moveTo(x-r,y-r);g.lineTo(x+r,y+r);g.moveTo(x+r,y-r);g.lineTo(x-r,y+r);g.stroke()}
+function dot(x,y,r=6){g.strokeStyle=BLU;g.lineWidth=2;g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.fillStyle=BLU;g.beginPath();g.arc(x,y,2.2,0,7);g.fill()}
+function loop(fn){let last=performance.now();const f=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;fn(dt);raf=requestAnimationFrame(f)};fn(0.016);raf=requestAnimationFrame(f)}
+function axes(x0,y0,w,h,ymin,ymax,xmax,xl,yl){g.strokeStyle='#E1E7EE';g.lineWidth=1;for(let i=0;i<=4;i++){const y=y0+h-(i/4)*h;g.beginPath();g.moveTo(x0,y);g.lineTo(x0+w,y);g.stroke()}
+  g.strokeStyle='#16202C';g.lineWidth=2;const yz=y0+h-((0-ymin)/(ymax-ymin))*h;g.beginPath();g.moveTo(x0,y0);g.lineTo(x0,y0+h);g.moveTo(x0,yz);g.lineTo(x0+w,yz);g.stroke();
+  txt(xl,x0+w-6,yz-8,'#16202C',20,'right',true);txt(yl,x0+8,y0-8,'#16202C',20,'left',true);
+  g.direction='ltr';txt(String(+ymax.toPrecision(3)),x0-6,y0+12,'#444',16,'right');txt(String(+ymin.toPrecision(3)),x0-6,y0+h,'#444',16,'right');txt(String(xmax),x0+w,yz+20,'#444',16,'right');g.direction='inherit';
+  return {X:t=>x0+t/xmax*w,Y:y=>y0+h-((y-ymin)/(ymax-ymin))*h}}
+
+/* ---------------- helpers ---------------- */
+const pt=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}};
+cv.addEventListener('pointerdown',e=>{if(!DRAG)return;const p=pt(e);if(DRAG.hit(p)){cv.setPointerCapture(e.pointerId);DRAG.on=true;DRAG.start(p);e.preventDefault()}});
+cv.addEventListener('pointermove',e=>{if(!DRAG)return;const p=pt(e);if(DRAG.on)DRAG.move(p);else cv.style.cursor=DRAG.hit(p)?'grab':'default'});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>{if(DRAG)DRAG.on=false}));
+function ltxt(s,x,y,col,sz,al,bold){g.direction='ltr';txt(s,x,y,col,sz,al||'center',bold!==false);g.direction='inherit'}
+function meter(x,y,val){g.fillStyle='#fff';g.strokeStyle=NAVY;g.lineWidth=3;g.beginPath();g.arc(x,y,62,0,7);g.fill();g.stroke();
+  g.strokeStyle='#C7D2DE';g.lineWidth=2;for(let i=-3;i<=3;i++){const a=-Math.PI/2+i*0.3;g.beginPath();g.moveTo(x+46*Math.cos(a),y+46*Math.sin(a));g.lineTo(x+56*Math.cos(a),y+56*Math.sin(a));g.stroke()}
+  const a=-Math.PI/2+Math.max(-1,Math.min(1,val))*0.95;arrow(x,y+14,x+52*Math.cos(a),y+14+52*Math.sin(a)-6,RED,4,10);ltxt('0',x,y-48,'#444',15);ltxt('G',x,y+46,NAVY,20)}
+function poly(a,pts,col,w){g.strokeStyle=col;g.lineWidth=w||3;g.beginPath();pts.forEach((p,i)=>{const x=a.X(p[0]),y=a.Y(p[1]);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
+function press(map,key){Object.keys(map).forEach(k=>$(k).setAttribute('aria-pressed',map[k]===key))}
+
+/* ---------------- 1) magnet and coil ---------------- */
+function tabMag(){
+  P={d:240,v:0,north:true,auto:0,show:0,sgn:0,mag:0,lastd:240};
+  $('ctrl').innerHTML=`<div class="btns">${btn('in','قرّب المغناطيس',0)}${btn('out','أبعد المغناطيس',0)}${btn('stop','أوقفه',1)}</div><div class="btns">${btn('nn','القطب المقابل للملف: شمالي N',1)}${btn('ss','القطب المقابل للملف: جنوبي S',0)}</div><p>أو اسحب المغناطيس بيدك على الرسم: كلما حرّكته أسرع زاد انحراف المؤشر.</p>`;
+  const mode=m=>{P.auto=m;if(m===1&&P.d<=45)P.d=300;if(m===-1&&P.d>=300)P.d=45;P.lastd=P.d;press({in:1,out:-1,stop:0},m)};
+  $('in').onclick=()=>mode(1);$('out').onclick=()=>mode(-1);$('stop').onclick=()=>mode(0);
+  const pole=n=>{P.north=n;$('nn').setAttribute('aria-pressed',n);$('ss').setAttribute('aria-pressed',!n)};
+  $('nn').onclick=()=>pole(true);$('ss').onclick=()=>pole(false);
+  const FACE=560,ML=190,CY=230;const mx=()=>FACE-P.d-ML;
+  DRAG={on:false,off:0,hit:p=>p.x>=mx()-10&&p.x<=mx()+ML+10&&Math.abs(p.y-CY)<50,start(p){P.auto=0;press({in:1,out:-1,stop:0},0);this.off=p.x-mx()},
+    move(p){const nx=p.x-this.off;P.d=Math.max(40,Math.min(330,FACE-ML-nx))}};
+  loop(dt=>{
+    if(P.auto){P.d-=P.auto*110*dt;if(P.d<=40){P.d=40;mode(0)}if(P.d>=330){P.d=330;mode(0)}}
+    const raw=(P.lastd-P.d)/Math.max(dt,0.001);P.lastd=P.d;P.v+=(raw-P.v)*Math.min(1,dt*12);
+    const x=P.d/150,coup=3.1*x*Math.pow(1+x*x,-2.5)+0.12; // |dPhi/dd|, softened so the far end still shows
+    const moving=Math.abs(P.v)>6,app=P.v>0;
+    const val=moving?Math.max(-1,Math.min(1,(P.north?1:-1)*P.v*coup/170)):0;
+    P.mag+=(val-P.mag)*Math.min(1,dt*10);
+    const near=app?P.north:!P.north; // true = N on the near face
+    g.clearRect(0,0,W,H);
+    // coil
+    g.fillStyle='#EEF1F5';g.fillRect(FACE,CY-82,190,164);
+    g.strokeStyle=COP;g.lineWidth=8;for(let i=0;i<8;i++){const cx=FACE+14+i*23;g.beginPath();g.ellipse(cx,CY,13,92,0,0,7);g.stroke()}
+    // leads and meter
+    g.strokeStyle='#5b6773';g.lineWidth=4;g.beginPath();g.moveTo(FACE+14,CY+92);g.lineTo(FACE+14,420);g.lineTo(FACE+38,420);g.moveTo(FACE+175,CY+92);g.lineTo(FACE+175,420);g.lineTo(FACE+156,420);g.stroke();meter(FACE+97,420,P.mag);
+    if(moving){const up=near;for(let i=0;i<8;i+=2){const cx=FACE+14+i*23+13;up?arrow(cx,CY+34,cx,CY-34,GRN,5,15):arrow(cx,CY-34,cx,CY+34,GRN,5,15)}
+      const L=near?'N':'S';g.fillStyle=near?RED:BLU;g.beginPath();g.arc(FACE+22,CY-128,22,0,7);g.fill();ltxt(L,FACE+22,CY-120,'#fff',26);txt('قطب الطرف القريب',FACE+130,CY-121,NAVY,19,'center',true)}
+    // magnet
+    const x0=mx(),near_c=P.north?RED:BLU,far_c=P.north?BLU:RED;g.fillStyle=far_c;g.fillRect(x0,CY-34,ML/2,68);g.fillStyle=near_c;g.fillRect(x0+ML/2,CY-34,ML/2,68);
+    ltxt(P.north?'S':'N',x0+ML/4,CY+11,'#fff',32);ltxt(P.north?'N':'S',x0+3*ML/4,CY+11,'#fff',32);
+    if(moving){const dir=app?1:-1;arrow(x0+ML/2-45*dir,CY-70,x0+ML/2+45*dir,CY-70,ORG,6,17);txt('الحركة',x0+ML/2,CY-84,ORG,19,'center',true);
+      arrow(x0+ML/2+45*dir,CY+68,x0+ML/2-45*dir,CY+68,'#7B3FA0',6,17);txt('القوة على المغناطيس',x0+ML/2,CY+96,'#7B3FA0',19,'center',true)}
+    // face view inset
+    const ix=130,iy=442,R=48;g.strokeStyle=COP;g.lineWidth=9;g.beginPath();g.arc(ix,iy,R,0,7);g.stroke();
+    txt('وجه الملف كما يراه المغناطيس',ix+60,iy-72,NAVY,18,'center',true);
+    if(moving){const acw=near;ltxt(near?'N':'S',ix,iy+12,near?RED:BLU,38);
+      for(const a0 of [-0.35,Math.PI-0.35]){const a1=a0+0.9,s=acw?a1:a0,e=acw?a0:a1;g.strokeStyle=GRN;g.lineWidth=5;g.beginPath();g.arc(ix,iy,R+16,a0,a1);g.stroke();
+        const ex=ix+(R+16)*Math.cos(e),ey=iy+(R+16)*Math.sin(e),tg=acw?e-Math.PI/2:e+Math.PI/2;arrow(ex-6*Math.cos(tg),ey-6*Math.sin(tg),ex+9*Math.cos(tg),ey+9*Math.sin(tg),GRN,3,14)}}
+    else ltxt('—',ix,iy+10,'#888',30);
+    $('info').innerHTML=moving?`<div class="res">المغناطيس <b>${app?'يقترب':'يبتعد'}</b>: الفيض خلال الملف ${app?'يزداد':'ينقص'}.</div><p>قطب الطرف القريب من الملف: <b>${near?'شمالي':'جنوبي'}</b>، ${app?'مشابه لقطب المغناطيس المقابل فيحدث <b>تنافر</b>':'مخالف لقطب المغناطيس المقابل فيحدث <b>تجاذب</b>'}.</p><p>التيار كما يُرى من جهة المغناطيس: <b>${near?'عكس عقارب الساعة':'مع عقارب الساعة'}</b>.</p><div class="warn">القوة المعيقة تعاكس الحركة دائمًا، فعليك بذل شغل يتحوّل إلى طاقة كهربائية.</div>`
+      :`<div class="warn">المغناطيس ساكن: الفيض ثابت، فلا قوة دافعة ولا تيار ولا قوة معيقة.</div><p><b>قانون لنز:</b> تنشأ أي قوة دافعة كهربائية مستحثة في اتجاه بحيث ينتج عنها تأثيرات تقاوم التغيّر الذي أنتجها.</p>`})}
+
+/* ---------------- 2) loop crossing a field ---------------- */
+function tabLoop(){
+  P={x:120,into:true,run:true};
+  $('ctrl').innerHTML=sl('vv','السرعة v',0.2,2,0.1,0.6,'m/s')+sl('B','كثافة الفيض B',0.1,1,0.05,0.4,'T')+`<div class="btns">${btn('bin','المجال إلى داخل الصفحة',1)}${btn('bout','المجال إلى خارج الصفحة',0)}</div><div class="btns">${btn('run','حركة تلقائية',1)}</div><p>أو اسحب الإطار يمينًا ويسارًا بيدك.</p>`;
+  const setB=b=>{P.into=b;$('bin').setAttribute('aria-pressed',b);$('bout').setAttribute('aria-pressed',!b)};
+  $('bin').onclick=()=>setB(true);$('bout').onclick=()=>setB(false);
+  $('run').onclick=()=>{P.run=!P.run;$('run').setAttribute('aria-pressed',P.run)};
+  const S=120,FX=300,FW=300,FY=40,FH=220,CY=FY+FH/2;let last=P.x,vel=0,hist=[];
+  DRAG={on:false,off:0,hit:p=>p.x>=P.x-12&&p.x<=P.x+S+12&&Math.abs(p.y-CY)<S/2+12,start(p){P.run=false;$('run').setAttribute('aria-pressed',false);this.off=p.x-P.x},move(p){P.x=Math.max(60,Math.min(720,p.x-this.off))}};
+  const ov=x=>Math.max(0,Math.min(x+S,FX+FW)-Math.max(x,FX));
+  loop(dt=>{if(P.run){P.x+=v('vv')*120*dt;if(P.x>720){P.x=60;last=60;hist=[]}}
+    const raw=(P.x-last)/Math.max(dt,0.001),dO=(ov(P.x)-ov(last))/Math.max(dt,0.001);last=P.x;vel+=(raw-vel)*Math.min(1,dt*14);
+    const changing=Math.abs(dO)>4&&Math.abs(vel)>4,inc=dO>0;
+    const B=v('B'),eps=changing?-B*dO/120*1:0; // relative units
+    hist.push([ov(P.x)/S*B,eps]);if(hist.length>360)hist.shift();
+    g.clearRect(0,0,W,H);
+    g.fillStyle='#EEF3FA';g.strokeStyle='#A9BCD6';g.lineWidth=2;g.fillRect(FX,FY,FW,FH);g.strokeRect(FX,FY,FW,FH);
+    for(let x=FX+25;x<FX+FW;x+=50)for(let y=FY+25;y<FY+FH;y+=50)P.into?cross(x,y):dot(x,y);
+    txt(P.into?'B إلى داخل الصفحة':'B إلى خارج الصفحة',FX+FW/2,FY-12,BLU,18,'center',true);
+    const y0=CY-S/2;g.strokeStyle=COP;g.lineWidth=8;g.strokeRect(P.x,y0,S,S);
+    // induced field opposes the change: increasing -> opposite to B, decreasing -> along B
+    const indOut=inc?P.into:!P.into,acw=indOut;
+    if(changing){const c=GRN,m=P.x+S/2;
+      if(acw){arrow(m+26,y0-12,m-26,y0-12,c,5,14);arrow(P.x-13,CY-26,P.x-13,CY+26,c,5,14);arrow(m-26,y0+S+13,m+26,y0+S+13,c,5,14);arrow(P.x+S+13,CY+26,P.x+S+13,CY-26,c,5,14)}
+      else{arrow(m-26,y0-12,m+26,y0-12,c,5,14);arrow(P.x+S+13,CY-26,P.x+S+13,CY+26,c,5,14);arrow(m+26,y0+S+13,m-26,y0+S+13,c,5,14);arrow(P.x-13,CY+26,P.x-13,CY-26,c,5,14)}
+      ltxt('I',m,y0+32,GRN,28);
+      const d=vel>0?-1:1;arrow(m,y0+S+38,m+d*80,y0+S+38,'#7B3FA0',6,17);ltxt('F',m+d*96,y0+S+46,'#7B3FA0',24)}
+    if(Math.abs(vel)>4){const d=vel>0?1:-1;arrow(P.x+S/2-30*d,y0-40,P.x+S/2+30*d,y0-40,ORG,5,15);ltxt('v',P.x+S/2+46*d,y0-33,ORG,22)}
+    const n=360,a1=axes(70,310,360,170,0,1.2,n,'t','NΦ'),a2=axes(500,310,360,170,-2.2,2.2,n,'t','ε');
+    g.fillStyle='#fff';g.fillRect(380,482,70,20);g.fillRect(810,402,70,22);
+    poly(a1,hist.map((h,i)=>[i,h[0]]),RED);poly(a2,hist.map((h,i)=>[i,Math.max(-2.2,Math.min(2.2,h[1]))]),GRN);
+    const where=ov(P.x)===0?'خارج المجال':ov(P.x)>=S-0.5?'كله داخل المجال':'عند حافة المجال';
+    $('info').innerHTML=changing?`<div class="res">الإطار ${where}: الفيض <b>${inc?'يزداد':'ينقص'}</b>، فالمجال المستحث <b>${inc?'عكس':'باتجاه'}</b> المجال الأصلي.</div><p>التيار المستحث: <b>${acw?'عكس عقارب الساعة':'مع عقارب الساعة'}</b>.</p><p>القوة المغناطيسية على الإطار <b>تعاكس حركته</b>.</p>`
+      :`<div class="warn">الإطار ${where}: ${Math.abs(vel)>4?'الفيض ثابت':'لا حركة، فالفيض ثابت'}، فلا تيار ولا قوة معيقة.</div><p>مقدار ε يساوي مقدار ميل منحنى الفيض الكلي مع الزمن: زد السرعة فيزيد الميل وتكبر ε.</p>`})}
+
+/* ---------------- 3) magnetic braking ---------------- */
+function tabBrake(){
+  P={th:0.85,w:0,t:0,kind:'solid',hist:[]};
+  const K={solid:'صفيحة فلزية مصمتة',slot:'صفيحة فلزية مشقوقة',plastic:'صفيحة بلاستيك'};
+  $('ctrl').innerHTML=`<div class="btns">${btn('ksolid',K.solid,1)}${btn('kslot',K.slot,0)}${btn('kplastic',K.plastic,0)}</div>`+sl('B','كثافة الفيض B',0,1,0.1,0.7,'T')+`<div class="btns">${btn('go','أطلق من جديد',0)}</div>`;
+  const restart=()=>{P.th=0.85;P.w=0;P.t=0;P.hist=[]};
+  const set=k=>{P.kind=k;press({ksolid:'solid',kslot:'slot',kplastic:'plastic'},k);restart()};
+  $('ksolid').onclick=()=>set('solid');$('kslot').onclick=()=>set('slot');$('kplastic').onclick=()=>set('plastic');$('go').onclick=restart;
+  const px=230,py=40,L=250,PW=100,PH=90,FL=px-55,FR=px+55;
+  const over=th=>{const c=px+L*Math.sin(th);return Math.max(0,Math.min(c+PW/2,FR)-Math.max(c-PW/2,FL))/PW};
+  const slope=th=>(over(th+0.01)-over(th-0.01))/0.02;
+  loop(dt=>{const B=v('B'),k={solid:1.5,slot:0.14,plastic:0}[P.kind],h=dt/8;
+    for(let i=0;i<8;i++){const s=slope(P.th),acc=-9*Math.sin(P.th)-k*B*B*s*s*P.w;P.w+=acc*h;P.th+=P.w*h}
+    P.t+=dt;if(P.t<=14)P.hist.push([P.t,P.th]);
+    const s=slope(P.th),cur=P.kind!=='plastic'&&B>0&&Math.abs(s*P.w)>0.35;
+    g.clearRect(0,0,W,H);
+    g.fillStyle='#E6EEF9';g.fillRect(FL,230,FR-FL,150);g.strokeStyle='#A9BCD6';g.lineWidth=2;g.strokeRect(FL,230,FR-FL,150);
+    if(B>0)for(let x=FL+18;x<FR;x+=36)for(let y=250;y<372;y+=36)cross(x,y,5);
+    txt('منطقة المجال المغناطيسي',px,445,BLU,17,'center',true);
+    g.fillStyle=NAVY;g.fillRect(px-40,py-14,80,12);
+    g.save();g.translate(px,py);g.rotate(-P.th);
+    g.strokeStyle='#6c7a89';g.lineWidth=8;g.beginPath();g.moveTo(0,0);g.lineTo(0,L-PH/2);g.stroke();
+    g.fillStyle=P.kind==='plastic'?'rgba(120,190,160,.75)':'rgba(184,115,51,.75)';g.fillRect(-PW/2,L-PH/2,PW,PH);g.strokeStyle=NAVY;g.lineWidth=2;g.strokeRect(-PW/2,L-PH/2,PW,PH);
+    if(P.kind==='slot'){g.fillStyle='#fff';for(let i=1;i<5;i++)g.fillRect(-PW/2+i*20-3,L-PH/2+14,6,PH-14)}
+    if(cur){g.strokeStyle=GRN;g.lineWidth=3;if(P.kind==='solid'){for(const r of [30,18]){g.beginPath();g.arc(0,L,r,0.4,6.0);g.stroke()}arrow(30,L-2,28,L+12,GRN,3,10)}else for(let i=0;i<5;i++){g.beginPath();g.arc(-PW/2+10+i*20,L+8,5,0,7);g.stroke()}}
+    g.restore();
+    if(cur&&P.kind==='solid'){const d=P.w>0?-1:1,bx=px+L*Math.sin(P.th),by=py+L*Math.cos(P.th);arrow(bx,by+68,bx+d*80,by+68,'#7B3FA0',6,16);txt('القوة المعيقة',bx+d*40,by+95,'#7B3FA0',18,'center',true)}
+    const a=axes(500,80,370,300,-1,1,14,'','θ');ltxt('t / s',862,218,'#16202C',18);
+    poly(a,P.hist,RED,2.5);txt('زاوية البندول مع الزمن',685,420,NAVY,19,'center',true);
+    txt(K[P.kind],685,52,NAVY,21,'center',true);
+    const msg=B===0?'لا يوجد مجال: لا تيارات ولا كبح.':P.kind==='solid'?'تتولد تيارات دوّامة كبيرة عند دخول المجال والخروج منه، فتؤثر قوة تعاكس الحركة ويتوقف البندول بسرعة، وتتحول طاقة حركته إلى حرارة.':P.kind==='slot'?'الشقوق تقطع مسارات التيارات الدوّامة فتصغر التيارات والقوة المعيقة، ويستمر البندول في التأرجح مدة أطول.':'البلاستيك عازل لا شحنات حرة فيه، فلا تيار ولا قوة معيقة. نهمل مقاومة الهواء.';
+    $('info').innerHTML=`<div class="${P.kind==='solid'&&B>0?'res':'warn'}">${msg}</div><p>كلما تباطأ الجسم قلّ معدّل تغيّر الفيض فضعفت القوة المعيقة. لذلك لا توقف المكابح المغناطيسية وحدها العربة تمامًا.</p><p>النموذج توضيحي: يقارن بين الحالات ولا يعطي قيمًا عددية.</p>`})}
+
+/* ---------------- 4) generator ---------------- */
+function tabGen(){
+  P={ac:true};
+  $('ctrl').innerHTML=`<div class="btns">${btn('ac','مولّد تيار متردد a.c',1)}${btn('dc','مولّد تيار مستمر d.c',0)}</div>`+sl('N','عدد اللفات N',50,400,50,200,'')+sl('A','مساحة الملف A',20,80,10,40,'cm²')+sl('B','كثافة الفيض B',0.05,0.5,0.05,0.15,'T')+sl('f','تردد الدوران f',10,100,10,50,'Hz');
+  const set=a=>{P.ac=a;$('ac').setAttribute('aria-pressed',a);$('dc').setAttribute('aria-pressed',!a)};
+  $('ac').onclick=()=>set(true);$('dc').onclick=()=>set(false);
+  let ph=0;
+  loop(dt=>{const N=v('N'),A=v('A')*1e-4,B=v('B'),f=v('f'),em=N*A*B*2*Math.PI*f,TOP=Math.max(80,Math.ceil(em*1.15/10)*10);
+    const rate=f/50*2.2;ph+=rate*dt;const th=ph%(2*Math.PI);
+    g.clearRect(0,0,W,H);
+    // end view of the coil between the poles
+    g.fillStyle=RED;g.fillRect(40,60,60,180);g.fillStyle=BLU;g.fillRect(330,60,60,180);ltxt('N',70,160,'#fff',34);ltxt('S',360,160,'#fff',34);
+    for(let y=90;y<=220;y+=43)arrow(104,y,326,y,'#9DB6DA',2,9);
+    const cx=215,cy=150,Ln=80,nx=Math.cos(th),ny=-Math.sin(th),qx=-ny,qy=nx;
+    g.strokeStyle=COP;g.lineWidth=12;g.beginPath();g.moveTo(cx-Ln*qx,cy-Ln*qy);g.lineTo(cx+Ln*qx,cy+Ln*qy);g.stroke();arrow(cx,cy,cx+55*nx,cy+55*ny,GRN,3,10);
+    txt(Math.abs(nx)>0.93?'المستوى عمودي على المجال':Math.abs(nx)<0.25?'المستوى مواز للمجال':'المستوى مائل',215,272,NAVY,19,'center',true);
+    // slip rings or commutator
+    if(P.ac){for(const x of [160,250]){g.strokeStyle=COP;g.lineWidth=9;g.beginPath();g.arc(x,330,24,0,7);g.stroke()}txt('حلقتان فلزيتان معزولتان',205,385,NAVY,18,'center',true)}
+    else{g.strokeStyle=COP;g.lineWidth=11;for(const a0 of [0.18,Math.PI+0.18]){g.beginPath();g.arc(205,330,28,a0+th,a0+th+Math.PI-0.36);g.stroke()}g.fillStyle='#333';g.fillRect(157,320,16,20);g.fillRect(237,320,16,20);txt('مبدّلة وفرشاتان، وعدد كبير من الملفات',205,385,NAVY,18,'center',true)}
+    const XM=4*Math.PI;
+    const a1=axes(470,40,400,170,-1.15,1.15,2,'','NΦ'),pts=[];for(let i=0;i<=200;i++){const x=i/100;pts.push([x,Math.cos(2*Math.PI*x)])}poly(a1,pts,RED);
+    const a2=axes(470,290,400,200,-TOP,TOP,2,'','ε (V)');
+        const at=x=>{const p=2*Math.PI*x;if(P.ac)return em*Math.sin(p);let m=0;for(let k=0;k<8;k++)m=Math.max(m,Math.abs(Math.sin(p+k*Math.PI/8)));return em*m};
+    if(!P.ac){g.setLineDash([5,5]);for(let k=0;k<8;k+=2){const q=[];for(let i=0;i<=200;i++){const x=i/100;q.push([x,em*Math.abs(Math.sin(2*Math.PI*x+k*Math.PI/8))])}poly(a2,q,'#C9D3DF',1.5)}g.setLineDash([])}
+    const e=[];for(let i=0;i<=400;i++){const x=i/200;e.push([x,at(x)])}poly(a2,e,GRN,3.5);
+    ltxt('t / T',862,235,'#444',17);
+    const xc=(ph%XM)/(2*Math.PI);g.strokeStyle=ORG;g.lineWidth=2;g.setLineDash([6,5]);g.beginPath();g.moveTo(a1.X(xc),40);g.lineTo(a1.X(xc),490);g.stroke();g.setLineDash([]);
+    g.fillStyle=ORG;for(const [a,y] of [[a1,Math.cos(2*Math.PI*xc)],[a2,at(xc)]]){g.beginPath();g.arc(a.X(xc),a.Y(y),7,0,7);g.fill()}
+    $('info').innerHTML=`<p>أكبر قوة دافعة: <b>${LT('ε max = N A B ( 2 π f )')}</b></p><div class="res">${LT('ε max = '+N+' × '+fmt(A)+' × '+B.toFixed(2)+' × 2π × '+f+' = '+(+em.toPrecision(3))+' V')}</div>
+    <p>${P.ac?'ينعكس اتجاه القوة الدافعة كل نصف دورة، فيكون التيار <b>مترددًا</b>.':'المبدّلة تجعل الخرج في <b>اتجاه واحد</b>، وكثرة الملفات تجعله شبه ثابت.'}</p><div class="warn">الفيض أكبر ما يمكن والقوة الدافعة صفر عندما يكون مستوى الملف عموديًا على المجال. ضاعف f فتتضاعف ε max ويتضاعف التردد.</div>`})}
+
+/* ---------------- 5) transformer ---------------- */
+function tabTr(){
+  P={ac:true,on:true,phi:0,t:0,h:[]};
+  $('ctrl').innerHTML=`<div class="btns">${btn('sac','مصدر متردد a.c',1)}${btn('sdc','بطارية d.c',0)}</div><div class="btns">${btn('sw','المفتاح مغلق',1)}</div>`+sl('Ns','لفات الملف الثانوي',4,14,1,9,'');
+  const src=a=>{P.ac=a;P.h=[];$('sac').setAttribute('aria-pressed',a);$('sdc').setAttribute('aria-pressed',!a)};
+  $('sac').onclick=()=>src(true);$('sdc').onclick=()=>src(false);
+  $('sw').onclick=()=>{P.on=!P.on;$('sw').setAttribute('aria-pressed',P.on);$('sw').textContent=P.on?'المفتاح مغلق':'المفتاح مفتوح'};
+  $('sw').addEventListener('click',()=>{});
+  loop(dt=>{P.t+=dt;const Ns=v('Ns'),old=P.phi;
+    const target=!P.on?0:P.ac?Math.sin(2*Math.PI*0.7*P.t):1;
+    if(P.ac&&P.on)P.phi=target;else P.phi+=(target-P.phi)*Math.min(1,dt*5);
+    const rate=(P.phi-old)/Math.max(dt,0.001),eps=-Ns*rate/60;
+    P.h.push([P.phi,eps]);if(P.h.length>360)P.h.shift();
+    g.clearRect(0,0,W,H);
+    // soft iron core
+    g.fillStyle='#8f9aa6';g.fillRect(250,30,400,240);g.fillStyle='#fff';g.fillRect(310,90,280,120);txt('قلب من الحديد المطاوع',450,296,NAVY,18,'center',true);
+    const a=Math.min(1,Math.abs(P.phi));if(a>0.04){g.globalAlpha=a;const c='#2F6DB5',s=P.phi>0?1:-1;arrow(450-40*s,60,450+40*s,60,c,6,17);arrow(450+40*s,240,450-40*s,240,c,6,17);g.globalAlpha=1;ltxt('Φ',450,160,BLU,34)}
+    const wind=(x,n,col)=>{g.strokeStyle=col;g.lineWidth=5;for(let i=0;i<n;i++){const y=96+i*(108/Math.max(1,n-1));g.beginPath();g.moveTo(x-36,y+4);g.lineTo(x+36,y-4);g.stroke()}};
+    wind(280,9,COP);wind(620,Ns,'#1E8E4E');
+    g.strokeStyle='#5b6773';g.lineWidth=4;g.beginPath();g.moveTo(244,100);g.lineTo(110,100);g.lineTo(110,128);g.moveTo(110,172);g.lineTo(110,200);g.lineTo(150,200);g.moveTo(190,P.on?200:176);g.lineTo(150,200);g.moveTo(190,200);g.lineTo(244,200);g.stroke();
+    g.fillStyle='#fff';g.strokeStyle=NAVY;g.lineWidth=3;g.beginPath();g.arc(110,150,24,0,7);g.fill();g.stroke();ltxt(P.ac?'~':'⎓',110,159,NAVY,28);txt('الملف الابتدائي',200,245,NAVY,18,'center',true);
+    g.strokeStyle='#5b6773';g.lineWidth=4;g.beginPath();g.moveTo(656,96);g.lineTo(760,96);g.lineTo(760,100);g.moveTo(656,204);g.lineTo(760,204);g.lineTo(760,205);g.stroke();meter(760,150,eps);txt('الملف الثانوي',700,245,NAVY,18,'center',true);
+    const n=360,a1=axes(70,340,360,150,-1.2,1.2,n,'','Φ'),a2=axes(500,340,360,150,-1.2,1.2,n,'','ε');
+    g.fillStyle='#fff';g.fillRect(380,414,70,24);g.fillRect(810,414,70,24);
+    poly(a1,P.h.map((h,i)=>[i,h[0]]),BLU);poly(a2,P.h.map((h,i)=>[i,Math.max(-1.2,Math.min(1.2,h[1]))]),GRN);
+    const msg=P.ac?(P.on?'تيار متردد: الفيض يتغيّر باستمرار، فتتولد في الملف الثانوي قوة دافعة مترددة باستمرار.':'المفتاح مفتوح: لا تيار ولا فيض متغيّر.'):(Math.abs(eps)>0.04?`الفيض ${rate>0?'يزداد لحظة غلق المفتاح':'ينقص لحظة فتح المفتاح'}: ينحرف المؤشر لحظيًا.`:(P.on?'تيار مستمر ثابت: الفيض ثابت، فلا قوة دافعة في الملف الثانوي.':'المفتاح مفتوح: لا فيض ولا قوة دافعة. أغلقه وراقب المؤشر.'));
+    $('info').innerHTML=`<div class="res">${msg}</div><p>لا يوجد اتصال كهربائي بين الملفين، بل يربطهما الفيض المغناطيسي في القلب.</p><p>مقدار القوة الدافعة في الملف الثانوي يعتمد على عدد لفاته: غيّر العدد ولاحظ.</p><div class="warn">جرّب البطارية ثم افتح المفتاح وأغلقه: اتجاه الانحراف عند الفتح عكس اتجاهه عند الغلق.</div>`})}
+
+/* ---------------- 6) quiz ---------------- */
+const QB=[{"q":"يُعدّ قانون لنز تطبيقًا لمبدأ حفظ:","opts":["الشحنة","الطاقة","كمية التحرك","الكتلة"],"ans":1,"why":"التيار المستحث يعاكس سببه، فيلزم بذل شغل يتحوّل إلى طاقة كهربائية، وهذا حفظ الطاقة."},{"q":"ما الجزء الذي يميّز مولّد التيار المتردد عن مولّد التيار المستمر؟","opts":["المغناطيس الدائم","الملف الدوّار","الحلقتان الفلزيتان المعزولتان","المبدّلة"],"ans":2,"why":"مولّد التيار المتردد له حلقتان معزولتان، ومولّد التيار المستمر له مبدّلة (حلقة مقسومة نصفين)."},{"q":"في أي حالة من الحالات الآتية لا يمرّ تيار مستحث في ملف دائرته مغلقة؟","opts":["المغناطيس يقترب من الملف","المغناطيس يبتعد عن الملف","الملف يقترب من المغناطيس","المغناطيس ساكن داخل الملف"],"ans":3,"why":"المغناطيس الساكن لا يغيّر الفيض عبر الملف، فلا تتولد قوة دافعة ولا تيار."},{"q":"أُسقط مغناطيسان متماثلان في الوقت نفسه، الأول داخل أنبوب رأسي من النحاس والثاني داخل أنبوب مماثل من البلاستيك. ما الذي يحدث؟","opts":["يصل المغناطيس في أنبوب النحاس أولًا","يصل المغناطيس في أنبوب البلاستيك أولًا","يصلان معًا","لا يصل أي منهما إلى الأسفل"],"ans":1,"why":"في النحاس تتولد تيارات دوّامة تعاكس حركة المغناطيس فيسقط ببطء، أما البلاستيك فعازل لا تتولد فيه تيارات."},{"q":"مولّد تيار متردد قوته الدافعة العظمى ε وتردده f. إذا تضاعف معدل دوران ملفه، فكم تصبح القوة الدافعة العظمى والتردد؟","opts":["ε و 2f","2ε و f","2ε و 2f","4ε و 2f"],"ans":2,"why":"القوة الدافعة العظمى تتناسب طرديًا مع f ، والتردد نفسه يتضاعف."}];
+const pick=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const f3=x=>(+x.toPrecision(3)).toString();
+const GEN=[
+ ()=>{const n=Math.random()<.5,app=Math.random()<.5,near=app?n:!n;return {q:`القطب ${n?'الشمالي':'الجنوبي'} لمغناطيس ${app?'يقترب من':'يبتعد عن'} ملف دائرته مغلقة. ما قطب طرف الملف القريب؟ وما نوع القوة؟`,ans:(near?'شمالي':'جنوبي')+'، '+(app?'تنافر':'تجاذب'),wr:[(near?'شمالي':'جنوبي')+'، '+(app?'تجاذب':'تنافر'),(near?'جنوبي':'شمالي')+'، '+(app?'تنافر':'تجاذب'),(near?'جنوبي':'شمالي')+'، '+(app?'تجاذب':'تنافر')],why:app?'عند الاقتراب يتكوّن قطب مشابه فيحدث تنافر يعاكس الاقتراب.':'عند الابتعاد يتكوّن قطب مخالف فيحدث تجاذب يعاكس الابتعاد.'}},
+ ()=>{const into=Math.random()<.5,inc=Math.random()<.5,acw=inc?into:!into;return {q:`المجال إلى ${into?'داخل':'خارج'} الصفحة، وإطار فلزي ${inc?'يدخل':'يخرج من'} منطقة المجال. ما اتجاه التيار المستحث فيه؟`,ans:acw?'عكس عقارب الساعة':'مع عقارب الساعة',wr:[acw?'مع عقارب الساعة':'عكس عقارب الساعة','لا يمر تيار','يتغيّر اتجاهه أثناء المرحلة نفسها'],why:`الفيض ${inc?'يزداد فالمجال المستحث عكس':'ينقص فالمجال المستحث باتجاه'} المجال الأصلي، ثم قبضة اليد اليمنى.`}},
+ ()=>{const N=pick([100,200]),A=pick([0.002,0.004,0.005]),B=pick([0.1,0.2]),f=pick([25,50]);const e=N*A*B*2*Math.PI*f;return {q:`مولّد عدد لفاته ${N} ومساحة ملفه ${A} m² في مجال ${B} T، ويدور بتردد ${f} Hz. ما القوة الدافعة العظمى؟`,ans:f3(e)+' V',wr:[f3(e/(2*Math.PI))+' V',f3(e/N)+' V',f3(e*2)+' V'],why:`ε max = N A B ( 2 π f ) = ${f3(e)} V`}}
+];
+const iso=s=>String(s).replace(/(\d[\d.]*) (m²|Hz|V|T)(?![A-Za-z])/g,'\u2066$1 $2\u2069');
+function tabQuiz(){
+  P={score:0,n:0};$('ctrl').innerHTML='<div class="btns"><button class="btn" id="nx">سؤال جديد</button></div><p id="sc"></p>';
+  const next=()=>{let q;$('info')._h=null;if(Math.random()<.55){const g0=pick(GEN)();q={q:g0.q,opts:shuf([g0.ans,...g0.wr]),ans:null,why:g0.why,right:g0.ans}}else{const it=pick(QB);const o=it.opts.map((t,i)=>({t,i}));const s=shuf(o);q={q:it.q,opts:s.map(x=>x.t),right:it.opts[it.ans],why:it.why}}
+    window.__q=q;g.clearRect(0,0,W,H);txt('اختر الإجابة الصحيحة',W/2,H/2,NAVY,30,'center',true);
+    $('info').innerHTML=`<div class="qbox">${iso(q.q)}</div>`+q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${['أ','ب','ج','د'][i]}) ${iso(o)}</button>`).join('')+'<div id="fb"></div>';
+    $('info').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(P.done)return;P.done=1;P.n++;const ok=q.opts[+b.dataset.i]===q.right;if(ok)P.score++;b.classList.add(ok?'ok':'no');if(!ok)$('info').querySelectorAll('.opt').forEach(x=>{if(q.opts[+x.dataset.i]===q.right)x.classList.add('ok')});
+      $('fb').innerHTML=`<div class="${ok?'res':'warn'}">${ok?'إجابة صحيحة':'إجابة غير صحيحة'}: ${iso(q.why)}</div>`;$('sc').textContent=`النتيجة: ${P.score} من ${P.n}`});P.done=0};
+  $('nx').onclick=next;next()}
+openTab('mag');
+</script>
+
+<!--mp-rights-v1-->
+<style>.mp-rights{clear:both;direction:rtl;text-align:center;font:600 12.5px/1.9 Tahoma,Arial,sans-serif;color:#5d6778;padding:14px 16px 22px;margin:18px auto 0;border-top:1px solid rgba(120,130,150,.35);max-width:900px}.mp-rights b{color:#1f2d4d;font-weight:800}.mp-rights .mp-ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}.mp-wm{position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22420%22%20height%3D%22260%22%3E%3Ctext%20x%3D%22210%22%20y%3D%22130%22%20text-anchor%3D%22middle%22%20transform%3D%22rotate(-24%20210%20130)%22%20font-family%3D%22Tahoma%2CArial%2Csans-serif%22%20font-size%3D%2222%22%20font-weight%3D%22700%22%20fill%3D%22%237a8599%22%20fill-opacity%3D%220.16%22%3E%D8%A3.%20%D8%A8%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B3%D8%B9%D9%8A%D8%AF%D9%8A%20%C2%B7%20mr.baderalsaidi%3C%2Ftext%3E%3C%2Fsvg%3E") repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}@media print{.mp-rights{color:#000;border-top:1px solid #000}}</style><div class="mp-wm" aria-hidden="true"></div><div class="mp-rights" role="contentinfo">© 2026 <b>أ. بدر السعيدي</b> — جميع الحقوق محفوظة · <span class="mp-ltr">93669399</span> · <span class="mp-ltr">mr.baderalsaidi</span><br>يُمنع نسخ هذا المحتوى أو تعديله أو إعادة نشره أو بيعه بأي شكل دون إذن كتابي من المعلّم.</div>
+</body></html>
