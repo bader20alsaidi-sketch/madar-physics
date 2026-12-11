@@ -1402,6 +1402,7 @@ let items = [
   {id:1009, grade:'12', cat:'summaries', type:'image', title:'ملخص: تمثيل مجال الجاذبية وشدته', lesson:'1-1', fileUrl:'files/g12/lesson1-1_summary.png'},
   {id:1010, grade:'12', cat:'presentations', type:'pdf', title:'عرض: شدة مجال الجاذبية (g)', lesson:'2-1', fileUrl:'files/g12/lesson2-1_presentation.pdf'},
   {id:1011, grade:'12', cat:'summaries', type:'image', title:'ملخص: العوامل المؤثرة على شدة مجال الجاذبية', lesson:'2-1', fileUrl:'files/g12/lesson2-1_summary.png'},
+  {id:1052, grade:'12', cat:'summaries', type:'pdf', title:'دليل الحفظ: التعريفات والنصوص والقوانين (الفصل الأول – الوحدات 1 إلى 5)', lesson:'', source:'الأستاذ بدر السعيدي', fileUrl:'files/g12/hifz_guide_term1.pdf', free:true},
 ];
 
 
@@ -1556,6 +1557,7 @@ function renderUnits(c, grade){
   c.innerHTML = `
     <div class="eyebrow">الصف ${gradeLabel(grade)}</div>
     <div class="page-title">وحدات الكتاب</div>
+    ${grade==='12' && items.some(i=>i.id===1052) ? itemCardHTML(items.find(i=>i.id===1052)) : ''}
     ${units.map(u => `
       <div class="card" onclick="push({screen:'lessons', grade:'${grade}', unit:'${u.id}'})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); push({screen:'lessons', grade:'${grade}', unit:'${u.id}'});}">
         <div class="card-icon" style="background:var(--accent)22; color:var(--accent);">${u.lessons.length}</div>
