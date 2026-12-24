@@ -231,6 +231,20 @@
     cursor:pointer; transition: transform .1s ease, border-color .15s ease;
   }
   .card:active{ transform: scale(0.98); }
+  /* ===== جديد: شارة + نقطة + شريط آخر الإضافات ===== */
+  .new-badge{ display:inline-block; margin-inline-start:8px; padding:1px 9px; border-radius:999px; background:var(--accent-warm); color:#1b1206; font-size:11px; font-weight:800; line-height:1.7; vertical-align:middle; white-space:nowrap; }
+  .new-dot{ position:absolute; top:12px; inset-inline-end:12px; width:11px; height:11px; border-radius:50%; background:#ef4444; box-shadow:0 0 0 3px rgba(239,68,68,.28); pointer-events:none; }
+  .card:has(.new-dot), .cat-tile:has(.new-dot), .new-row:has(.new-dot){ position:relative; }
+  .section-label{ font-size:13px; font-weight:800; color:var(--text-secondary); margin:6px 2px 10px; }
+  .new-strip{ border:1.5px solid color-mix(in srgb, var(--accent-warm) 55%, var(--border)); border-radius:16px; padding:12px 12px 4px; margin-bottom:16px; background:linear-gradient(135deg, color-mix(in srgb, var(--accent-warm) 12%, var(--surface)), var(--surface) 75%); }
+  .new-strip-head{ font-size:14px; font-weight:800; color:var(--text-primary); margin:0 2px 10px; }
+  .new-row{ display:flex; align-items:center; gap:10px; padding:10px 6px; border-top:1px solid var(--border); cursor:pointer; }
+  .new-strip-head + .new-row{ border-top:none; }
+  .new-row-badge{ flex-shrink:0; min-width:38px; text-align:center; font-size:11px; font-weight:800; padding:4px 6px; border-radius:8px; }
+  .new-row-body{ flex:1; min-width:0; }
+  .new-row-title{ font-size:14px; font-weight:700; color:var(--text-primary); line-height:1.6; }
+  .new-row-sub{ font-size:12px; color:var(--text-secondary); }
+  .new-row:focus-visible, .card:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
   .game-card{ text-decoration:none; color:inherit; align-items:center;
     border:1.5px dashed var(--accent-warm);
     background:linear-gradient(135deg, color-mix(in srgb, var(--accent-warm) 14%, var(--surface)), var(--surface) 70%); }
@@ -540,41 +554,57 @@ const unitsData = {
       {id:'1-3', title:'المخاطر الكهربائية', page:38},
       {id:'2-3', title:'المنصهرات', page:39},
     ]},
-    { id:'u4', title:'الوحدة الرابعة: تأثيرات القوى', lessons:[
+    { id:'u4', title:'الوحدة الرابعة: تأثيرات القوى',
+      game:{title:'ورشة القوى', sub:'لعبة الوحدة الرابعة · 4 محطات × 3 مستويات + اختبار الزنبرك الكبير', url:'games/g10/unit4-forces.html'},
+      lessons:[
       {id:'1-4', title:'القوى المؤثّرة على قطار الملاهي', page:43},
       {id:'2-4', title:'القوى المؤثّرة على المركبة الفضائية', page:44},
       {id:'3-4', title:'القوّة والكتلة والتسارع', page:49},
       {id:'4-4', title:'استطالة الزنبرك', page:51},
       {id:'5-4', title:'قانون هوك', page:54},
     ]},
-    { id:'u5', title:'الوحدة الخامسة: عزم القوّة ومركز الكتلة', lessons:[
+    { id:'u5', title:'الوحدة الخامسة: عزم القوّة ومركز الكتلة',
+      game:{title:'ميزان العزوم', sub:'لعبة الوحدة الخامسة · 3 محطات × 3 مستويات + الأرجوحة الكبرى', url:'games/g10/unit5-moments.html'},
+      lessons:[
       {id:'1-5', title:'عزم القوّة', page:58},
       {id:'2-5', title:'حساب عزم القوّة', page:61},
       {id:'3-5', title:'الاستقرار ومركز الكتلة', page:64},
     ]},
-    { id:'u6', title:'الوحدة السادسة: الشغل والقدرة', lessons:[
+    { id:'u6', title:'الوحدة السادسة: الشغل والقدرة',
+      game:{title:'مصنع الشغل والقدرة', sub:'لعبة الوحدة السادسة · 3 محطات × 3 مستويات + الرافعة العملاقة', url:'games/g10/unit6-work.html'},
+      lessons:[
       {id:'1-6', title:'الشغل المبذول', page:71},
       {id:'2-6', title:'حساب الشغل المبذول', page:73},
       {id:'3-6', title:'القدرة', page:76},
     ]},
-    { id:'u7', title:'الوحدة السابعة: الضغط', lessons:[
+    { id:'u7', title:'الوحدة السابعة: الضغط',
+      game:{title:'مختبر الضغط', sub:'لعبة الوحدة السابعة · 3 محطات × 3 مستويات + البحيرة المتجمدة', url:'games/g10/unit7-pressure.html'},
+      lessons:[
       {id:'1-7', title:'الضغط على سطح', page:79},
       {id:'2-7', title:'حساب الضغط', page:80},
     ]},
-    { id:'u8', title:'الوحدة الثامنة: فيزياء النواة', lessons:[
+    { id:'u8', title:'الوحدة الثامنة: فيزياء النواة',
+      game:{title:'قلب الذرة', sub:'لعبة الوحدة الثامنة · 3 محطات × 3 مستويات + بناء النواة', url:'games/g10/unit8-nucleus.html'},
+      lessons:[
       {id:'1-8', title:'بنية النواة', page:83},
     ]},
-    { id:'u9', title:'الوحدة التاسعة: النشاط الإشعاعي', lessons:[
+    { id:'u9', title:'الوحدة التاسعة: النشاط الإشعاعي',
+      game:{title:'مرصد الإشعاع', sub:'لعبة الوحدة التاسعة · 3 محطات × 3 مستويات + الكاشف الكبير', url:'games/g10/unit9-radiation.html'},
+      lessons:[
       {id:'1-9', title:'النشاط الإشعاعي في كلّ مكان', page:88},
       {id:'2-9', title:'فهم النشاط الإشعاعي', page:93},
       {id:'3-9', title:'استخدام النظائر المشعّة', page:97},
     ]},
-    { id:'u10', title:'الوحدة العاشرة: الاضمحلال الإشعاعيّ وعمر النصف', lessons:[
+    { id:'u10', title:'الوحدة العاشرة: الاضمحلال الإشعاعيّ وعمر النصف',
+      game:{title:'ساعة عمر النصف', sub:'لعبة الوحدة العاشرة · 3 محطات × 3 مستويات + سباق عمر النصف', url:'games/g10/unit10-halflife.html'},
+      lessons:[
       {id:'1-10', title:'تناقُص النشاط الإشعاعي مع مرور الزمن', page:102},
       {id:'2-10', title:'معادلات الاضمحلال الإشعاعي', page:103},
       {id:'3-10', title:'عُمر النصف للمادّة المشعّة', page:103},
     ]},
-    { id:'u11', title:'الوحدة الحادية عشرة: احتياطات السلامة', lessons:[
+    { id:'u11', title:'الوحدة الحادية عشرة: احتياطات السلامة',
+      game:{title:'درع الأمان الإشعاعي', sub:'لعبة الوحدة الحادية عشرة · 3 محطات × 3 مستويات + التفتيش النهائي', url:'games/g10/unit11-safety.html'},
+      lessons:[
       {id:'1-11', title:'التعامُل الآمن', page:109},
     ]},
   ],
@@ -1327,6 +1357,8 @@ let items = [
   {id:1047, grade:'11', cat:'simulator', type:'simpage', title:'مختبر الحركة في الموائع: السرعة الحدية لمظلّيين وحجران يسقطان في الهواء والفراغ', lesson:'4-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g11/newton3_fluids_lab.html', free:true},
   {id:1048, grade:'11', cat:'simulator', type:'simpage', title:'مختبر قوة الطفو: الوزن والطفو وفرق الضغط وطفو الجسم وغرقه', lesson:'5-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g11/newton3_fluids_lab.html', free:true},
   {id:1049, grade:'11', cat:'simulator', type:'simpage', title:'مختبر قانون نيوتن الثالث: أزواج القوى وخصائصها والقوتان المتساويتان والتسارعان المختلفان', lesson:'6-4', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g11/newton3_fluids_lab.html', free:true},
+  {id:1050, grade:'12', cat:'simulator', type:'simpage', title:'مختبر قانون لنز: المغناطيس والملف وإطار يعبر المجال واتجاه التيار المستحث', lesson:'7-5', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g12/lenz_lab.html', free:true},
+  {id:1051, grade:'12', cat:'simulator', type:'simpage', title:'مختبر تطبيقات الحث: الكبح المغناطيسي والمولّد والمحوّل', lesson:'8-5', source:'الأستاذ بدر السعيدي', fileUrl:'simulators/g12/lenz_lab.html', free:true},
   {id:508, grade:'10', cat:'simulator', type:'simlink', title:'محاكاة الدرس: القوى المؤثّرة على قطار الملاهي', lesson:'1-4', source:'PhET — Forces and Motion: Basics', url:'https://phet.colorado.edu/en/simulations/forces-and-motion-basics'},
   {id:509, grade:'10', cat:'simulator', type:'simlink', title:'محاكاة الدرس: القوى المؤثّرة على المركبة الفضائية', lesson:'2-4', source:'PhET — Forces and Motion: Basics', url:'https://phet.colorado.edu/en/simulations/forces-and-motion-basics'},
   {id:510, grade:'10', cat:'simulator', type:'simlink', title:'محاكاة الدرس: القوّة والكتلة والتسارع', lesson:'3-4', source:'PhET — Forces and Motion: Basics', url:'https://phet.colorado.edu/en/simulations/forces-and-motion-basics'},
@@ -1399,8 +1431,17 @@ let items = [
   {id:1008, grade:'12', cat:'presentations', type:'pdf', title:'عرض: تمثيل مجال الجاذبية وشدته', lesson:'1-1', fileUrl:'files/g12/lesson1-1_presentation.pdf'},
   {id:1009, grade:'12', cat:'summaries', type:'image', title:'ملخص: تمثيل مجال الجاذبية وشدته', lesson:'1-1', fileUrl:'files/g12/lesson1-1_summary.png'},
   {id:1010, grade:'12', cat:'presentations', type:'pdf', title:'عرض: شدة مجال الجاذبية (g)', lesson:'2-1', fileUrl:'files/g12/lesson2-1_presentation.pdf'},
-  {id:1011, grade:'12', cat:'summaries', type:'image', title:'ملخص: العوامل المؤثرة على شدة مجال الجاذبية', lesson:'2-1', fileUrl:'files/g12/lesson2-1_summary.png'},,
-  {id:1100, grade:'12', cat:'summaries', type:'pdf', title:'ملفات مهمة وملخصات: دليل الحفظ — الفصل الأول', fileUrl:'files/g12/memorization-guide.pdf'}
+  {id:1011, grade:'12', cat:'summaries', type:'image', title:'ملخص: العوامل المؤثرة على شدة مجال الجاذبية', lesson:'2-1', fileUrl:'files/g12/lesson2-1_summary.png'},
+  {id:1200, pin:true, grade:'10', cat:'exam', type:'pdf', title:'امتحان تجريبي: الفيزياء العاشر — الفصل الأول (٢٠٢٦/٢٠٢٧)', added:'2026-12-24', fileUrl:'files/g10/mock-exam-g10.pdf'},
+  {id:1201, pin:true, grade:'10', cat:'exam', type:'pdf', title:'نموذج إجابة: الامتحان التجريبي — الفيزياء العاشر', added:'2026-12-24', fileUrl:'files/g10/mock-exam-g10-answers.pdf'},
+  {id:1202, pin:true, grade:'11', cat:'exam', type:'pdf', title:'امتحان تجريبي: الفيزياء الحادي عشر — الفصل الأول (٢٠٢٦/٢٠٢٧)', added:'2026-12-24', fileUrl:'files/g11/mock-exam-g11.pdf'},
+  {id:1203, pin:true, grade:'11', cat:'exam', type:'pdf', title:'نموذج إجابة: الامتحان التجريبي — الفيزياء الحادي عشر', added:'2026-12-24', fileUrl:'files/g11/mock-exam-g11-answers.pdf'},
+  {id:1204, pin:true, grade:'12', cat:'exam', type:'pdf', title:'امتحان تجريبي: الفيزياء الثاني عشر — الفصل الأول (٢٠٢٦/٢٠٢٧)', added:'2026-12-24', fileUrl:'files/g12/mock-exam-g12.pdf'},
+  {id:1205, pin:true, grade:'12', cat:'exam', type:'pdf', title:'نموذج إجابة: الامتحان التجريبي — الفيزياء الثاني عشر', added:'2026-12-24', fileUrl:'files/g12/mock-exam-g12-answers.pdf'},
+  {id:1206, pin:true, grade:'10', cat:'summaries', type:'pdf', title:'ملفات مهمة وملخصات: دليل الحفظ — الفصل الأول', added:'2026-12-24', fileUrl:'files/g10/memorization-guide.pdf'},
+  {id:1207, pin:true, grade:'11', cat:'summaries', type:'pdf', title:'ملفات مهمة وملخصات: دليل الحفظ — الفصل الأول', added:'2026-12-24', fileUrl:'files/g11/memorization-guide.pdf'},
+  {id:1100, pin:true, grade:'12', cat:'summaries', type:'pdf', title:'ملفات مهمة وملخصات: دليل الحفظ — الفصل الأول', added:'2026-12-24', fileUrl:'files/g12/memorization-guide.pdf'},
+  {id:1052, grade:'12', cat:'summaries', type:'pdf', title:'دليل الحفظ: التعريفات والنصوص والقوانين (الفصل الأول – الوحدات 1 إلى 5)', lesson:'', added:'2026-12-11', source:'الأستاذ بدر السعيدي', fileUrl:'files/g12/hifz_guide_term1.pdf', free:true},
 ];
 
 
@@ -1520,6 +1561,7 @@ function renderHome(c){
       ${grades.map(g => {
         const target = unitsData[g.id] ? `{screen:'units', grade:'${g.id}'}` : `{screen:'categories', grade:'${g.id}'}`;
         return `<div class="grade-tile" onclick="push(${target})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); push(${target});}">
+          ${dotHTML(gradeHasUnseen(g.id))}
           <div class="grade-num">${g.id}</div>
           <div class="grade-label">الصف ${g.label}</div>
         </div>`;
@@ -1549,14 +1591,68 @@ function renderHome(c){
   loadVisits();
 }
 
+/* ===== «جديد»: شارة تلقائية (حسب تاريخ الإضافة) + نقطة «لم تُشاهد» + شريط آخر الإضافات =====
+   لإظهار «جديد» على أي عنصر: أضف للعنصر حقل added:'YYYY-MM-DD' فقط. تختفي الشارة وحدها بعد NEW_DAYS يوماً.
+   النقطة الحمراء شخصية لكل طالب (تُحفظ في متصفحه فقط) وتختفي عند فتح العنصر. */
+const NEW_DAYS = 14, NEW_STRIP_MAX = 5, SEEN_KEY = 'madar_seen_new';
+function seenSet(){ try{ return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}; }catch(e){ return {}; } }
+function markSeen(id){
+  try{ const s = seenSet(); if(!s[id]){ s[id] = 1; localStorage.setItem(SEEN_KEY, JSON.stringify(s)); } }catch(e){}
+  document.querySelectorAll('[data-new-id="'+id+'"] .new-dot').forEach(d=>d.remove());
+}
+function isNew(i){
+  if(!i.added) return false;
+  const days = (Date.now() - new Date(i.added + 'T00:00:00').getTime()) / 86400000;
+  return days >= -1 && days <= NEW_DAYS;
+}
+function isUnseenNew(i){ return isNew(i) && !seenSet()[i.id]; }
+function newBadge(i){ return isNew(i) ? '<span class="new-badge">جديد</span>' : ''; }
+function dotHTML(on){ return on ? '<span class="new-dot" role="img" aria-label="يوجد جديد لم تشاهده" title="يوجد جديد لم تشاهده"></span>' : ''; }
+function gradeHasUnseen(g){ return items.some(i=>i.grade===g && isUnseenNew(i)); }
+function unitHasUnseen(g, uid){
+  const u = unitDef(g, uid); if(!u) return false;
+  const ids = u.lessons.map(l=>l.id);
+  return items.some(i=>i.grade===g && ids.includes(i.lesson) && isUnseenNew(i));
+}
+function lessonHasUnseen(g, lid){ return items.some(i=>i.grade===g && i.lesson===lid && isUnseenNew(i)); }
+function catHasUnseen(g, cat, lesson){ return items.some(i=>i.grade===g && i.cat===cat && (lesson ? i.lesson===lesson : !i.lesson) && isUnseenNew(i)); }
+
+function newStripHTML(grade){
+  const list = items.filter(i=>i.grade===grade && isNew(i))
+    .sort((a,b)=> (a.added < b.added ? 1 : a.added > b.added ? -1 : 0) || (b.id - a.id))
+    .slice(0, NEW_STRIP_MAX);
+  if(!list.length) return '';
+  return `<div class="new-strip">
+    <div class="new-strip-head">✨ آخر الإضافات</div>
+    ${list.map(i=>{
+      const cd = catDef(i.cat);
+      const where = cd.name + (i.lesson ? ' · ' + lessonTitle(grade, i.lesson) : '');
+      return `<div class="new-row" data-new-id="${i.id}" onclick="openItem(${i.id})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); openItem(${i.id});}">
+        <span class="new-row-badge" style="background:${cd.color}22; color:${cd.color};">${cd.badge}</span>
+        <span class="new-row-body"><span class="new-row-title">${i.title}</span><br><span class="new-row-sub">${where}</span></span>
+        ${dotHTML(isUnseenNew(i))}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+/* عناصر الصف المثبّتة (pin:true) أو التي لا تتبع درساً بعينه (أدلة الحفظ، الامتحانات التجريبية...) */
+function gradeFilesHTML(grade){
+  const list = items.filter(i=>i.grade===grade && (i.pin || (!i.lesson && i.fileUrl))).sort((a,b)=>a.id-b.id);
+  if(!list.length) return '';
+  return `<div class="section-label">📌 ملفات مهمة وملخصات</div>${list.map(itemCardHTML).join('')}<div class="section-label" style="margin-top:14px;">📖 وحدات الكتاب</div>`;
+}
+
 /* ===== UNITS for a grade (from textbook index) ===== */
 function renderUnits(c, grade){
   const units = unitsData[grade] || [];
   c.innerHTML = `
     <div class="eyebrow">الصف ${gradeLabel(grade)}</div>
     <div class="page-title">وحدات الكتاب</div>
+    ${newStripHTML(grade)}
+    ${gradeFilesHTML(grade)}
     ${units.map(u => `
       <div class="card" onclick="push({screen:'lessons', grade:'${grade}', unit:'${u.id}'})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); push({screen:'lessons', grade:'${grade}', unit:'${u.id}'});}">
+        ${dotHTML(unitHasUnseen(grade, u.id))}
         <div class="card-icon" style="background:var(--accent)22; color:var(--accent);">${u.lessons.length}</div>
         <div class="card-body">
           <div class="card-title">${u.title}</div>
@@ -1588,6 +1684,7 @@ function renderLessons(c, grade, unitId){
       const pct = lessonProgressPercent(grade, l.id);
       return `
       <div class="card" onclick="push({screen:'categories', grade:'${grade}', lesson:'${l.id}'})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); push({screen:'categories', grade:'${grade}', lesson:'${l.id}'});}">
+        ${dotHTML(lessonHasUnseen(grade, l.id))}
         <div class="card-icon" style="background:var(--accent)22; color:var(--accent);">${l.id}</div>
         <div class="card-body">
           <div class="card-title">${l.title}</div>
@@ -1613,6 +1710,7 @@ function renderCategories(c, grade, lesson){
         const count = items.filter(i=>i.grade===grade && i.cat===cd.id && (lesson ? i.lesson===lesson : !i.lesson)).length;
         const lessonParam = lesson ? `, lesson:'${lesson}'` : '';
         return `<div class="cat-tile" onclick="push({screen:'list', grade:'${grade}', cat:'${cd.id}'${lessonParam}})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); push({screen:'list', grade:'${grade}', cat:'${cd.id}'${lessonParam}});}">
+          ${dotHTML(catHasUnseen(grade, cd.id, lesson))}
           <div class="cat-badge" style="background:${cd.color}22; color:${cd.color};">${cd.badge}</div>
           <div class="cat-name">${cd.name}</div>
           <div class="cat-count">${count} عنصر</div>
@@ -1645,10 +1743,11 @@ function itemCardHTML(item){
   else if(item.type==='simlink') snippet = 'محاكاة تفاعلية خارجية' + (item.source ? (' (' + item.source + ')') : '') + ' — اضغط للفتح';
   else if(item.type==='simpage') snippet = 'محاكاة تفاعلية من إعداد الموقع — اضغط للتجربة';
   else if(item.type==='image') snippet = 'ملخص مصوّر — اضغط للمعاينة';
-  return `<div class="card" onclick="openItem(${item.id})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); openItem(${item.id});}">
+  return `<div class="card" data-new-id="${item.id}" onclick="openItem(${item.id})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault(); openItem(${item.id});}">
+    ${dotHTML(isUnseenNew(item))}
     <div class="card-icon" style="background:${cd.color}22; color:${cd.color};">${cd.badge}</div>
     <div class="card-body">
-      <div class="card-title">${item.title}</div>
+      <div class="card-title">${item.title}${newBadge(item)}</div>
       <div class="card-meta"><span class="tag">${cd.name}</span></div>
       <div class="card-snippet">${snippet}</div>
     </div>
@@ -1658,6 +1757,7 @@ function itemCardHTML(item){
 /* ===== Open an item into the sliding panel ===== */
 function openItem(id){
   const item = items.find(i=>i.id===id);
+  markSeen(id);
   document.getElementById('panelTitle').textContent = item.title;
   const body = document.getElementById('panelBody');
 
