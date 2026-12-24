@@ -1432,14 +1432,14 @@ let items = [
   {id:1009, grade:'12', cat:'summaries', type:'image', title:'ملخص: تمثيل مجال الجاذبية وشدته', lesson:'1-1', fileUrl:'files/g12/lesson1-1_summary.png'},
   {id:1010, grade:'12', cat:'presentations', type:'pdf', title:'عرض: شدة مجال الجاذبية (g)', lesson:'2-1', fileUrl:'files/g12/lesson2-1_presentation.pdf'},
   {id:1011, grade:'12', cat:'summaries', type:'image', title:'ملخص: العوامل المؤثرة على شدة مجال الجاذبية', lesson:'2-1', fileUrl:'files/g12/lesson2-1_summary.png'},
-  {id:1200, grade:'10', cat:'exam', type:'pdf', title:'امتحان تجريبي: الفيزياء العاشر — الفصل الأول (٢٠٢٦/٢٠٢٧)', added:'2026-12-24', fileUrl:'files/g10/mock-exam-g10.pdf'},
-  {id:1201, grade:'10', cat:'exam', type:'pdf', title:'نموذج إجابة: الامتحان التجريبي — الفيزياء العاشر', added:'2026-12-24', fileUrl:'files/g10/mock-exam-g10-answers.pdf'},
-  {id:1202, grade:'11', cat:'exam', type:'pdf', title:'امتحان تجريبي: الفيزياء الحادي عشر — الفصل الأول (٢٠٢٦/٢٠٢٧)', added:'2026-12-24', fileUrl:'files/g11/mock-exam-g11.pdf'},
-  {id:1203, grade:'11', cat:'exam', type:'pdf', title:'نموذج إجابة: الامتحان التجريبي — الفيزياء الحادي عشر', added:'2026-12-24', fileUrl:'files/g11/mock-exam-g11-answers.pdf'},
-  {id:1204, grade:'12', cat:'exam', type:'pdf', title:'امتحان تجريبي: الفيزياء الثاني عشر — الفصل الأول (٢٠٢٦/٢٠٢٧)', added:'2026-12-24', fileUrl:'files/g12/mock-exam-g12.pdf'},
-  {id:1205, grade:'12', cat:'exam', type:'pdf', title:'نموذج إجابة: الامتحان التجريبي — الفيزياء الثاني عشر', added:'2026-12-24', fileUrl:'files/g12/mock-exam-g12-answers.pdf'},
-  {id:1206, grade:'10', cat:'summaries', type:'pdf', title:'ملفات مهمة وملخصات: دليل الحفظ — الفصل الأول', added:'2026-12-24', fileUrl:'files/g10/memorization-guide.pdf'},
-  {id:1207, grade:'11', cat:'summaries', type:'pdf', title:'ملفات مهمة وملخصات: دليل الحفظ — الفصل الأول', added:'2026-12-24', fileUrl:'files/g11/memorization-guide.pdf'},
+  {id:1200, pin:true, grade:'10', cat:'exam', type:'pdf', title:'امتحان تجريبي: الفيزياء العاشر — الفصل الأول (٢٠٢٦/٢٠٢٧)', added:'2026-12-24', fileUrl:'files/g10/mock-exam-g10.pdf'},
+  {id:1201, pin:true, grade:'10', cat:'exam', type:'pdf', title:'نموذج إجابة: الامتحان التجريبي — الفيزياء العاشر', added:'2026-12-24', fileUrl:'files/g10/mock-exam-g10-answers.pdf'},
+  {id:1202, pin:true, grade:'11', cat:'exam', type:'pdf', title:'امتحان تجريبي: الفيزياء الحادي عشر — الفصل الأول (٢٠٢٦/٢٠٢٧)', added:'2026-12-24', fileUrl:'files/g11/mock-exam-g11.pdf'},
+  {id:1203, pin:true, grade:'11', cat:'exam', type:'pdf', title:'نموذج إجابة: الامتحان التجريبي — الفيزياء الحادي عشر', added:'2026-12-24', fileUrl:'files/g11/mock-exam-g11-answers.pdf'},
+  {id:1204, pin:true, grade:'12', cat:'exam', type:'pdf', title:'امتحان تجريبي: الفيزياء الثاني عشر — الفصل الأول (٢٠٢٦/٢٠٢٧)', added:'2026-12-24', fileUrl:'files/g12/mock-exam-g12.pdf'},
+  {id:1205, pin:true, grade:'12', cat:'exam', type:'pdf', title:'نموذج إجابة: الامتحان التجريبي — الفيزياء الثاني عشر', added:'2026-12-24', fileUrl:'files/g12/mock-exam-g12-answers.pdf'},
+  {id:1206, pin:true, grade:'10', cat:'summaries', type:'pdf', title:'ملفات مهمة وملخصات: دليل الحفظ — الفصل الأول', added:'2026-12-24', fileUrl:'files/g10/memorization-guide.pdf'},
+  {id:1207, pin:true, grade:'11', cat:'summaries', type:'pdf', title:'ملفات مهمة وملخصات: دليل الحفظ — الفصل الأول', added:'2026-12-24', fileUrl:'files/g11/memorization-guide.pdf'},
   {id:1052, grade:'12', cat:'summaries', type:'pdf', title:'دليل الحفظ: التعريفات والنصوص والقوانين (الفصل الأول – الوحدات 1 إلى 5)', lesson:'', added:'2026-12-11', source:'الأستاذ بدر السعيدي', fileUrl:'files/g12/hifz_guide_term1.pdf', free:true},
 ];
 
@@ -1634,9 +1634,9 @@ function newStripHTML(grade){
     }).join('')}
   </div>`;
 }
-/* عناصر الصف التي لا تتبع درساً بعينه (أدلة الحفظ، الامتحانات التجريبية...) */
+/* عناصر الصف المثبّتة (pin:true) أو التي لا تتبع درساً بعينه (أدلة الحفظ، الامتحانات التجريبية...) */
 function gradeFilesHTML(grade){
-  const list = items.filter(i=>i.grade===grade && !i.lesson && i.fileUrl).sort((a,b)=>a.id-b.id);
+  const list = items.filter(i=>i.grade===grade && (i.pin || (!i.lesson && i.fileUrl))).sort((a,b)=>a.id-b.id);
   if(!list.length) return '';
   return `<div class="section-label">📌 ملفات مهمة وملخصات</div>${list.map(itemCardHTML).join('')}<div class="section-label" style="margin-top:14px;">📖 وحدات الكتاب</div>`;
 }
