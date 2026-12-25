@@ -459,7 +459,7 @@ function home(){
    </section>`).join('')}
    <button class="boss" id="boss">
      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="var(--brass)" stroke-width="3"/><path d="M24 10v14l9 6" stroke="var(--brass)" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-     <span><h3>امتحان المعايرة الكبير</h3><p>10 مسائل مختلطة من كل المحطات · 60 ثانية لكل مسألة · 3 محاولات خاطئة فقط</p></span>
+     <span><h3>امتحان المعايرة الكبير</h3><p>10 مسائل مختلطة من كل المحطات · دقيقتان ونصف لكل مسألة · 3 محاولات خاطئة فقط</p></span>
      ${starsHTML(S.stars.boss||0)}
    </button>
   </div>
@@ -483,7 +483,7 @@ function play(si,li){
     const Q=items[R.i];
     app.innerHTML=`<div class="bar"><button class="back" id="bk">→ المختبر</button><h2>${title}</h2><span class="chip">${R.i+1} / ${items.length}</span></div>
       <div class="progress"><i style="width:${R.i/items.length*100}%"></i></div>
-      ${boss?`<div class="bar" style="margin-top:-4px"><span class="hearts" aria-label="المحاولات المتبقية">${[1,2,3].map(i=>`<span class="${i<=R.hearts?'':'off'}">♥</span>`).join('')}</span><span class="chip" id="tl">60</span></div><div class="timer" id="tm"><i style="width:100%"></i></div>`:''}
+      ${boss?`<div class="bar" style="margin-top:-4px"><span class="hearts" aria-label="المحاولات المتبقية">${[1,2,3].map(i=>`<span class="${i<=R.hearts?'':'off'}">♥</span>`).join('')}</span><span class="chip" id="tl">150</span></div><div class="timer" id="tm"><i style="width:100%"></i></div>`:''}
       <div class="card" id="card"></div>`;
     $('#bk').onclick=()=>{clearInterval(timerId);home()};
     const card=$('#card');
@@ -502,8 +502,8 @@ function play(si,li){
       card.appendChild(nx);nx.focus({preventScroll:true});
     };
     renderQ(card,Q,done);
-    if(boss){let t=60;timerId=setInterval(()=>{t--;const tl=$('#tl'),tm=$('#tm');if(!tl){clearInterval(timerId);return}
-      tl.textContent=t;tm.querySelector('i').style.width=(t/60*100)+'%';tm.classList.toggle('low',t<=15);
+    if(boss){let t=150;timerId=setInterval(()=>{t--;const tl=$('#tl'),tm=$('#tm');if(!tl){clearInterval(timerId);return}
+      tl.textContent=t;tm.querySelector('i').style.width=(t/150*100)+'%';tm.classList.toggle('low',t<=15);
       if(t<=0){card.querySelectorAll('button,input').forEach(x=>x.disabled=true);done(false)}},1000)}
   }
   function finish(){

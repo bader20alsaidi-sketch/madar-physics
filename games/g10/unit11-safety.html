@@ -350,7 +350,7 @@ const bossSet=()=>shuffle([gSign(),S1B.wood,S1B.waste,S1B.plan,S2B.errs,S2B.dist
 const T={h1:'درع <span>الأمان الإشعاعي</span>',
   lead:'أنت مسؤول السلامة في مختبر الإشعاع. خزّن المواد المشعة بأمان، واحمِ العاملين، وافهم أثر الإشعاع على الجسم عبر المحطات الثلاث، ثم اجتز «التفتيش النهائي».',
   who:'اسم مسؤول السلامة',errMsg:'اكتب اسمك (الاسم الأول واسم العائلة على الأقل) لتبدأ المهمة.',hub:'مكتب السلامة',
-  boss:'التفتيش النهائي',bossSub:'10 أسئلة مختلطة · 90 ثانية لكل سؤال · كل إجابة صحيحة تقوّي الدرع · 3 محاولات خاطئة فقط',meter:'الحماية',
+  boss:'التفتيش النهائي',bossSub:'10 أسئلة مختلطة · دقيقتان ونصف لكل سؤال · كل إجابة صحيحة تقوّي الدرع · 3 محاولات خاطئة فقط',meter:'الحماية',
   win:'اجتاز المختبر التفتيش!',lose:'رُصد تسرّب إشعاعي',again:'تفتيش جديد',fail:'رُصد تسرّب إشعاعي',
   cert:'شهادة مسؤول السلامة الإشعاعية',unit:'أتم الوحدة الحادية عشرة: احتياطات السلامة',
   ranks:['مراقب مبتدئ','مسؤول وقاية','خبير السلامة']};
@@ -408,7 +408,7 @@ function play(si,li){
     const alt=Math.round(R.correct/items.length*100);
     app.innerHTML=`<div class="bar"><button class="back" id="bk">→ ${T.hub}</button><h2>${title}</h2><span class="chip">${R.i+1} / ${items.length}</span></div>
       <div class="progress"><i style="width:${R.i/items.length*100}%"></i></div>
-      ${boss?`<div class="bar" style="margin-top:-4px"><span class="hearts" aria-label="المحاولات المتبقية">${[1,2,3].map(i=>`<span class="${i<=R.hearts?'':'off'}">♥</span>`).join('')}</span><span class="chip">${T.meter} <strong>${alt}%</strong></span><span class="chip" id="tl">90</span></div><div class="timer" id="tm"><i style="width:100%"></i></div>
+      ${boss?`<div class="bar" style="margin-top:-4px"><span class="hearts" aria-label="المحاولات المتبقية">${[1,2,3].map(i=>`<span class="${i<=R.hearts?'':'off'}">♥</span>`).join('')}</span><span class="chip">${T.meter} <strong>${alt}%</strong></span><span class="chip" id="tl">150</span></div><div class="timer" id="tm"><i style="width:100%"></i></div>
         <div class="launch" style="margin-top:12px"><div class="sky">${bossVis(R.correct/items.length)}</div><div class="card" id="card"></div></div>`
       :`<div class="card" id="card"></div>`}`;
     $('#bk').onclick=()=>{clearInterval(timerId);home()};
@@ -427,8 +427,8 @@ function play(si,li){
       card.appendChild(nx);nx.focus({preventScroll:true});
     };
     renderQ(card,Q,done);
-    if(boss){let t=90;timerId=setInterval(()=>{t--;const tl=$('#tl'),tm=$('#tm');if(!tl){clearInterval(timerId);return}
-      tl.textContent=t;tm.querySelector('i').style.width=(t/90*100)+'%';tm.classList.toggle('low',t<=20);
+    if(boss){let t=150;timerId=setInterval(()=>{t--;const tl=$('#tl'),tm=$('#tm');if(!tl){clearInterval(timerId);return}
+      tl.textContent=t;tm.querySelector('i').style.width=(t/150*100)+'%';tm.classList.toggle('low',t<=20);
       if(t<=0){card.querySelectorAll('button,input').forEach(x=>x.disabled=true);done(false)}},1000)}
   }
   function finish(){

@@ -423,7 +423,7 @@ const bossSet=()=>shuffle([gCircle(),gPerpDist(),gAvg(),gStop(),gTrain(),gVelEW(
 const T={h1:'رالي <span>مدار</span>',
   lead:'أنت سائق في رالي الفيزياء. أنهِ مراحل المحطات الخمس على ثلاثة مستويات، ثم انطلق نحو خط النهاية في «السباق النهائي». أرقام المسائل تتجدد في كل مرة تلعب.',
   who:'اسم السائق',errMsg:'اكتب اسمك (الاسم الأول واسم العائلة على الأقل) لتبدأ المهمة.',hub:'غرفة الصيانة',
-  boss:'السباق النهائي',bossSub:'10 مسائل مختلطة · 90 ثانية لكل مسألة · كل إجابة صحيحة تقرّب سيارتك من خط النهاية · 3 محاولات خاطئة فقط',meter:'المسافة',
+  boss:'السباق النهائي',bossSub:'10 مسائل مختلطة · دقيقتان ونصف لكل مسألة · كل إجابة صحيحة تقرّب سيارتك من خط النهاية · 3 محاولات خاطئة فقط',meter:'المسافة',
   win:'وصلت إلى خط النهاية!',lose:'خرجت من السباق',again:'سباق جديد',fail:'خرجت من السباق',
   cert:'شهادة بطل الرالي',unit:'أتم الوحدة الثانية: السرعة والسرعة المتّجهة',
   ranks:['سائق مبتدئ','سائق محترف','بطل الرالي']};
@@ -486,7 +486,7 @@ function play(si,li){
     const alt=Math.round(R.correct/items.length*100);
     app.innerHTML=`<div class="bar"><button class="back" id="bk">→ ${T.hub}</button><h2>${title}</h2><span class="chip">${R.i+1} / ${items.length}</span></div>
       <div class="progress"><i style="width:${R.i/items.length*100}%"></i></div>
-      ${boss?`<div class="bar" style="margin-top:-4px"><span class="hearts" aria-label="المحاولات المتبقية">${[1,2,3].map(i=>`<span class="${i<=R.hearts?'':'off'}">♥</span>`).join('')}</span><span class="chip">${T.meter} <strong>${alt}%</strong></span><span class="chip" id="tl">90</span></div><div class="timer" id="tm"><i style="width:100%"></i></div>
+      ${boss?`<div class="bar" style="margin-top:-4px"><span class="hearts" aria-label="المحاولات المتبقية">${[1,2,3].map(i=>`<span class="${i<=R.hearts?'':'off'}">♥</span>`).join('')}</span><span class="chip">${T.meter} <strong>${alt}%</strong></span><span class="chip" id="tl">150</span></div><div class="timer" id="tm"><i style="width:100%"></i></div>
         <div class="launch" style="margin-top:12px"><div class="sky">${bossVis(R.correct/items.length)}</div><div class="card" id="card"></div></div>`
       :`<div class="card" id="card"></div>`}`;
     $('#bk').onclick=()=>{clearInterval(timerId);home()};
@@ -505,8 +505,8 @@ function play(si,li){
       card.appendChild(nx);nx.focus({preventScroll:true});
     };
     renderQ(card,Q,done);
-    if(boss){let t=90;timerId=setInterval(()=>{t--;const tl=$('#tl'),tm=$('#tm');if(!tl){clearInterval(timerId);return}
-      tl.textContent=t;tm.querySelector('i').style.width=(t/90*100)+'%';tm.classList.toggle('low',t<=20);
+    if(boss){let t=150;timerId=setInterval(()=>{t--;const tl=$('#tl'),tm=$('#tm');if(!tl){clearInterval(timerId);return}
+      tl.textContent=t;tm.querySelector('i').style.width=(t/150*100)+'%';tm.classList.toggle('low',t<=20);
       if(t<=0){card.querySelectorAll('button,input').forEach(x=>x.disabled=true);done(false)}},1000)}
   }
   function finish(){

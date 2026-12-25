@@ -375,7 +375,7 @@ function home(){
    </section>`).join('')}
    <button class="boss" id="boss">
      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M24 4c7 6 9 16 7 26h-14C15 20 17 10 24 4z" fill="var(--ink)"/><circle cx="24" cy="18" r="4" fill="var(--orbit)"/><path d="M17 30l-6 8h8zM31 30l6 8h-8z" fill="var(--planet)"/><path d="M20 32h8l-4 10z" fill="var(--sun)"/></svg>
-     <span><h3>الإطلاق الكبير</h3><p>10 مسائل مختلطة · 90 ثانية لكل مسألة · كل إجابة صحيحة ترفع الصاروخ نحو المدار · 3 محاولات خاطئة فقط</p></span>
+     <span><h3>الإطلاق الكبير</h3><p>10 مسائل مختلطة · دقيقتان ونصف لكل مسألة · كل إجابة صحيحة ترفع الصاروخ نحو المدار · 3 محاولات خاطئة فقط</p></span>
      ${starsHTML(S.stars.boss||0)}
    </button>
   </div>
@@ -401,7 +401,7 @@ function play(si,li){
     const alt=Math.round(R.correct/items.length*100);
     app.innerHTML=`<div class="bar"><button class="back" id="bk">→ غرفة التحكم</button><h2>${title}</h2><span class="chip">${R.i+1} / ${items.length}</span></div>
       <div class="progress"><i style="width:${R.i/items.length*100}%"></i></div>
-      ${boss?`<div class="bar" style="margin-top:-4px"><span class="hearts" aria-label="المحاولات المتبقية">${[1,2,3].map(i=>`<span class="${i<=R.hearts?'':'off'}">♥</span>`).join('')}</span><span class="chip">الارتفاع <strong>${alt}%</strong></span><span class="chip" id="tl">90</span></div><div class="timer" id="tm"><i style="width:100%"></i></div>
+      ${boss?`<div class="bar" style="margin-top:-4px"><span class="hearts" aria-label="المحاولات المتبقية">${[1,2,3].map(i=>`<span class="${i<=R.hearts?'':'off'}">♥</span>`).join('')}</span><span class="chip">الارتفاع <strong>${alt}%</strong></span><span class="chip" id="tl">150</span></div><div class="timer" id="tm"><i style="width:100%"></i></div>
         <div class="launch" style="margin-top:12px"><div class="sky"><div class="orbitline"></div><div class="earth"></div><div class="rocket" id="rk" style="bottom:calc(4% + ${R.correct/items.length*78}%)">${rocketSVG()}</div></div><div class="card" id="card"></div></div>`
       :`<div class="card" id="card"></div>`}`;
     $('#bk').onclick=()=>{clearInterval(timerId);home()};
@@ -420,8 +420,8 @@ function play(si,li){
       card.appendChild(nx);nx.focus({preventScroll:true});
     };
     renderQ(card,Q,done);
-    if(boss){let t=90;timerId=setInterval(()=>{t--;const tl=$('#tl'),tm=$('#tm');if(!tl){clearInterval(timerId);return}
-      tl.textContent=t;tm.querySelector('i').style.width=(t/90*100)+'%';tm.classList.toggle('low',t<=20);
+    if(boss){let t=150;timerId=setInterval(()=>{t--;const tl=$('#tl'),tm=$('#tm');if(!tl){clearInterval(timerId);return}
+      tl.textContent=t;tm.querySelector('i').style.width=(t/150*100)+'%';tm.classList.toggle('low',t<=20);
       if(t<=0){card.querySelectorAll('button,input').forEach(x=>x.disabled=true);done(false)}},1000)}
   }
   function finish(){
