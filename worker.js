@@ -2872,21 +2872,39 @@ ${kb}
     }
     contents.push({ role: 'user', parts: [{ text: question.trim() }] });
 
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': env.GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstructionText }] },
-          contents,
-          generationConfig: { temperature: 0.3, maxOutputTokens: 2200 }
-        })
+    // إعادة محاولة تلقائية عند ضغط/انقطاع مؤقت في Gemini (503/429/500/504)، ثم نموذج احتياطي
+    const geminiBody = JSON.stringify({
+      systemInstruction: { parts: [{ text: systemInstructionText }] },
+      contents,
+      generationConfig: { temperature: 0.3, maxOutputTokens: 2200 }
+    });
+    const modelPlan = ['gemini-3.6-flash', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.6-flash'];
+    let geminiRes = null;
+    for (let attempt = 0; attempt < modelPlan.length; attempt++) {
+      if (attempt > 0) await new Promise(r => setTimeout(r, 600 * attempt));
+      try {
+        geminiRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${modelPlan[attempt]}:generateContent`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+            body: geminiBody
+          }
+        );
+      } catch (e) {
+        geminiRes = null;
+        continue;
       }
-    );
+      if (geminiRes.ok) break;
+      if (![429, 500, 502, 503, 504, 404].includes(geminiRes.status)) break;
+      if (attempt < modelPlan.length - 1) { try { await geminiRes.text(); } catch (e) {} }
+    }
+    if (!geminiRes) {
+      return new Response(JSON.stringify({ error: 'تعذّر الوصول للخدمة حالياً، حاول بعد قليل.' }), {
+        status: 502,
+        headers: { 'Content-Type': 'application/json; charset=utf-8' }
+      });
+    }
 
     if (!geminiRes.ok) {
       const errText = await geminiRes.text();
