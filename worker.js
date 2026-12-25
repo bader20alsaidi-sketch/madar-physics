@@ -2878,10 +2878,12 @@ ${kb}
       contents,
       generationConfig: { temperature: 0.3, maxOutputTokens: 2200 }
     });
-    const modelPlan = ['gemini-3.6-flash', 'gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-3.6-flash'];
+    // لكل نموذج حصة مجانية مستقلة، لذلك إذا نفدت حصة أحدها ننتقل للتالي
+    const modelPlan = ['gemini-3.6-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.6-flash'];
+    const tried = [];
     let geminiRes = null;
     for (let attempt = 0; attempt < modelPlan.length; attempt++) {
-      if (attempt > 0) await new Promise(r => setTimeout(r, 600 * attempt));
+      if (attempt > 0) await new Promise(r => setTimeout(r, 400));
       try {
         geminiRes = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${modelPlan[attempt]}:generateContent`,
@@ -2895,6 +2897,7 @@ ${kb}
         geminiRes = null;
         continue;
       }
+      tried.push(modelPlan[attempt] + ':' + geminiRes.status);
       if (geminiRes.ok) break;
       if (![429, 500, 502, 503, 504, 404].includes(geminiRes.status)) break;
       if (attempt < modelPlan.length - 1) { try { await geminiRes.text(); } catch (e) {} }
@@ -2908,7 +2911,11 @@ ${kb}
 
     if (!geminiRes.ok) {
       const errText = await geminiRes.text();
-      return new Response(JSON.stringify({ error: 'تعذّر الوصول للخدمة حالياً، حاول بعد قليل.', detail: errText.slice(0,200) }), {
+      const quota = geminiRes.status === 429;
+      const msg = quota
+        ? 'وصلت خدمة «اسأل مدار» إلى حدّها اليومي المجاني. جرّب لاحقاً أو غداً بإذن الله.'
+        : 'تعذّر الوصول للخدمة حالياً، حاول بعد قليل.';
+      return new Response(JSON.stringify({ error: msg, tried: tried.join(','), detail: errText.slice(0,200) }), {
         status: 502,
         headers: { 'Content-Type': 'application/json; charset=utf-8' }
       });
